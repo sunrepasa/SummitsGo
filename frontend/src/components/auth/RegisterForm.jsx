@@ -5,6 +5,7 @@ import { FormError, SubmitButton, SwitchPrompt } from './AuthParts'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { registerRequest } from '../../api/auth'
+import { requestErrorMessage } from '../../utils/accountReasons'
 import { useUsernameCheck } from '../../hooks/useUsernameCheck'
 import { normalizeUsername, validateUsername } from '../../utils/username'
 import { PASSWORD_MIN } from '../../utils/auth'
@@ -116,7 +117,7 @@ export default function RegisterForm({ onSwitch }) {
       setSaving(false)
       if (err.code === 'USERNAME_TAKEN') setRejected((r) => ({ ...r, username }))
       else if (err.code === 'EMAIL_TAKEN') setRejected((r) => ({ ...r, email: email.toLowerCase() }))
-      else setSubmitError('Gagal membuat akun. Coba lagi.')
+      else setSubmitError(requestErrorMessage(err, err.code === 'VALIDATION_ERROR' ? err.message : 'Gagal membuat akun. Coba lagi.'))
     }
   }
 
