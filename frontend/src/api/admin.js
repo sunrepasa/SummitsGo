@@ -210,3 +210,82 @@ export async function reorderPromotions(ids) {
 export async function deletePromotion(id) {
   await client.delete(`/admin/promotions/${id}`)
 }
+
+// ---------------- Kelola Gunung ----------------
+
+// GET /admin/mountains?q&status&archived=true|false&page&limit — { items, total }; gunung lengkap
+// dengan jalur, pemakaian pengguna (usage), dan daftar data yang belum diisi (missing)
+export async function getAdminMountains(params) {
+  const { data } = await client.get('/admin/mountains', { params })
+  return data
+}
+
+// Tidak ada GET satu gunung untuk admin: ambil semua halaman (aktif atau arsip) sekaligus.
+// Jumlah gunung kecil, jadi daftar, detail, dan form memakai data yang sama.
+export async function getAllAdminMountains(archived) {
+  const limit = 100
+  const first = await getAdminMountains({ archived, page: 1, limit })
+  const items = [...first.items]
+  for (let page = 2; items.length < first.total; page += 1) {
+    const next = await getAdminMountains({ archived, page, limit })
+    if (!next.items.length) break
+    items.push(...next.items)
+  }
+  return items
+}
+
+// body sama dengan bentuk gunung (tanpa id/routes/usage/missing). PUT mengganti semua isian.
+export async function createMountain(body) {
+  const { data } = await client.post('/mountains', body)
+  return data
+}
+
+export async function updateMountain(id, body) {
+  const { data } = await client.put(`/mountains/${id}`, body)
+  return data
+}
+
+// status: 'open' | 'quota_full' | 'closed'
+export async function setMountainStatus(id, status) {
+  const { data } = await client.patch(`/mountains/${id}/status`, { status })
+  return data
+}
+
+export async function archiveMountain(id) {
+  const { data } = await client.post(`/mountains/${id}/archive`)
+  return data
+}
+
+export async function restoreMountain(id) {
+  const { data } = await client.post(`/mountains/${id}/restore`)
+  return data
+}
+
+// 409 MOUNTAIN_IN_USE (+ usage) bila sudah dipakai logbook/checklist/ulasan
+export async function deleteMountain(id) {
+  await client.delete(`/mountains/${id}`)
+}
+
+// body jalur: { name, difficulty, duration, description, basecamp, summit, posts, path? }
+// path tidak dikirim = garis peta lama dipertahankan; [] = hapus peta
+export async function createRoute(mountainId, body) {
+  const { data } = await client.post(`/mountains/${mountainId}/routes`, body)
+  return data
+}
+
+export async function updateRoute(routeId, body) {
+  const { data } = await client.put(`/routes/${routeId}`, body)
+  return data
+}
+
+export async function deleteRoute(routeId) {
+  await client.delete(`/routes/${routeId}`)
+}
+
+// baca berkas GPX tanpa menyimpan: { fileName, tracks: [{ name, pointCount, distanceKm, avgSpacingM, points }], waypoints }
+export async function previewGpx(file) {
+  const body = new FormData()
+  body.append('file', file)
+  const { data } = await client.post('/admin/routes/gpx-preview', body)
+  return data
+}
