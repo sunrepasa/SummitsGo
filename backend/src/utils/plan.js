@@ -64,7 +64,7 @@ export async function extendPro(userId, days, now = new Date()) {
         },
       },
     ],
-    { new: true, updatePipeline: true },
+    { returnDocument: 'after', updatePipeline: true },
   )
     .select('proUntil')
     .lean()

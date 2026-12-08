@@ -70,7 +70,7 @@ export async function webhook(req, res) {
     const claimed = await Payment.findOneAndUpdate(
       { _id: payment._id, status: { $in: ['pending', 'failed', 'expired'] } },
       { $set: { status: 'paid', paidAt: new Date() } },
-      { new: true },
+      { returnDocument: 'after' },
     )
     if (claimed) {
       const period = await extendPro(payment.user_id, PLANS[payment.plan].days)

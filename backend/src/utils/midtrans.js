@@ -22,6 +22,9 @@ export const midtrans = {
         transaction_details: { order_id: orderId, gross_amount: amount },
         item_details: [{ id: item.id, price: amount, quantity: 1, name: item.name }],
         customer_details: { first_name: customer.name, email: customer.email },
+        // setelah bayar (berhasil, pending, atau batal) pengguna dikembalikan ke halaman Paket Pro.
+        // Status di URL kembalian tidak dipercaya; status Pro tetap hanya diubah oleh webhook.
+        callbacks: { finish: `${env.frontendUrl}/settings/plan` },
       }),
       signal: AbortSignal.timeout(15000),
     })

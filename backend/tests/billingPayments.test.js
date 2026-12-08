@@ -102,7 +102,7 @@ describe('POST /billing/webhook', () => {
     expect((await User.findById(sayz.user._id).lean()).proUntil.getTime()).toBe(user.proUntil.getTime())
     expect(await Notification.countDocuments({ type: 'pro_activated' })).toBe(1)
     const [n] = await Notification.find({ type: 'pro_activated' }).lean()
-    expect(n).toMatchObject({ to: '/settings', text: expect.stringContaining('Pro aktif sampai') })
+    expect(n).toMatchObject({ to: '/settings/plan', text: expect.stringContaining('Pro aktif sampai') })
   })
 
   test('membeli saat Pro masih aktif menambah masa dari proUntil, bukan dari hari ini', async () => {

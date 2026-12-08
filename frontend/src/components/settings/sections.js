@@ -1,7 +1,8 @@
-import { CircleHelp, Info, KeyRound, Lock, UserRound } from 'lucide-react'
+import { CircleHelp, Info, KeyRound, Lock, Sparkles, UserRound } from 'lucide-react'
 import AboutPane from './AboutPane'
 import AccountPane from './AccountPane'
 import HelpPane from './HelpPane'
+import PlanPane from './PlanPane'
 import PrivacyPane from './PrivacyPane'
 import SecurityPane from './SecurityPane'
 
@@ -12,6 +13,7 @@ export const SECTION_GROUPS = [
     items: [
       { id: 'account', label: 'Informasi Akun', title: 'Informasi Akun', icon: UserRound, Pane: AccountPane },
       { id: 'security', label: 'Keamanan', title: 'Keamanan', icon: KeyRound, Pane: SecurityPane },
+      { id: 'plan', label: 'Paket Pro', title: 'Paket Pro', icon: Sparkles, Pane: PlanPane },
     ],
   },
   {
