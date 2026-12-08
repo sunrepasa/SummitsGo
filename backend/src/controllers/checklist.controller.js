@@ -10,6 +10,7 @@ import { AppError } from '../utils/AppError.js'
 import { checklistDetail, checklistSummaries } from '../utils/checklistView.js'
 import { parseDay, toDateOnly } from '../utils/date.js'
 import { notifyInvite } from '../utils/notify.js'
+import { countActiveLedChecklists, countOwnTemplates, limitsOf, memberLimit, planLimit } from '../utils/plan.js'
 import { findMountain } from './mountain.controller.js'
 
 const { ObjectId } = mongoose.Types
@@ -62,6 +63,12 @@ export async function createChecklist(req, res) {
     if (!planned) throw new AppError('Tanggal rencana tidak valid', 'VALIDATION_ERROR', 400)
     // dibandingkan dengan "hari ini" WIB (zona paling barat): tanggal hari ini di mana pun di Indonesia tetap lolos
     if (plannedDate < toDateOnly(new Date())) throw new AppError('Tanggal rencana tidak boleh di masa lalu', 'VALIDATION_ERROR', 400)
+  }
+
+  // Paket Free: maksimal 3 checklist aktif sebagai Ketua (Revisi SRS, Paket Free dan Pro)
+  const { activeChecklists } = await limitsOf(me)
+  if (activeChecklists !== null && (await countActiveLedChecklists(me)) >= activeChecklists) {
+    throw planLimit(`Paket Free maksimal ${activeChecklists} checklist aktif. Upgrade ke Pro untuk membuat lebih banyak.`, activeChecklists)
   }
 
   const mountain = await findMountain(mountainId)
@@ -131,6 +138,10 @@ export async function listTemplates(req, res) {
 // POST /checklists/:id/template — simpan barang (tanpa klaim dan centang) sebagai template milik sendiri
 export async function saveAsTemplate(req, res) {
   const { doc } = await loadForLeader(req.params.id, req.user.id)
+  const { templates } = await limitsOf(req.user.id)
+  if (templates !== null && (await countOwnTemplates(req.user.id)) >= templates) {
+    throw planLimit(`Paket Free maksimal ${templates} template pribadi. Upgrade ke Pro untuk menyimpan lebih banyak.`, templates)
+  }
   const template = await ChecklistTemplate.create({
     user_id: req.user.id,
     name: req.valid.body.name,
@@ -316,6 +327,9 @@ export async function inviteUser(req, res) {
   if (doc.members.some((m) => String(m.user_id) === String(user._id))) {
     throw new AppError('Sudah menjadi anggota', 'ALREADY_MEMBER', 409)
   }
+  // batas anggota mengikuti paket Ketua (yang mengundang selalu Ketua)
+  const { membersPerChecklist } = await limitsOf(req.user.id)
+  if (doc.members.length >= membersPerChecklist) throw memberLimit(membersPerChecklist)
 
   let invitation
   try {

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import { toDateOnly } from './date.js'
+import { isPro } from './plan.js'
 
 // __v dan password dibuang di sini sebagai jaring pengaman terakhir, apa pun yang dikirim controller
 const HIDDEN_KEYS = new Set(['__v', 'password'])
@@ -36,6 +37,8 @@ export const toSessionUser = (user) => {
       shownBadges: Array.isArray(display.shownBadges) ? [...display.shownBadges] : null,
     },
     isProfilePublic: user.isProfilePublic ?? true,
+    isPro: isPro(user),
+    proUntil: user.proUntil ? new Date(user.proUntil).toISOString() : null,
   }
 }
 

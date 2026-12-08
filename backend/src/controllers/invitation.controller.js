@@ -6,6 +6,7 @@ import { AppError } from '../utils/AppError.js'
 import { toDay } from '../utils/date.js'
 import { mountainMap } from '../utils/logbookView.js'
 import { notifyMemberJoined } from '../utils/notify.js'
+import { leaderLimits, memberLimit } from '../utils/plan.js'
 
 const { ObjectId } = mongoose.Types
 
@@ -13,15 +14,19 @@ const invitationNotFound = () => new AppError('Undangan tidak ditemukan', 'NOT_F
 const invalidLink = () => new AppError('Undangan tidak valid', 'NOT_FOUND', 404)
 const asObjectId = (value) => (ObjectId.isValid(value) && String(new ObjectId(value)) === String(value).toLowerCase() ? new ObjectId(value) : null)
 
-// Tambahkan pengguna sebagai anggota. Syarat "belum menjadi anggota" ikut di dalam perintah yang sama,
-// jadi menekan Gabung dua kali (atau terima undangan + gabung lewat tautan) tidak membuat anggota ganda.
-// Mengembalikan true bila pengguna benar-benar baru bergabung.
-async function addMember(checklistId, userId) {
+// Tambahkan pengguna sebagai anggota. Syarat "belum menjadi anggota" dan "anggota belum penuh" (batas
+// paket Ketua) ikut di dalam perintah yang sama, jadi menekan Gabung dua kali atau dua orang bergabung
+// bersamaan tidak membuat anggota ganda atau melewati batas.
+// Mengembalikan true bila pengguna benar-benar baru bergabung; 403 PLAN_LIMIT bila sudah penuh.
+async function addMember(checklist, userId) {
+  const { membersPerChecklist: max } = await leaderLimits(checklist)
   const result = await Checklist.updateOne(
-    { _id: checklistId, 'members.user_id': { $ne: userId } },
+    { _id: checklist._id, 'members.user_id': { $ne: userId }, [`members.${max - 1}`]: { $exists: false } },
     { $push: { members: { user_id: userId, role: 'member' } } },
   )
-  return result.modifiedCount > 0
+  if (result.modifiedCount > 0) return true
+  if (await Checklist.exists({ _id: checklist._id, 'members.user_id': userId })) return false
+  throw memberLimit(max)
 }
 
 // ---------- undangan langsung (lewat username) ----------
@@ -62,12 +67,13 @@ export async function acceptInvitation(req, res) {
   const invitation = id && (await Invitation.findOne({ _id: id, invitedUser_id: me, status: 'pending' }).lean())
   if (!invitation) throw invitationNotFound()
 
-  if (!(await Checklist.exists({ _id: invitation.checklist_id }))) {
+  const checklist = await Checklist.findById(invitation.checklist_id).select('members').lean()
+  if (!checklist) {
     await Invitation.deleteOne({ _id: invitation._id }) // checklist-nya sudah dihapus
     throw invitationNotFound()
   }
 
-  const joined = await addMember(invitation.checklist_id, me)
+  const joined = await addMember(checklist, me)
   await Invitation.updateOne({ _id: invitation._id }, { $set: { status: 'accepted' } })
   if (joined) await notifyMemberJoined(await Checklist.findById(invitation.checklist_id).lean(), me)
   res.json({ checklistId: String(invitation.checklist_id) })
@@ -118,7 +124,7 @@ export async function joinByCode(req, res) {
   if (!doc) throw invalidLink()
   const me = new ObjectId(req.user.id)
 
-  const joined = await addMember(doc._id, me)
+  const joined = await addMember(doc, me)
   // undangan langsung yang masih pending untuk checklist ini ikut dianggap diterima
   await Invitation.updateMany({ checklist_id: doc._id, invitedUser_id: me, status: 'pending' }, { $set: { status: 'accepted' } })
   // hanya bila benar-benar baru bergabung, supaya membuka tautan berulang tidak memberi notifikasi ganda

@@ -6,6 +6,7 @@ import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { ACCOUNT_REASON_LABELS } from '../utils/moderation.js'
 import { recalcRatingsForAuthor } from '../utils/mountainRating.js'
+import { isPro } from '../utils/plan.js'
 import { notifyAccountRestored, notifyAccountWarning } from '../utils/notify.js'
 import { escapeRegex } from '../utils/pagination.js'
 
@@ -125,6 +126,8 @@ async function toAdminUserDetail(user) {
     email: user.email,
     createdAt: iso(user.createdAt),
     isProfilePublic: user.isProfilePublic,
+    isPro: isPro(user),
+    proUntil: iso(user.proUntil),
     status: user.disabled ? 'disabled' : 'active',
     disabled: toDisabled(user.disabled),
     profileHiddenByAdmin: user.profileHiddenByAdmin

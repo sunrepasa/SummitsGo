@@ -1,6 +1,7 @@
 import Checklist from '../models/Checklist.js'
 import Logbook from '../models/Logbook.js'
 import Mountain from '../models/Mountain.js'
+import Payment from '../models/Payment.js'
 import Promotion from '../models/Promotion.js'
 import Review from '../models/Review.js'
 import User from '../models/User.js'
@@ -22,7 +23,7 @@ const PLAN_DAYS = 7
 const startOfDay = (dayText) => new Date(`${dayText}T00:00:00+07:00`)
 const shiftDay = (dayText, days) => toDateOnly(new Date(startOfDay(dayText).getTime() + days * DAY_MS + 12 * 60 * 60 * 1000))
 
-function period(days) {
+export function period(days) {
   const today = toDateOnly(new Date())
   const firstDay = shiftDay(today, -(days - 1))
   const from = startOfDay(firstDay)
@@ -37,7 +38,16 @@ const SOURCES = {
   reviews: { model: Review, match: {} },
 }
 
-async function summary({ from, prevFrom }) {
+// Pendapatan = pembayaran gateway yang lunas di rentang itu (menurut paidAt). Catatan Admin (amount 0) tidak dihitung.
+export async function revenueBetween(from, to) {
+  const [row] = await Payment.aggregate([
+    { $match: { source: 'gateway', status: 'paid', paidAt: { $gte: from, $lt: to } } },
+    { $group: { _id: null, amount: { $sum: '$amount' }, count: { $sum: 1 } } },
+  ])
+  return { amount: row?.amount ?? 0, count: row?.count ?? 0 }
+}
+
+async function summary({ from, prevFrom, to }) {
   const entries = await Promise.all(
     Object.entries(SOURCES).map(async ([key, { model, match }]) => {
       const [current, previous] = await Promise.all([
@@ -47,7 +57,17 @@ async function summary({ from, prevFrom }) {
       return [key, { current, previous, change: current - previous }]
     }),
   )
-  return Object.fromEntries(entries)
+  const [revenueNow, revenuePrev, activePro] = await Promise.all([
+    revenueBetween(from, to),
+    revenueBetween(prevFrom, from),
+    User.countDocuments({ role: 'user', proUntil: { $gt: to } }),
+  ])
+  return {
+    ...Object.fromEntries(entries),
+    // rupiah; pengguna Pro aktif dihitung saat ini (bukan per periode), jadi tanpa pembanding
+    revenue: { current: revenueNow.amount, previous: revenuePrev.amount, change: revenueNow.amount - revenuePrev.amount },
+    proUsers: { active: activePro },
+  }
 }
 
 // grafik aktivitas: satu baris per hari, hari tanpa aktivitas tetap muncul dengan angka 0

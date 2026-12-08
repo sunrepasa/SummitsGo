@@ -198,5 +198,35 @@ async function createPlanReminders(userId) {
   }
 }
 
-// Pengingat yang gagal dibuat tidak boleh membuat daftar notifikasi ikut gagal dimuat
-export const ensurePlanReminders = (userId) => safely(() => createPlanReminders(userId))
+// ---- paket Pro (Fase 9) ----
+
+const PRO_REMINDER_DAYS = 3
+const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
+export const formatLongDate = (date) => longDate.format(date)
+
+// Pembayaran berhasil atau Admin memberi Pro. Dibuat sekali per pembayaran oleh pemanggil.
+export const notifyProActivated = (userId, proUntil) =>
+  notify(userId, 'pro_activated', `Pro aktif sampai ${formatLongDate(proUntil)}. Terima kasih sudah mendukung SummitsGo!`, '/settings')
+
+// Pro tinggal PRO_REMINDER_DAYS hari → satu pengingat per masa Pro. Penanda proReminderAt diisi dengan
+// syarat "belum diingatkan" di perintah yang sama, jadi dua request bersamaan tidak membuat pengingat ganda.
+async function createProReminder(userId, now = new Date()) {
+  const user = await User.findOneAndUpdate(
+    { _id: userId, proReminderAt: null, proUntil: { $gt: now, $lte: addDays(now, PRO_REMINDER_DAYS) } },
+    { $set: { proReminderAt: now } },
+    { new: true },
+  )
+    .select('proUntil')
+    .lean()
+  if (!user) return
+  const days = Math.max(1, Math.ceil((user.proUntil - now) / (24 * 60 * 60 * 1000)))
+  const text = `Pro kamu berakhir ${days === 1 ? 'besok' : `${days} hari lagi`} (${formatLongDate(user.proUntil)}). Perpanjang supaya batas paket Free tidak berlaku.`
+  await deliver(userId, 'pro_expiring', text, '/settings')
+}
+
+// Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (tanpa cron). Pengingat yang gagal dibuat
+// tidak boleh membuat daftar notifikasi ikut gagal dimuat.
+export const ensurePlanReminders = async (userId) => {
+  await safely(() => createPlanReminders(userId))
+  await safely(() => createProReminder(userId))
+}

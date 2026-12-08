@@ -57,8 +57,14 @@ const userSchema = new Schema(
     disabled: { type: disabledSchema, default: null },
     profileHiddenByAdmin: { type: adminActionSchema, default: null },
     moderationLog: { type: [moderationLogSchema], default: [] },
+    // ---- paket Pro (Fase 9). Pro bila proUntil lebih besar dari sekarang; tidak ada field status ----
+    proUntil: { type: Date, default: null },
+    // penanda pengingat pro_expiring sudah dibuat untuk masa Pro yang sekarang
+    proReminderAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'users' },
 )
+
+userSchema.index({ proUntil: 1 })
 
 export default mongoose.model('User', userSchema)

@@ -33,6 +33,7 @@ import {
   setPromotionPublished,
   updatePromotion,
 } from '../controllers/adminPromotion.controller.js'
+import { listAdminPayments, setUserPro } from '../controllers/adminPayment.controller.js'
 import { getMountainReport, getStats } from '../controllers/adminStats.controller.js'
 import { listAdminReviews, moderateReview } from '../controllers/adminReview.controller.js'
 import { disableUser, enableUser, getAdminUser, listAdminUsers, warnUser } from '../controllers/adminUser.controller.js'
@@ -45,6 +46,8 @@ import {
   accountWarningSchema,
   adminAnnouncementListQuerySchema,
   adminMountainListQuerySchema,
+  adminPaymentListQuerySchema,
+  adminProSchema,
   adminPublicListQuerySchema,
   adminReportQuerySchema,
   adminReviewListQuerySchema,
@@ -119,5 +122,9 @@ router.post('/announcements/:id/withdraw', withdrawAnnouncement)
 // H8. Dashboard dan Laporan
 router.get('/stats', validate(adminStatsQuerySchema, 'query'), getStats)
 router.get('/reports/mountains', validate(adminReportQuerySchema, 'query'), getMountainReport)
+
+// H9. Pembayaran (Fase 9)
+router.get('/payments', validate(adminPaymentListQuerySchema, 'query'), listAdminPayments)
+router.post('/users/:id/pro', validate(adminProSchema), setUserPro)
 
 export default router

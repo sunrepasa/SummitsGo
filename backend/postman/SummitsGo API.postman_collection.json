@@ -5756,6 +5756,971 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "I. Langganan & Sponsor",
+			"description": "Fase 9. Auth folder: Bearer {{token}} (sayz). 9a: paket dan batas Free/Pro; checkout dan webhook menyusul di 9b.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#103 Daftar Paket",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const { plans, limits } = pm.response.json()",
+									"pm.test('Dua paket Pro', () => pm.expect(plans.map((p) => p.id)).to.eql(['pro_30', 'pro_365']))",
+									"pm.test('Batas Free 3 checklist aktif', () => pm.expect(limits.free.activeChecklists).to.eql(3))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/plans",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"plans"
+							]
+						},
+						"description": "Tanpa token. limits: null = tanpa batas. perks: fitur bukan angka (poster, rekap tahunan, penanda Pro).",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#104 Status Paket Saya",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const me = pm.response.json()",
+									"pm.test('Ada isPro dan usage', () => pm.expect(me).to.have.keys('isPro', 'proUntil', 'usage'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"me"
+							]
+						},
+						"description": "usage.activeChecklists = checklist yang kamu pimpin dan rencananya belum lewat (atau belum bertanggal)."
+					},
+					"response": []
+				},
+				{
+					"name": "#105 Buat Checklist Sampai Batas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const code = pm.response.code",
+									"pm.test('201 atau 403 PLAN_LIMIT', () => pm.expect([201, 403]).to.include(code))",
+									"if (code === 201) {",
+									"  const ids = JSON.parse(pm.collectionVariables.get('planChecklistIds') || '[]')",
+									"  ids.push(pm.response.json().id)",
+									"  pm.collectionVariables.set('planChecklistIds', JSON.stringify(ids))",
+									"} else {",
+									"  pm.test('Code PLAN_LIMIT dengan limit', () => { pm.expect(pm.response.json().code).to.eql('PLAN_LIMIT'); pm.expect(pm.response.json().limit).to.eql(3) })",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/checklists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists"
+							]
+						},
+						"description": "Kirim berulang sampai hasilnya 403 PLAN_LIMIT (paket Free: maksimal 3 checklist aktif sebagai Ketua). Checklist yang dibuat di sini dicatat lalu dihapus di #106.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#106 Hapus Checklist Uji",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ids = JSON.parse(pm.collectionVariables.get('planChecklistIds') || '[]')",
+									"pm.collectionVariables.set('planChecklistId', ids.shift() || '000000000000000000000000')",
+									"pm.collectionVariables.set('planChecklistIds', JSON.stringify(ids))"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 atau tidak ada lagi yang dihapus', () => pm.expect([200, 404]).to.include(pm.response.code))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{planChecklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{planChecklistId}}"
+							]
+						},
+						"description": "Kirim berulang sampai semua checklist dari #105 terhapus (Pre-request mengambil satu id dari daftar)."
+					},
+					"response": []
+				},
+				{
+					"name": "#107 Profil Publik sayz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ada isPro', () => pm.expect(pm.response.json().user).to.have.property('isPro'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/users/sayz",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"users",
+								"sayz"
+							]
+						},
+						"description": "isPro dipakai frontend untuk penanda \"Pro\" di profil publik.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#108 Checkout Pro 30 Hari",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const r = pm.response.json()",
+									"pm.collectionVariables.set('orderIdPro', r.orderId)",
+									"pm.collectionVariables.set('paymentIdPro', r.paymentId)",
+									"console.log('Buka halaman bayar sandbox:', r.redirectUrl)",
+									"pm.test('Ada redirectUrl Midtrans', () => pm.expect(r.redirectUrl).to.include('midtrans.com'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/billing/checkout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"checkout"
+							]
+						},
+						"description": "amount: 1 sengaja dikirim untuk membuktikan harga diambil dari server (tetap Rp19.000). redirectUrl = halaman bayar sandbox; lihat di Console Postman.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_30\",\n  \"amount\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#109 Checkout Paket Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/billing/checkout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"checkout"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_7\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#110 Simulasi Webhook Lunas",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Membuat notifikasi seperti dari Midtrans, lengkap dengan signature SHA512(order_id + status_code + gross_amount + ServerKey)",
+									"const serverKey = pm.collectionVariables.get('midtransServerKey')",
+									"if (!serverKey) throw new Error('Isi Current value midtransServerKey dulu (Server Key sandbox dari .env)')",
+									"const body = JSON.parse(pm.variables.replaceIn(pm.request.body.raw))",
+									"const signature = CryptoJS.SHA512(body.order_id + body.status_code + body.gross_amount + serverKey).toString()",
+									"pm.collectionVariables.set('midtransSignature', signature)"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/billing/webhook",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"webhook"
+							]
+						},
+						"description": "Meniru notifikasi settlement dari Midtrans untuk pembayaran #108, tanpa tunnel. Butuh Current value midtransServerKey. Kirim dua kali: Pro tetap hanya bertambah 30 hari.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"order_id\": \"{{orderIdPro}}\",\n  \"status_code\": \"200\",\n  \"gross_amount\": \"19000.00\",\n  \"transaction_status\": \"settlement\",\n  \"fraud_status\": \"accept\",\n  \"signature_key\": \"{{midtransSignature}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#111 Status Paket Setelah Bayar",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Sudah Pro', () => pm.expect(pm.response.json().isPro).to.eql(true))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"me"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#112 Riwayat Pembayaran",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const first = pm.response.json()[0]",
+									"pm.test('Pembayaran terbaru lunas', () => { pm.expect(first.orderId).to.eql(pm.collectionVariables.get('orderIdPro')); pm.expect(first.status).to.eql('paid') })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/payments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"payments"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#113 Webhook Signature Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code INVALID_SIGNATURE', () => pm.expect(pm.response.json().code).to.eql('INVALID_SIGNATURE'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/billing/webhook",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"webhook"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"order_id\": \"{{orderIdPro}}\",\n  \"status_code\": \"200\",\n  \"gross_amount\": \"19000.00\",\n  \"transaction_status\": \"settlement\",\n  \"signature_key\": \"palsu\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "H9. Pembayaran (Admin)",
+			"description": "Fase 9c. Daftar pembayaran + total pendapatan periode, beri/cabut Pro oleh Admin, dan tambahan dashboard. Login Admin dulu (tokenAdmin).",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#114 Cari sayz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const sayz = pm.response.json().items.find((u) => u.username === 'sayz')",
+									"pm.test('sayz ada', () => pm.expect(sayz).to.be.ok)",
+									"if (sayz) pm.collectionVariables.set('userIdAdmin', sayz.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users?q=sayz",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "sayz"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#115 Daftar Pembayaran",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const r = pm.response.json()",
+									"pm.test('Ada items, total, revenue', () => { pm.expect(r.items).to.be.an('array'); pm.expect(r.total).to.be.a('number'); pm.expect(r.revenue.days).to.eql(30) })",
+									"console.log('Pendapatan 30 hari:', r.revenue.amount, 'dari', r.revenue.count, 'pembayaran')"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/payments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"payments"
+							]
+						},
+						"description": "Bawaan: semua status, 30 hari terakhir. revenue = pembayaran Midtrans yang lunas di periode itu; catatan Admin (amount 0) tidak dihitung."
+					},
+					"response": []
+				},
+				{
+					"name": "#116 Pembayaran Lunas sayz 90 Hari",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Semua lunas milik sayz', () => pm.response.json().items.forEach((p) => { pm.expect(p.status).to.eql('paid'); pm.expect(p.user.username).to.eql('sayz') }))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/payments?status=paid&q=sayz&days=90",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"payments"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "paid"
+								},
+								{
+									"key": "q",
+									"value": "sayz"
+								},
+								{
+									"key": "days",
+									"value": "90"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#117 Daftar Pembayaran Status Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/payments?status=lunas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"payments"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "lunas"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#118 Beri Pro Tanpa Alasan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/pro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"pro"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_30\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#119 Beri Pro 30 Hari",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const r = pm.response.json()",
+									"pm.test('sayz Pro', () => pm.expect(r.isPro).to.eql(true))",
+									"pm.test('Tercatat source admin, amount 0', () => { pm.expect(r.payment.source).to.eql('admin'); pm.expect(r.payment.amount).to.eql(0) })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/pro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"pro"
+							]
+						},
+						"description": "Masa ditambah dari proUntil bila sayz masih Pro (misalnya setelah #110). sayz mendapat notifikasi pro_activated.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_30\",\n  \"reason\": \"Pemenang lomba foto SummitsGo\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#120 Detail User Setelah Diberi Pro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('isPro true', () => pm.expect(pm.response.json().isPro).to.eql(true))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#121 Cabut Pro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const r = pm.response.json()",
+									"pm.test('sayz kembali Free', () => { pm.expect(r.isPro).to.eql(false); pm.expect(r.proUntil).to.eql(null) })",
+									"pm.test('Tercatat revoked', () => pm.expect(r.payment.status).to.eql('revoked'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/pro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"pro"
+							]
+						},
+						"description": "Mengembalikan sayz ke Free (juga membereskan Pro dari #110). periodEnd di catatan = proUntil yang dibatalkan.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"revoke\": true,\n  \"reason\": \"Uji coba Postman selesai\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#122 Cabut Pro Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('Code NOT_PRO', () => pm.expect(pm.response.json().code).to.eql('NOT_PRO'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/pro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"pro"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"revoke\": true,\n  \"reason\": \"Uji coba Postman selesai\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#123 Beri Pro Pakai Token Biasa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 403', () => pm.response.to.have.status(403))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/pro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"pro"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_365\",\n  \"reason\": \"Coba-coba\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#124 Dashboard Pendapatan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const s = pm.response.json().summary",
+									"pm.test('Ada revenue dan proUsers', () => { pm.expect(s.revenue).to.have.keys('current', 'previous', 'change'); pm.expect(s.proUsers.active).to.be.a('number') })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats?days=30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"stats"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "30"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [
@@ -5886,6 +6851,30 @@
 		{
 			"key": "newPassword",
 			"value": "sandiBaru99"
+		},
+		{
+			"key": "planChecklistIds",
+			"value": ""
+		},
+		{
+			"key": "planChecklistId",
+			"value": ""
+		},
+		{
+			"key": "orderIdPro",
+			"value": ""
+		},
+		{
+			"key": "paymentIdPro",
+			"value": ""
+		},
+		{
+			"key": "midtransSignature",
+			"value": ""
+		},
+		{
+			"key": "midtransServerKey",
+			"value": ""
 		}
 	]
 }

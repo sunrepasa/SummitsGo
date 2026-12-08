@@ -5,6 +5,7 @@ import app from '../src/app.js'
 import { env } from '../src/config/env.js'
 import Logbook from '../src/models/Logbook.js'
 import Review from '../src/models/Review.js'
+import User from '../src/models/User.js'
 import { FAKE_IMAGE, PNG_1PX, createLogbook, createMountain, createRoute, createUser } from './helpers/factory.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
@@ -229,6 +230,8 @@ describe('ubah catatan dan hapus', () => {
 describe('POST /logbooks/:id/photos', () => {
   test('201 dengan { id, url }; foto ke-11 → 409 PHOTO_LIMIT dan berkasnya tidak tertinggal', async () => {
     const { batur, sayz, auth } = await setup()
+    // batas 10 foto berlaku untuk Pro; pengguna Free sudah berhenti di 3 (lihat tests/billing.test.js)
+    await User.updateOne({ _id: sayz.user._id }, { $set: { proUntil: new Date(Date.now() + 86400000) } })
     const nine = Array.from({ length: 9 }, (_, i) => ({ url: `https://contoh.cdn/foto-${i}.jpg` }))
     const entry = await createLogbook(sayz.user, batur, { photos: nine })
 

@@ -75,6 +75,8 @@ describe('GET /admin/stats', () => {
       logbooks: { current: 1, previous: 0, change: 1 },
       checklists: { current: 2, previous: 0, change: 2 },
       reviews: { current: 2, previous: 0, change: 2 },
+      revenue: { current: 0, previous: 0, change: 0 },
+      proUsers: { active: 0 },
     })
 
     expect(res.body.mountains.map((m) => m.id)).toEqual(['abang', 'batur'])

@@ -11,6 +11,7 @@ import { inviteLinkRoutes, invitationRoutes, templateRoutes } from './invitation
 import notificationRoutes from './notification.routes.js'
 import adminRoutes from './admin.routes.js'
 import routeRoutes from './route.routes.js'
+import billingRoutes from './billing.routes.js'
 
 const router = Router()
 
@@ -26,6 +27,7 @@ router.use('/invites', inviteLinkRoutes)
 router.use('/notifications', notificationRoutes)
 router.use('/public', publicRoutes)
 router.use('/promotions', promotionRoutes)
+router.use('/billing', billingRoutes)
 router.use('/admin', adminRoutes)
 
 router.get('/health', (req, res) => {

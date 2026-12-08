@@ -43,4 +43,10 @@ export const env = {
   publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
   // folder foto unggahan (pengembangan); produksi bisa diganti layanan eksternal tanpa mengubah skema
   uploadDir: path.resolve(BACKEND_ROOT, process.env.UPLOAD_DIR || 'uploads'),
+  // Midtrans (Fase 9). Server Key hanya di .env, tidak pernah dikirim ke frontend atau di-commit.
+  // Kosong = checkout ditolak 502 PAYMENT_FAILED; isProduction false = mode sandbox.
+  midtrans: {
+    serverKey: process.env.MIDTRANS_SERVER_KEY ?? '',
+    isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
+  },
 }
