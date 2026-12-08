@@ -10,12 +10,14 @@ import checklistRoutes from './checklist.routes.js'
 import { inviteLinkRoutes, invitationRoutes, templateRoutes } from './invitation.routes.js'
 import notificationRoutes from './notification.routes.js'
 import adminRoutes from './admin.routes.js'
+import routeRoutes from './route.routes.js'
 
 const router = Router()
 
 router.use('/auth', authRoutes)
 router.use('/users', userRoutes)
 router.use('/mountains', mountainRoutes)
+router.use('/routes', routeRoutes)
 router.use('/logbooks', logbookRoutes)
 router.use('/checklists', checklistRoutes)
 router.use('/checklist-templates', templateRoutes)

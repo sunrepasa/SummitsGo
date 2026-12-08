@@ -295,3 +295,266 @@ export const adminPublicListQuerySchema = z.strictObject({
 
 // POST /admin/public/.../hide — alasan sama dengan Kelola User (mockup Entri Publik)
 export const contentHideSchema = z.strictObject(accountActionFields).superRefine(requireNoteForOther)
+
+// ---- H1. Gunung dan Jalur (Admin) ----
+// Bentuk body sama dengan bentuk data gunung di halaman publik (GET /mountains/:id), supaya
+// frontend Admin dan pengunjung memakai satu bentuk. Isian yang belum diverifikasi dikirim null/kosong.
+
+export const MOUNTAIN_STATUSES = ['open', 'quota_full', 'closed']
+const DIFFICULTIES = ['beginner', 'medium', 'hard']
+// fasilitas pos sama dengan frontend (data/mountainDetails.js)
+export const POST_FACILITIES = ['water', 'camp', 'blankspot', 'danger']
+
+// teks opsional: kosong/null disimpan null supaya bagian itu disembunyikan di situs
+const optionalText = (max, label) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string(`${label} harus berupa teks`).trim().max(max, `${label} maksimal ${max} karakter`).nullable().optional().default(null),
+  )
+
+// tautan resmi wajib https:// supaya pengunjung tidak diarahkan ke situs tanpa enkripsi
+const httpsUrl = (label) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z
+      .string(`${label} harus berupa teks`)
+      .trim()
+      .max(500, `${label} terlalu panjang`)
+      .regex(/^https:\/\/\S+\.\S+$/, `${label} harus diawali https://`)
+      .nullable()
+      .optional()
+      .default(null),
+  )
+
+const linkSchema = z.strictObject({ label: optionalText(80, 'Label tautan'), url: httpsUrl('Tautan') }).nullable().optional().default(null)
+
+const latitude = z.number('Latitude harus angka').min(-90, 'Latitude antara -90 dan 90').max(90, 'Latitude antara -90 dan 90')
+const longitude = z.number('Longitude harus angka').min(-180, 'Longitude antara -180 dan 180').max(180, 'Longitude antara -180 dan 180')
+// koordinat opsional tetapi harus berpasangan (mockup: "Isi latitude dan longitude bersamaan")
+const coordFields = { lat: latitude.nullable().optional().default(null), lng: longitude.nullable().optional().default(null) }
+const pairedCoords = (value, ctx) => {
+  if ((value.lat == null) !== (value.lng == null)) ctx.addIssue({ code: 'custom', message: 'Isi latitude dan longitude bersamaan' })
+}
+
+// label level aktivitas gunung api mengikuti PVMBG (Level I-IV)
+export const VOLCANO_LABELS = { 1: 'Normal', 2: 'Waspada', 3: 'Siaga', 4: 'Awas' }
+
+export const mountainBodySchema = z.strictObject({
+  name: z.string('Nama gunung wajib diisi').trim().min(1, 'Nama gunung wajib diisi').max(60, 'Nama gunung maksimal 60 karakter'),
+  location: z.string('Lokasi/kabupaten wajib diisi').trim().min(1, 'Lokasi/kabupaten wajib diisi').max(60, 'Lokasi maksimal 60 karakter'),
+  province: z.string('Provinsi wajib diisi').trim().min(1, 'Provinsi wajib diisi').max(60, 'Provinsi maksimal 60 karakter'),
+  elevation: z.number('Isi ketinggian dengan angka').int('Ketinggian harus bilangan bulat').min(1, 'Isi ketinggian dengan angka').max(9000, 'Ketinggian tidak masuk akal'),
+  difficulty: z.enum(DIFFICULTIES, 'Pilih tingkat kesulitan'),
+  status: z.enum(MOUNTAIN_STATUSES, 'Status hanya boleh open, quota_full, atau closed').optional().default('open'),
+  description: z.string('Deskripsi harus berupa teks').trim().max(2000, 'Deskripsi maksimal 2000 karakter').optional().default(''),
+  estimate: optionalText(60, 'Estimasi'),
+  cover: httpsUrl('Foto sampul'),
+  volcano: z
+    .strictObject({
+      level: z.number('Pilih level aktivitas').int().min(1, 'Level antara 1 dan 4').max(4, 'Level antara 1 dan 4'),
+      verifiedAt: optionalText(40, 'Waktu verifikasi'),
+      source: linkSchema,
+    })
+    .nullable()
+    .optional()
+    .default(null),
+  hikingInfo: z
+    .strictObject({
+      registration: optionalText(500, 'Cara daftar'),
+      officialLink: linkSchema,
+      guide: optionalText(200, 'Pemandu'),
+      rules: optionalText(1000, 'Aturan'),
+      bestTime: optionalText(200, 'Waktu terbaik'),
+    })
+    .nullable()
+    .optional()
+    .default(null),
+  emergency: z
+    .array(
+      z.strictObject({
+        type: z.enum(['sar', 'clinic'], 'Jenis kontak hanya sar atau clinic'),
+        name: optionalText(80, 'Nama kontak'),
+        phone: optionalText(30, 'Nomor kontak'),
+      }),
+      'emergency harus berupa daftar',
+    )
+    .max(2, 'Maksimal 2 kontak darurat')
+    .optional()
+    .default([]),
+})
+
+export const mountainStatusSchema = z.strictObject({ status: z.enum(MOUNTAIN_STATUSES, 'Status hanya boleh open, quota_full, atau closed') })
+
+const MAX_PATH_POINTS = 20000
+
+export const routeBodySchema = z.strictObject({
+  name: z.string('Nama jalur wajib diisi').trim().min(1, 'Nama jalur wajib diisi').max(60, 'Nama jalur maksimal 60 karakter'),
+  difficulty: z.enum(DIFFICULTIES, 'Pilih tingkat kesulitan'),
+  duration: optionalText(60, 'Estimasi'),
+  description: z.string('Deskripsi harus berupa teks').trim().max(1000, 'Deskripsi maksimal 1000 karakter').optional().default(''),
+  basecamp: z
+    .strictObject({
+      name: optionalText(80, 'Nama basecamp'),
+      price: z.number('Harga harus angka').int('Harga harus bilangan bulat').min(0, 'Harga tidak boleh negatif').nullable().optional().default(null),
+      address: optionalText(300, 'Akses/alamat'),
+      mapsUrl: httpsUrl('Tautan peta'),
+      whatsapp: optionalText(20, 'Nomor WhatsApp'),
+      phone: optionalText(20, 'Nomor telepon'),
+      ...coordFields,
+    })
+    .superRefine(pairedCoords)
+    .nullable()
+    .optional()
+    .default(null),
+  summit: z
+    .strictObject({
+      name: z.string('Nama puncak wajib diisi').trim().min(1, 'Nama puncak wajib diisi').max(60, 'Nama puncak maksimal 60 karakter'),
+      ...coordFields,
+    })
+    .superRefine(pairedCoords)
+    .optional()
+    .default({ name: 'Puncak', lat: null, lng: null }),
+  posts: z
+    .array(
+      z
+        .strictObject({
+          name: z.string('Nama pos wajib diisi').trim().min(1, 'Nama pos wajib diisi').max(60, 'Nama pos maksimal 60 karakter'),
+          distance: optionalText(20, 'Jarak'),
+          duration: optionalText(30, 'Waktu tempuh'),
+          facilities: z.array(z.enum(POST_FACILITIES, 'Fasilitas tidak dikenal')).max(4).optional().default([]),
+          dangerNote: optionalText(120, 'Keterangan bahaya'),
+          ...coordFields,
+        })
+        .superRefine(pairedCoords),
+      'posts harus berupa daftar',
+    )
+    .max(30, 'Maksimal 30 pos per jalur')
+    .optional()
+    .default([]),
+  // garis jalur dari pratinjau GPX. Tidak dikirim = garis lama dipertahankan; null atau [] = hapus peta
+  path: z
+    .array(z.tuple([latitude, longitude], 'Titik jalur harus [lat, lng]'), 'path harus berupa daftar titik')
+    .max(MAX_PATH_POINTS, `Maksimal ${MAX_PATH_POINTS} titik jalur`)
+    .nullable()
+    .optional(),
+})
+
+// GET /admin/mountains
+export const adminMountainListQuerySchema = z.strictObject({
+  ...paginationFields,
+  q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
+  status: z.enum(MOUNTAIN_STATUSES, 'Status hanya boleh open, quota_full, atau closed').optional(),
+  archived: z.enum(['true', 'false'], 'archived hanya boleh true atau false').default('false'),
+})
+
+// ---- admin: template checklist bawaan (H5) ----
+// Batas panjang sama dengan checklist: nama template 40, nama barang 60, kategori 30.
+export const adminTemplateBodySchema = z.strictObject({
+  name: templateNameSchema.shape.name,
+  items: z
+    .array(checklistItemSchema, 'Barang template wajib diisi')
+    .min(1, 'Template minimal berisi 1 barang')
+    .max(100, 'Template maksimal 100 barang'),
+})
+
+export const templateVisibilitySchema = z.strictObject({
+  isVisible: z.boolean('isVisible wajib diisi true/false'),
+})
+
+// ---- admin: promosi beranda (H6) ----
+// Body bisa datang sebagai multipart (ada gambar) sehingga semua nilainya teks:
+// "0" dibaca sebagai angka dan "true"/"false" sebagai boolean.
+export const PROMOTION_MODES = ['text', 'image']
+export const PROMOTION_TYPES = ['info', 'trail', 'sponsor']
+export const PROMOTION_FOCUS = ['left', 'center', 'right']
+
+const boolish = (message) =>
+  z.preprocess((v) => (v === 'true' ? true : v === 'false' ? false : v), z.boolean(message))
+const promoText = (max, message) => z.preprocess(blankToUndefined, z.string().trim().max(max, message).optional())
+const SPONSOR_URL = /^https:\/\/[^\s/]+\.[^\s]+$/
+const INTERNAL_ROUTE = /^\/(?!\/)\S*$/
+
+export const promotionBodySchema = z
+  .strictObject({
+    mode: z.enum(PROMOTION_MODES, 'Mode slide hanya boleh text atau image'),
+    type: z.preprocess(blankToUndefined, z.enum(PROMOTION_TYPES, 'Jenis slide hanya boleh info, trail, atau sponsor').default('info')),
+    eyebrow: promoText(40, 'Teks kecil maksimal 40 karakter'),
+    title: promoText(70, 'Judul maksimal 70 karakter'),
+    cta: promoText(20, 'Teks tombol maksimal 20 karakter'),
+    bg: z.preprocess(
+      (v) => (v === '' || v === undefined ? undefined : Number(v)),
+      z.number('Warna latar tidak valid').int('Warna latar tidak valid').min(0, 'Warna latar hanya 0-4').max(4, 'Warna latar hanya 0-4').optional(),
+    ),
+    focus: z.preprocess(blankToUndefined, z.enum(PROMOTION_FOCUS, 'Fokus gambar hanya boleh left, center, atau right').default('center')),
+    alt: promoText(100, 'Teks alternatif maksimal 100 karakter'),
+    to: z.string('Tautan slide wajib diisi').trim().min(1, 'Tautan slide wajib diisi').max(300, 'Tautan terlalu panjang'),
+    published: z.preprocess(blankToUndefined, boolish('published hanya boleh true atau false').default(false)),
+    startAt: dayOrEmpty,
+    endAt: dayOrEmpty,
+    // mode text: hapus gambar latar yang sudah ada (saat ubah slide)
+    removeImage: z.preprocess(blankToUndefined, boolish('removeImage hanya boleh true atau false').default(false)),
+  })
+  .superRefine((body, ctx) => {
+    const fail = (message, path) => ctx.addIssue({ code: 'custom', message, path: [path] })
+    if (body.mode === 'text') {
+      if (!body.title) fail('Judul slide wajib diisi', 'title')
+      else if (!body.cta) fail('Teks tombol wajib diisi', 'cta')
+      else if (body.bg === undefined) fail('Pilih warna latar (0-4)', 'bg')
+    } else if (!body.alt) {
+      fail('Teks alternatif gambar wajib diisi', 'alt')
+    }
+    if (body.type === 'sponsor') {
+      if (!SPONSOR_URL.test(body.to)) fail('Tautan slide sponsor harus diawali https://', 'to')
+    } else if (!INTERNAL_ROUTE.test(body.to)) {
+      fail('Tautan harus rute di dalam aplikasi, misalnya /search', 'to')
+    }
+    if (body.startAt && body.endAt && body.endAt < body.startAt) fail('Tanggal selesai tidak boleh sebelum tanggal mulai', 'endAt')
+  })
+
+export const promotionPublishSchema = z.strictObject({
+  published: z.boolean('published wajib diisi true/false'),
+})
+
+export const promotionOrderSchema = z.strictObject({
+  ids: z.array(objectIdSchema, 'ids wajib berupa daftar id slide').min(1, 'ids wajib berisi id slide'),
+})
+
+// ---- admin: pengumuman (H7) ----
+export const ANNOUNCEMENT_TARGETS = ['all', 'mountain']
+
+const announcementTarget = {
+  target: z.enum(ANNOUNCEMENT_TARGETS, 'Target hanya boleh all atau mountain'),
+  // slug gunung, sama seperti mountainId di endpoint lain
+  mountainId: z.preprocess(blankToUndefined, z.string('Pilih gunung').trim().toLowerCase().max(60).optional()),
+}
+const requireMountainForTarget = (body, ctx) => {
+  if (body.target === 'mountain' && !body.mountainId) ctx.addIssue({ code: 'custom', message: 'Pilih gunung untuk target pengumuman', path: ['mountainId'] })
+}
+
+export const announcementBodySchema = z
+  .strictObject({
+    message: z.string('Isi pengumuman wajib diisi').trim().min(1, 'Isi pengumuman wajib diisi').max(200, 'Isi pengumuman maksimal 200 karakter'),
+    to: z.preprocess(
+      (v) => (v === '' ? null : v),
+      z.string('Tautan tidak valid').trim().max(300, 'Tautan terlalu panjang').regex(/^\/(?!\/)\S*$/, 'Tautan harus rute di dalam aplikasi, misalnya /search').nullable().default(null),
+    ),
+    ...announcementTarget,
+  })
+  .superRefine(requireMountainForTarget)
+
+export const announcementRecipientsQuerySchema = z.strictObject(announcementTarget).superRefine(requireMountainForTarget)
+
+export const adminAnnouncementListQuerySchema = z.strictObject({ ...paginationFields })
+
+// ---- admin: dashboard dan laporan (H8) ----
+const statsDays = z.preprocess(
+  blankToUndefined,
+  z.enum(['7', '30', '90'], 'Periode hanya boleh 7, 30, atau 90 hari').default('7').transform(Number),
+)
+
+export const adminStatsQuerySchema = z.strictObject({ days: statsDays })
+
+export const adminReportQuerySchema = z.strictObject({
+  days: z.preprocess(blankToUndefined, z.enum(['7', '30', '90'], 'Periode hanya boleh 7, 30, atau 90 hari').default('30').transform(Number)),
+  format: z.preprocess(blankToUndefined, z.enum(['json', 'csv'], 'Format hanya boleh json atau csv').default('json')),
+})

@@ -71,8 +71,12 @@ export async function createChecklist(req, res) {
 
   let items = []
   if (templateId) {
-    // template bawaan sistem (user_id null) atau milik sendiri; template orang lain tidak bisa dipakai
-    const template = await ChecklistTemplate.findOne({ _id: templateId, $or: [{ user_id: null }, { user_id: me }] }).lean()
+    // template bawaan sistem yang tampil (user_id null) atau milik sendiri; template orang lain
+    // dan template bawaan yang disembunyikan Admin tidak bisa dipakai
+    const template = await ChecklistTemplate.findOne({
+      _id: templateId,
+      $or: [{ user_id: null, isVisible: { $ne: false } }, { user_id: me }],
+    }).lean()
     if (!template) throw new AppError('Template tidak ditemukan', 'NOT_FOUND', 404)
     items = template.items.map(({ name, category }) => ({ name, category, owner_id: null, done: false, addedBy: me }))
   }
@@ -87,6 +91,7 @@ export async function createChecklist(req, res) {
         inviteCode: newInviteCode(),
         members: [{ user_id: me, role: 'leader' }],
         items,
+        template_id: templateId ? new ObjectId(templateId) : null,
       })
       return res.status(201).json(await checklistDetail(doc.toObject(), req.user.id))
     } catch (err) {
@@ -118,7 +123,7 @@ const toTemplate = (t) => ({ id: String(t._id), name: t.name, itemCount: t.items
 export async function listTemplates(req, res) {
   const [mine, system] = await Promise.all([
     ChecklistTemplate.find({ user_id: req.user.id }).sort({ createdAt: -1 }).lean(),
-    ChecklistTemplate.find({ user_id: null }).sort({ createdAt: 1 }).lean(),
+    ChecklistTemplate.find({ user_id: null, isVisible: { $ne: false } }).sort({ createdAt: 1 }).lean(),
   ])
   res.json({ mine: mine.map(toTemplate), system: system.map(toTemplate) })
 }
