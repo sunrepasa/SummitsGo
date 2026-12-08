@@ -26,3 +26,12 @@ export const REJECT_REASON_LABELS = {
   misleading: 'Informasi menyesatkan',
   other: 'Lainnya',
 }
+
+// label alasan peringatan/penonaktifan akun (id-nya di ACCOUNT_REASONS, utils/schemas.js)
+export const ACCOUNT_REASON_LABELS = {
+  spam: 'Spam/promosi',
+  offensive: 'Bahasa tidak pantas',
+  inappropriate: 'Konten tidak pantas',
+  misleading: 'Informasi menyesatkan',
+  other: 'Lainnya',
+}

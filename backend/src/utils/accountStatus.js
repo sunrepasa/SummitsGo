@@ -1,3 +1,4 @@
+import User from '../models/User.js'
 import { AppError } from './AppError.js'
 
 // Akun yang dinonaktifkan Admin: login dan token lama sama-sama ditolak dengan 403, beserta alasan
@@ -7,3 +8,7 @@ export const accountDisabledError = (disabled) =>
     reason: disabled.reason,
     note: disabled.note ?? '',
   })
+
+// Penulis yang ulasannya disembunyikan: akun nonaktif yang dinonaktifkan dengan hideReviews.
+// Dipakai daftar ulasan publik dan hitungan rating supaya keduanya selalu cocok.
+export const hiddenReviewAuthorIds = () => User.distinct('_id', { 'disabled.hideReviews': true })
