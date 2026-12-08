@@ -1,7 +1,27 @@
-import { BatteryCharging, Droplets, Shirt, Sparkles } from 'lucide-react'
+import { BatteryCharging, Droplets, ExternalLink, Shirt, Sparkles } from 'lucide-react'
 
 const icons = { jacket: Shirt, water: Droplets, battery: BatteryCharging }
 const ORDER = ['jacket', 'water', 'battery']
+
+// Tautan toko mitra (FR-017): diberi label jelas dan dibuka di tab baru. Selama mitranya masih contoh,
+// labelnya ikut menyebut "contoh" supaya tidak dikira toko sungguhan.
+function PartnerLink({ link }) {
+  return (
+    <a
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      className="mt-1 inline-flex items-center gap-1 text-[10.5px] font-semibold text-leaf-deep underline-offset-2 hover:underline md:text-[11.5px]"
+    >
+      Cari di {link.store}
+      <ExternalLink size={11} />
+      <span className="rounded bg-white/70 px-1 py-px text-[9.5px] font-medium text-mute md:text-[10px]">
+        {link.label}
+        {link.isExample && ' · contoh'}
+      </span>
+    </a>
+  )
+}
 
 // added: saran yang baru ditambahkan di sesi ini. Daftar dari server sudah tidak memuatnya
 // (barangnya sudah ada), tapi tetap ditampilkan sebagai "Ditambahkan" supaya pengguna melihat hasil aksinya.
@@ -29,7 +49,10 @@ export default function Recommendations({ mountainName, recommendations, added, 
             }`}
           >
             <Icon size={17} className="shrink-0 text-leaf-deep" />
-            <span className="flex-1 text-[11.5px] text-pine-deep md:text-[13px]">{r.text}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11.5px] text-pine-deep md:text-[13px]">{r.text}</p>
+              {r.affiliate && <PartnerLink link={r.affiliate} />}
+            </div>
             {done ? (
               <span className="shrink-0 text-[10.5px] font-semibold text-leaf-deep md:text-xs">✓ Ditambahkan</span>
             ) : (

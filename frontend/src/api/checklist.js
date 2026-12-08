@@ -7,6 +7,8 @@ import { ME_ID, people } from '../data/people'
 import { myTemplates, systemTemplates, withItemCount } from '../data/templates'
 import { buildRecommendations } from '../utils/checklistRecommendations'
 import { wait } from './mockDelay'
+import { getAffiliateLinks, withAffiliateLinks } from './affiliate'
+import { getMountainById } from './mountain'
 
 const FAST = 150
 const codedError = (message, code, status) => Object.assign(new Error(message), { code, status })
@@ -76,7 +78,16 @@ export async function getChecklistById(id) {
     return toDetail(findRecord(id))
   }
   const { data } = await client.get(`/checklists/${id}`)
-  return data
+  // Backend mengirim recommendations kosong; saran barang dihitung di sini dari data gunung yang asli
+  // (aturan sederhana di utils/checklistRecommendations.js). Kalau data gunung gagal dimuat, checklist tetap tampil.
+  const [details, links] = await Promise.all([
+    getMountainById(data.mountain.id).catch(() => null),
+    getAffiliateLinks().catch(() => null),
+  ])
+  const recommendations = details
+    ? buildRecommendations({ mountain: details, details, route: data.route, items: data.items })
+    : []
+  return { ...data, recommendations: withAffiliateLinks(recommendations, links) }
 }
 
 export async function getChecklistTemplates() {

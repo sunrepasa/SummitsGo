@@ -6,6 +6,8 @@ import { createChecklist, getChecklistTemplates } from '../../api/checklist'
 import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { todayIso } from '../../utils/date'
+import ErrorNote from '../ui/ErrorNote'
+import { describeError } from '../../utils/errors'
 
 const FORM_ID = 'create-checklist-form'
 const EMPTY = { mountainId: '', route: '', plannedDate: '', source: 'empty', templateId: '' }
@@ -143,8 +145,8 @@ export default function CreateChecklistModal({ onClose, onSaved, initialMountain
         leaderName: user.name,
       })
       onSaved()
-    } catch {
-      setSubmitError('Gagal membuat checklist. Coba lagi.')
+    } catch (err) {
+      setSubmitError(describeError(err, 'Gagal membuat checklist. Coba lagi.'))
       setSaving(false)
     }
   }
@@ -260,7 +262,7 @@ export default function CreateChecklistModal({ onClose, onSaved, initialMountain
           </SourceOption>
         ))}
 
-        {submitError && <p className="mb-2 text-xs font-semibold text-warn">{submitError}</p>}
+        <ErrorNote note={submitError} />
       </form>
     </BottomSheet>
   )
