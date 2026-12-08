@@ -17,7 +17,7 @@ function ToastItem({ toast, onDismiss }) {
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex w-full max-w-[360px] animate-[modal-in_.2s_ease-out] items-center gap-2.5 rounded-xl px-3.5 py-3 text-[12.5px] font-medium text-white shadow-lg ${
+      className={`pointer-events-auto flex w-full max-w-[360px] animate-toast-in items-center gap-2.5 rounded-xl px-3.5 py-3 text-[12.5px] font-medium text-white shadow-lg ${
         isError ? 'bg-warn' : 'bg-pine'
       }`}
     >

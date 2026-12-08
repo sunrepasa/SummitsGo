@@ -39,7 +39,7 @@ export default function ActionMenu({ items, label = 'Aksi', header, vertical }) 
         <Icon size={18} />
       </button>
       {open && desktop && (
-        <div className="absolute right-0 top-9 z-20 w-[230px] overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <div className="absolute right-0 top-9 z-20 w-[230px] origin-top-right animate-pop-in overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg">
           {items.map((item) => (
             <button
               key={item.label}

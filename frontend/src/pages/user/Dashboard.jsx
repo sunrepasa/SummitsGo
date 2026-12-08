@@ -95,7 +95,7 @@ function RecentLogbooks({ state }) {
   if (error) return <ErrorNote>Gagal memuat logbook.</ErrorNote>
   if (loading) {
     return (
-      <div className="space-y-2.5">
+      <div className="stagger space-y-2.5">
         {Array.from({ length: 2 }, (_, i) => (
           <LogbookListItemSkeleton key={i} />
         ))}
@@ -104,7 +104,7 @@ function RecentLogbooks({ state }) {
   }
   if (data.length === 0) return <p className="py-6 text-center text-[13px] text-mute">Belum ada riwayat pendakian.</p>
   return (
-    <div className="space-y-2.5">
+    <div className="stagger space-y-2.5">
       {data.slice(0, RECENT_LOGBOOKS).map((entry) => (
         <LogbookListItem key={entry.id} entry={entry} />
       ))}

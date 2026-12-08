@@ -1,10 +1,10 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import { ChevronRight, ClipboardList, ExternalLink, FileText, Image, KeyRound, LogOut, Megaphone, Users } from 'lucide-react'
+import { ChevronRight, ClipboardList, FileText, Globe, Image, KeyRound, LogOut, Megaphone, Users, Wallet } from 'lucide-react'
 import AdminTopBar, { AdminChip } from '../../components/admin/AdminTopBar'
 import { useAuth } from '../../context/AuthContext'
 import { initialsOf } from '../../utils/initials'
 
-function Row({ icon: Icon, label, to, href, onClick, danger }) {
+function Row({ icon: Icon, label, to, onClick, danger }) {
   const cls = `flex w-full items-center gap-3 border-t border-line px-3.5 py-3 text-left first:border-t-0 ${danger ? 'text-warn' : ''}`
   const body = (
     <>
@@ -12,11 +12,10 @@ function Row({ icon: Icon, label, to, href, onClick, danger }) {
         <Icon size={17} />
       </span>
       <span className="flex-1 text-[13.5px] font-semibold">{label}</span>
-      {href ? <ExternalLink size={15} className="text-mute" /> : !danger && <ChevronRight size={16} className="text-mute" />}
+      {!danger && <ChevronRight size={16} className="text-mute" />}
     </>
   )
   if (to) return <Link to={to} className={cls}>{body}</Link>
-  if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls}>{body}</a>
   return <button type="button" onClick={onClick} className={cls}>{body}</button>
 }
 
@@ -59,11 +58,14 @@ export default function AdminAccount() {
           <Row icon={Megaphone} label="Pengumuman" to="/admin/announcements" />
           <Row icon={ClipboardList} label="Template Checklist" to="/admin/templates" />
         </Group>
+        <Group title="Monetisasi">
+          <Row icon={Wallet} label="Pembayaran Pro" to="/admin/payments" />
+        </Group>
         <Group title="Keamanan">
           <Row icon={KeyRound} label="Ganti Kata Sandi" onClick={openPassword} />
         </Group>
         <Group title="Lainnya">
-          <Row icon={ExternalLink} label="Lihat situs pengunjung" href="/" />
+          <Row icon={Globe} label="Lihat situs pengunjung" to="/" />
           <Row icon={LogOut} label="Keluar" onClick={openSignOut} danger />
         </Group>
 

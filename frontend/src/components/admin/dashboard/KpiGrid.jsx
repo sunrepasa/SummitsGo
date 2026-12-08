@@ -36,7 +36,7 @@ export default function KpiGrid({ summary, days }) {
         <h2 className="font-heading text-base font-bold">Ringkasan {days} hari</h2>
         <small className="text-[11.5px] text-mute">dibanding {days} hari sebelumnya</small>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="stagger grid grid-cols-2 gap-2.5">
         <Kpi icon={Users} label="Pengguna baru" value={formatNumber(s.users.current)} sub="Akun pendaki terdaftar" delta={s.users} />
         <Kpi icon={BookOpen} label="Logbook tercatat" value={formatNumber(s.logbooks.current)} sub="Entri logbook baru" delta={s.logbooks} />
         <Kpi icon={ListChecks} label="Checklist dibuat" value={formatNumber(s.checklists.current)} sub="Rencana pendakian baru" delta={s.checklists} />

@@ -107,7 +107,7 @@ function UserMenu({ user }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[46px] z-40 w-[210px] rounded-2xl border border-line bg-paper p-1.5 shadow-lg"
+          className="absolute right-0 top-[46px] z-40 w-[210px] origin-top-right animate-pop-in rounded-2xl border border-line bg-paper p-1.5 shadow-lg"
         >
           {items.map(({ to, label, icon: Icon }) => (
             <Link

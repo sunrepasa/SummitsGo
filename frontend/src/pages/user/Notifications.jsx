@@ -110,7 +110,7 @@ function SkeletonRow() {
 }
 
 const PAGE_SIZE = 10
-const grid = 'grid gap-2.5 md:grid-cols-2 md:gap-3.5'
+const grid = 'stagger grid gap-2.5 md:grid-cols-2 md:gap-3.5'
 
 function NotificationsLoggedIn() {
   const navigate = useNavigate()

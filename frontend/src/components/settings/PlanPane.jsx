@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, Info, Sparkles } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Badge from '../ui/Badge'
 import ErrorNote from '../ui/ErrorNote'
 import { SettingRow, SettingsCard } from './SettingsParts'
@@ -47,6 +47,16 @@ function StatusCard({ isPro, plan }) {
       <SettingRow title="Template checklist">
         <span className="text-mute">{usageText(usage?.templates)}</span>
       </SettingRow>
+      <Link
+        to="/pro"
+        className="mt-3 flex items-center justify-between gap-3 rounded-[14px] bg-linear-to-r from-pine to-[#2C5442] px-3.5 py-3 text-white"
+      >
+        <span className="flex items-center gap-2 text-[12.5px] font-semibold md:text-[13px]">
+          <Sparkles size={15} className="text-[#F3D98B]" />
+          {isPro ? 'Lihat keuntungan Pro' : 'Lihat semua keuntungan Pro'}
+        </span>
+        <span className="text-[12px] text-[#C9DACE]">→</span>
+      </Link>
     </SettingsCard>
   )
 }

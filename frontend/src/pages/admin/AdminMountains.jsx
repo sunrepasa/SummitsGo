@@ -415,7 +415,7 @@ export default function AdminMountains() {
         {states}
 
         {items.length > 0 && !desktop && (
-          <div className="space-y-2.5">
+          <div className="stagger space-y-2.5">
             {items.map((m) => (
               <div
                 key={m.id}
@@ -423,7 +423,7 @@ export default function AdminMountains() {
                 tabIndex={0}
                 onClick={() => open(m)}
                 onKeyDown={(e) => e.key === 'Enter' && open(m)}
-                className="flex cursor-pointer gap-3 rounded-2xl border border-line bg-paper p-3"
+                className="lift flex cursor-pointer gap-3 rounded-2xl border border-line bg-paper p-3"
               >
                 <Cover url={m.cover} className={`size-[72px] shrink-0 rounded-xl ${m.archivedAt ? 'opacity-60' : ''}`} />
                 <div className="min-w-0 flex-1">
@@ -456,7 +456,7 @@ export default function AdminMountains() {
                   <th className="w-12 px-2 py-3" />
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="stagger">
                 {items.map((m) => (
                   <tr key={m.id} onClick={() => open(m)} className="cursor-pointer border-t border-line first:border-t-0 hover:bg-[#F7F9F5]">
                     <td className="px-4 py-3">

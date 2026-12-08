@@ -28,7 +28,7 @@ export default function PosterDialog({ title, onClose, children, widthClass = 'w
 
   return createPortal(
     <div className={`fixed inset-0 flex items-center justify-center p-5 ${level ? 'z-[60]' : 'z-50'}`}>
-      <div className="absolute inset-0 bg-[rgba(10,20,15,.55)]" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-[rgba(10,20,15,.55)]" onClick={onClose} />
       <div
         ref={panelRef}
         tabIndex={-1}

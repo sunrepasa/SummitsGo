@@ -30,7 +30,7 @@ export default function ProfileMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[42px] z-20 w-[210px] rounded-[14px] border border-line bg-paper p-1.5 shadow-lg"
+          className="absolute right-0 top-[42px] z-20 w-[210px] origin-top-right animate-pop-in rounded-[14px] border border-line bg-paper p-1.5 shadow-lg"
         >
           {items.map(({ to, label, icon: Icon }) => (
             <Link

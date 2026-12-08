@@ -178,7 +178,7 @@ export default function AdminPublic() {
         <span>{status === 'ready' && result.items.length ? `${result.total} ${isEntries ? 'entri' : 'profil'}` : ''}</span>
         <span>Terbaru di atas</span>
       </div>
-      <div className="flex flex-col gap-2.5 px-5 pb-6 lg:px-0">
+      <div className="stagger flex flex-col gap-2.5 px-5 pb-6 lg:px-0">
         {status === 'loading' && [1, 2, 3, 4].map((i) => <div key={i} className="h-[96px] animate-pulse rounded-2xl border border-line bg-paper" />)}
         {status === 'error' && (
           <StateCard icon={CircleAlert} warn title={`Gagal memuat ${isEntries ? 'entri' : 'profil'} publik`} action={<RetryButton onClick={() => setReloadKey((k) => k + 1)} />}>

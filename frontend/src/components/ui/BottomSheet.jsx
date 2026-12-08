@@ -35,7 +35,7 @@ export default function BottomSheet({ open, onClose, title, titleAddon, children
         modal ? 'md:items-center md:justify-center md:p-6' : 'md:hidden'
       }`}
     >
-      <div className="absolute inset-0 bg-[rgba(10,20,15,.45)]" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-[rgba(10,20,15,.45)]" onClick={onClose} />
 
       <div
         ref={panelRef}
@@ -43,7 +43,7 @@ export default function BottomSheet({ open, onClose, title, titleAddon, children
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative flex max-h-[85vh] w-full animate-[sheet-up_.25s_ease-out] flex-col rounded-t-[22px] bg-paper outline-none ${
+        className={`relative flex max-h-[85vh] w-full animate-[sheet-up_.32s_cubic-bezier(.22,1,.36,1)] flex-col rounded-t-[22px] bg-paper outline-none ${
           modal
             ? 'md:max-h-[90vh] md:max-w-[480px] md:animate-[modal-in_.2s_ease-out] md:rounded-[20px]'
             : ''
