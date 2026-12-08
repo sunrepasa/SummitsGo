@@ -1,11 +1,14 @@
 import { useRef } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { PLAN_PAGE } from '../../../utils/errors'
 import Section from '../../mountain/detail/Section'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const tile = 'h-24 w-24 shrink-0 rounded-xl md:h-auto md:w-auto md:aspect-[4/3] md:rounded-[14px]'
 
-export default function PhotoSection({ photos, max, uploading, onAdd, onError }) {
+// planLimited: batas berasal dari paket Free, jadi ditawarkan tautan ke paket Pro
+export default function PhotoSection({ photos, max, planLimited = false, uploading, onAdd, onError }) {
   const inputRef = useRef(null)
   const full = photos.length >= max
 
@@ -59,7 +62,18 @@ export default function PhotoSection({ photos, max, uploading, onAdd, onError })
         )}
       </div>
 
-      {full && <p className="mt-2.5 text-[11px] text-mute">Batas {max} foto per entri sudah tercapai.</p>}
+      {full &&
+        (planLimited ? (
+          <p className="mt-2.5 text-[11px] text-mute">
+            Paket Free maksimal {max} foto per entri.{' '}
+            <Link to={PLAN_PAGE} className="inline-flex items-center gap-0.5 font-semibold text-leaf-deep">
+              <Sparkles size={11} />
+              Lihat paket Pro
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-2.5 text-[11px] text-mute">Batas {max} foto per entri sudah tercapai.</p>
+        ))}
     </Section>
   )
 }

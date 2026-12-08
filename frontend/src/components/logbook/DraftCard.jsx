@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { Compass } from 'lucide-react'
 import { formatDateRange } from '../../utils/date'
+import { errorText } from '../../utils/errors'
 
 export default function DraftCard({ draft, onSave, onDismiss }) {
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
 
   // busy sengaja tidak di-reset saat sukses: kartu hilang sendiri setelah daftar dimuat ulang
   const run = async (action) => {
     setBusy(true)
-    setFailed(false)
+    setFailed('')
     try {
       await action(draft.id)
-    } catch {
-      setFailed(true)
+    } catch (err) {
+      setFailed(errorText(err))
       setBusy(false)
     }
   }
@@ -33,7 +34,7 @@ export default function DraftCard({ draft, onSave, onDismiss }) {
           Sepertinya kamu baru mendaki <b>{draft.mountain.name}</b>,{' '}
           {formatDateRange(draft.startDate, draft.endDate)}. Mau simpan ke Logbook?
         </p>
-        {failed && <p className="mt-2 text-[11px] text-warn">Gagal memproses. Coba lagi.</p>}
+        {failed && <p className="mt-2 text-[11px] text-warn">{failed}</p>}
       </div>
 
       <div className="flex gap-2 md:shrink-0">

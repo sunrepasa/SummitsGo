@@ -9,19 +9,13 @@ import { wait } from './mockDelay'
 
 // Endpoint di file ini bisa dibuka tanpa login (guest). Backend sungguhan membaca JWT secara opsional
 // hanya untuk mengisi likedByMe; selain itu respons sama untuk semua pengunjung.
-//   GET   /public/users/:username  -> { user, entries }       404 NOT_FOUND, 403 PROFILE_PRIVATE
+// Error sudah dirapikan interceptor client.js menjadi { message, code, status }.
+//   GET   /public/users/:username  -> { user, entries }       404 NOT_FOUND (juga untuk profil privat)
 //   GET   /public/entries/:slug    -> entri publik            404 NOT_FOUND (privat atau sudah dihapus)
 //   PUT / DELETE /public/entries/:slug/like  (wajib login)
 
 const codedError = (message, code, status) => Object.assign(new Error(message), { code, status })
 
-function apiError(err) {
-  return codedError(
-    err.response?.data?.message ?? 'Permintaan gagal',
-    err.response?.data?.code,
-    err.response?.status,
-  )
-}
 
 const withMountain = (entry) => ({ ...entry, mountain: mountains.find((m) => m.id === entry.mountainId) })
 
@@ -98,12 +92,8 @@ export async function getPublicProfile(username) {
     }
   }
 
-  try {
-    const { data } = await client.get(`/public/users/${encodeURIComponent(username)}`)
-    return data
-  } catch (err) {
-    throw apiError(err)
-  }
+  const { data } = await client.get(`/public/users/${encodeURIComponent(username)}`)
+  return data
 }
 
 // anggota rombongan: tautan ke profilnya hanya aktif bila profilnya publik
@@ -156,12 +146,8 @@ export async function getPublicEntry(slug) {
     }
   }
 
-  try {
-    const { data } = await client.get(`/public/entries/${encodeURIComponent(slug)}`)
-    return data
-  } catch (err) {
-    throw apiError(err)
-  }
+  const { data } = await client.get(`/public/entries/${encodeURIComponent(slug)}`)
+  return data
 }
 
 export async function setPublicEntryLike(slug, liked) {
@@ -178,10 +164,6 @@ export async function setPublicEntryLike(slug, liked) {
     return wait(null, 200)
   }
 
-  try {
-    if (liked) await client.put(`/public/entries/${encodeURIComponent(slug)}/like`)
-    else await client.delete(`/public/entries/${encodeURIComponent(slug)}/like`)
-  } catch (err) {
-    throw apiError(err)
-  }
+  if (liked) await client.put(`/public/entries/${encodeURIComponent(slug)}/like`)
+  else await client.delete(`/public/entries/${encodeURIComponent(slug)}/like`)
 }

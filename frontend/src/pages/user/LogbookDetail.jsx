@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BookOpen, PenLine, Trash2 } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import CrewSection from '../../components/logbook/detail/CrewSection'
@@ -14,6 +14,7 @@ import ShareEntryDialog from '../../components/share/ShareEntryDialog'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { getPlans } from '../../api/billing'
 import {
   MAX_PHOTOS,
   addLogbookPhoto,
@@ -23,6 +24,7 @@ import {
   updateLogbookNote,
 } from '../../api/logbook'
 import { useAsync } from '../../hooks/useAsync'
+import { errorText } from '../../utils/errors'
 
 function NotFound({ notFound, onRetry }) {
   return (
@@ -67,11 +69,31 @@ function DetailSkeleton() {
   )
 }
 
+// Batas foto per entri mengikuti paket (GET /billing/plans): Free 3, Pro 10. Sebelum tabel paket
+// termuat dipakai batas Free supaya tombol tambah tidak menjanjikan lebih dari yang diterima server.
+const FREE_PHOTOS_FALLBACK = 3
+
+function usePhotoLimit(isPro) {
+  const [limits, setLimits] = useState(null)
+  useEffect(() => {
+    let active = true
+    getPlans()
+      .then((data) => active && setLimits(data.limits))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+  const limit = limits?.[isPro ? 'pro' : 'free']?.photosPerEntry
+  return Math.min(limit ?? (isPro ? MAX_PHOTOS : FREE_PHOTOS_FALLBACK), MAX_PHOTOS)
+}
+
 function DetailContent({ id }) {
   const navigate = useNavigate()
   const toast = useToast()
-  const { user } = useAuth()
+  const { user, isPro } = useAuth()
   const { data: entry, error, loading, reload } = useAsync(() => getLogbookById(id), [id])
+  const photoLimit = usePhotoLimit(isPro)
 
   const [editingNote, setEditingNote] = useState(false)
   const [savingNote, setSavingNote] = useState(false)
@@ -108,8 +130,8 @@ function DetailContent({ id }) {
       setEditingNote(false)
       toast.success('Catatan disimpan')
       reload()
-    } catch {
-      toast.error('Gagal menyimpan catatan. Coba lagi.')
+    } catch (err) {
+      toast.error(errorText(err, 'Gagal menyimpan catatan. Coba lagi.'))
     } finally {
       setSavingNote(false)
     }
@@ -122,7 +144,9 @@ function DetailContent({ id }) {
       toast.success('Foto ditambahkan')
       reload()
     } catch (err) {
-      toast.error(err.code === 'PHOTO_LIMIT' ? err.message : 'Gagal mengunggah foto. Coba lagi.')
+      toast.error(errorText(err, 'Gagal mengunggah foto. Coba lagi.'))
+      // batas mungkin berubah (mis. masa Pro habis): muat ulang supaya tombol tambah ikut menyesuaikan
+      if (err.code === 'PLAN_LIMIT' || err.code === 'PHOTO_LIMIT') reload()
     } finally {
       setUploading(false)
     }
@@ -134,8 +158,8 @@ function DetailContent({ id }) {
       await deleteLogbook(entry.id)
       toast.success('Entri logbook dihapus')
       navigate('/logbook', { replace: true })
-    } catch {
-      toast.error('Gagal menghapus entri. Coba lagi.')
+    } catch (err) {
+      toast.error(errorText(err, 'Gagal menghapus entri. Coba lagi.'))
       setConfirmDelete(false)
       setDeleting(false)
     }
@@ -159,7 +183,8 @@ function DetailContent({ id }) {
 
           <PhotoSection
             photos={entry.photos}
-            max={MAX_PHOTOS}
+            max={photoLimit}
+            planLimited={!isPro && photoLimit < MAX_PHOTOS}
             uploading={uploading}
             onAdd={addPhoto}
             onError={toast.error}

@@ -1,6 +1,7 @@
 import { ChevronRight, Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Avatar from '../ui/Avatar'
+import ProBadge from '../ui/ProBadge'
 import Section from '../mountain/detail/Section'
 
 const palette = ['#1F3A2E', '#4E7A3B', '#5A7A8C', '#7A5A3E']
@@ -23,7 +24,10 @@ export function OwnerSection({ owner, variant }) {
     <>
       <Avatar name={owner.name} size={variant === 'mobile' ? 42 : 46} />
       <div className="min-w-0 flex-1">
-        <b className="block truncate text-[13.5px]">{owner.name}</b>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <b className="truncate text-[13.5px]">{owner.name}</b>
+          {owner.isPro && <ProBadge />}
+        </div>
         {owner.username && <span className="text-[11.5px] text-mute">@{owner.username}</span>}
       </div>
     </>
@@ -96,13 +100,21 @@ function MemberRow({ member, index }) {
   )
 }
 
-export function CrewSection({ crew, variant }) {
+// hiddenCount: anggota berprofil privat; backend hanya mengirim jumlahnya, tanpa nama
+export function CrewSection({ crew, hiddenCount = 0, variant }) {
   const list = (
-    <ul>
-      {crew.map((m, i) => (
-        <MemberRow key={`${m.username}-${i}`} member={m} index={i} />
-      ))}
-    </ul>
+    <>
+      <ul>
+        {crew.map((m, i) => (
+          <MemberRow key={`${m.username}-${i}`} member={m} index={i} />
+        ))}
+      </ul>
+      {hiddenCount > 0 && (
+        <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-mute">
+          <Lock size={11} />+{hiddenCount} anggota lainnya (profil privat)
+        </p>
+      )}
+    </>
   )
 
   if (variant === 'mobile') {
