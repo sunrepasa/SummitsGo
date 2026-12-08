@@ -162,6 +162,14 @@ export async function setVisibility(req, res) {
   const { isPublic } = req.valid.body
   const doc = await findOwnEntry(req.params.id, req.user.id)
 
+  // entri yang disembunyikan Admin tetap boleh diprivatkan, tetapi hanya Admin yang bisa menampilkannya lagi
+  if (isPublic && doc.hiddenByAdmin) {
+    throw new AppError('Entri ini disembunyikan Admin SummitsGo dan tidak bisa dipublikkan', 'ENTRY_HIDDEN_BY_ADMIN', 403, {
+      reason: doc.hiddenByAdmin.reason,
+      note: doc.hiddenByAdmin.note ?? '',
+    })
+  }
+
   if (!isPublic || doc.slug) {
     await Logbook.updateOne({ _id: doc._id }, { $set: { isPublic } })
     return res.json({ isPublic, slug: doc.slug ?? null })

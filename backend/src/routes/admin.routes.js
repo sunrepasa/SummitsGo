@@ -1,4 +1,14 @@
 import { Router } from 'express'
+import {
+  getPublicEntryAdmin,
+  getPublicProfileAdmin,
+  hidePublicEntry,
+  hidePublicProfile,
+  listPublicEntries,
+  listPublicProfiles,
+  showPublicEntry,
+  showPublicProfile,
+} from '../controllers/adminPublic.controller.js'
 import { listAdminReviews, moderateReview } from '../controllers/adminReview.controller.js'
 import { disableUser, enableUser, getAdminUser, listAdminUsers, warnUser } from '../controllers/adminUser.controller.js'
 import { auth } from '../middleware/auth.js'
@@ -7,8 +17,10 @@ import { validate } from '../middleware/validate.js'
 import {
   accountDisableSchema,
   accountWarningSchema,
+  adminPublicListQuerySchema,
   adminReviewListQuerySchema,
   adminUserListQuerySchema,
+  contentHideSchema,
   reviewModerationSchema,
 } from '../utils/schemas.js'
 
@@ -28,5 +40,15 @@ router.get('/users/:id', getAdminUser)
 router.post('/users/:id/warnings', validate(accountWarningSchema), warnUser)
 router.post('/users/:id/disable', validate(accountDisableSchema), disableUser)
 router.post('/users/:id/enable', enableUser)
+
+// H4. Entri dan Profil Publik
+router.get('/public/entries', validate(adminPublicListQuerySchema, 'query'), listPublicEntries)
+router.get('/public/entries/:id', getPublicEntryAdmin)
+router.post('/public/entries/:id/hide', validate(contentHideSchema), hidePublicEntry)
+router.post('/public/entries/:id/show', showPublicEntry)
+router.get('/public/profiles', validate(adminPublicListQuerySchema, 'query'), listPublicProfiles)
+router.get('/public/profiles/:userId', getPublicProfileAdmin)
+router.post('/public/profiles/:userId/hide', validate(contentHideSchema), hidePublicProfile)
+router.post('/public/profiles/:userId/show', showPublicProfile)
 
 export default router

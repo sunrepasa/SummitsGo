@@ -285,3 +285,13 @@ export const accountWarningSchema = z.strictObject(accountActionFields).superRef
 export const accountDisableSchema = z
   .strictObject({ ...accountActionFields, hideReviews: z.boolean('hideReviews harus true/false').optional().default(false) })
   .superRefine(requireNoteForOther)
+
+// GET /admin/public/entries dan /admin/public/profiles — flag = "Perlu dicek", hidden = tidak tampil
+export const adminPublicListQuerySchema = z.strictObject({
+  ...paginationFields,
+  q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
+  filter: z.enum(['all', 'flag', 'hidden'], 'filter hanya boleh all, flag, atau hidden').default('all'),
+})
+
+// POST /admin/public/.../hide — alasan sama dengan Kelola User (mockup Entri Publik)
+export const contentHideSchema = z.strictObject(accountActionFields).superRefine(requireNoteForOther)

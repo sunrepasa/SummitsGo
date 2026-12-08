@@ -104,6 +104,22 @@ export const notifyAccountWarning = (userId, number, reasonLabel, note) =>
 export const notifyAccountRestored = (userId) =>
   safely(() => deliver(userId, 'account_restored', 'Akunmu aktif kembali. Kamu bisa memakai SummitsGo seperti biasa.', '/profile'))
 
+// Admin menyembunyikan satu entri publik → pemiliknya (teks mengikuti mockup Entri Publik)
+export const notifyEntryHidden = (entry, reasonLabel, note) =>
+  safely(async () => {
+    const detail = note ? ` ${note}` : ''
+    const text = `Entri logbook-mu di ${await mountainName(entry.mountain_id)} (${entry.route}) disembunyikan dari publik karena ${reasonLabel.toLowerCase()}.${detail} Kamu masih bisa melihat dan mengeditnya.`
+    await deliver(entry.user_id, 'entry_hidden', text.slice(0, 300), `/logbook/${entry._id}`)
+  })
+
+// Admin menyembunyikan profil publik → pemiliknya
+export const notifyProfileHidden = (userId, reasonLabel, note) =>
+  safely(async () => {
+    const detail = note ? ` ${note}` : ''
+    const text = `Profil publikmu disembunyikan karena ${reasonLabel.toLowerCase()}.${detail} Profil dan entri publikmu tidak terlihat pengunjung, tapi akunmu tetap aktif.`
+    await deliver(userId, 'profile_hidden', text.slice(0, 300), '/profile')
+  })
+
 // Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (keputusan Fase 7: tanpa cron).
 // Checklist yang tanggal rencananya tinggal REMINDER_DAYS hari atau kurang mendapat satu pengingat
 // per anggota. Penanda remindedAt diubah dalam perintah yang sama dengan syarat "belum diingatkan",
