@@ -18,6 +18,23 @@ import SavedMaps from './pages/user/SavedMaps'
 import Dashboard from './pages/user/Dashboard'
 import JoinChecklist from './pages/user/JoinChecklist'
 import Notifications from './pages/user/Notifications'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminAccount from './pages/admin/AdminAccount'
+import AdminComingSoon from './pages/admin/AdminComingSoon'
+
+// halaman admin yang dibuat di sub-fase F7b-F7f; sementara memakai penampung
+const UPCOMING = [
+  ['mountains', 'Kelola Gunung'],
+  ['mountains/archived', 'Gunung Diarsipkan'],
+  ['reviews', 'Review Menunggu'],
+  ['reviews/history', 'Riwayat Review'],
+  ['users', 'Kelola User'],
+  ['public', 'Entri Publik'],
+  ['promotions', 'Promosi Beranda'],
+  ['announcements', 'Pengumuman'],
+  ['templates', 'Template Checklist'],
+]
 
 export default function App() {
   return (
@@ -45,6 +62,14 @@ export default function App() {
         <Route path="/settings/:section" element={<Settings />} />
         <Route path="/saved-maps" element={<SavedMaps />} />
         <Route path="/notifications" element={<Notifications />} />
+      </Route>
+
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="account" element={<AdminAccount />} />
+        {UPCOMING.map(([path, title]) => (
+          <Route key={path} path={path} element={<AdminComingSoon title={title} />} />
+        ))}
       </Route>
     </Routes>
   )
