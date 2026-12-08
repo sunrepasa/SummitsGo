@@ -8,6 +8,8 @@ import { useToast } from '../../../context/ToastContext'
 import { useAsync } from '../../../hooks/useAsync'
 import { useDebounce } from '../../../hooks/useDebounce'
 import { normalizeUsername } from '../../../utils/username'
+import ErrorNote from '../../ui/ErrorNote'
+import { describeError } from '../../../utils/errors'
 
 const MIN_QUERY = 2
 const stateLabel = { member: 'Sudah anggota', invited: 'Sudah diundang' }
@@ -78,7 +80,11 @@ export default function InviteModal({ checklistId, onClose, onInvited }) {
       setQuery('')
       onInvited()
     } catch (err) {
-      setError(inviteErrors[err.code] ?? 'Gagal mengirim undangan. Coba lagi.')
+      setError(
+        inviteErrors[err.code]
+          ? { text: inviteErrors[err.code], planLimit: false }
+          : describeError(err, 'Gagal mengirim undangan. Coba lagi.'),
+      )
     } finally {
       setSending(false)
     }
@@ -141,7 +147,7 @@ export default function InviteModal({ checklistId, onClose, onInvited }) {
             {sending ? 'Mengirim...' : 'Kirim Undangan'}
           </button>
         )}
-        {error && <p className="mt-2 rounded-xl bg-warnbg px-3.5 py-2.5 text-xs font-semibold text-warn">{error}</p>}
+        <ErrorNote note={error} className="mt-2" />
 
         <div className="my-5 flex items-center gap-3 text-[11px] text-mute">
           <span className="h-px flex-1 bg-line" />

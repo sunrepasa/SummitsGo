@@ -2,6 +2,8 @@ import { useState } from 'react'
 import BottomSheet from '../../ui/BottomSheet'
 import { Field, Input, Select } from '../../ui/FormControls'
 import { addItem } from '../../../api/checklist'
+import ErrorNote from '../../ui/ErrorNote'
+import { describeError } from '../../../utils/errors'
 
 const FORM_ID = 'add-item-form'
 const NEW = '__new__'
@@ -41,8 +43,8 @@ export default function AddItemModal({ checklistId, categories, onClose, onSaved
     try {
       await addItem(checklistId, { name: trimmedName, category: creating ? trimmedCategory : choice })
       onSaved()
-    } catch {
-      setSubmitError('Gagal menambah barang. Coba lagi.')
+    } catch (err) {
+      setSubmitError(describeError(err, 'Gagal menambah barang. Coba lagi.'))
       setSaving(false)
     }
   }
@@ -114,9 +116,7 @@ export default function AddItemModal({ checklistId, categories, onClose, onSaved
           </Field>
         )}
 
-        {submitError && (
-          <p className="mb-2 rounded-xl bg-warnbg px-3.5 py-2.5 text-xs font-semibold text-warn">{submitError}</p>
-        )}
+        <ErrorNote note={submitError} />
       </form>
     </BottomSheet>
   )

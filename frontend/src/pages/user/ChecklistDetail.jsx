@@ -25,13 +25,14 @@ import {
   unclaimItem,
 } from '../../api/checklist'
 import { useAsync } from '../../hooks/useAsync'
+import { errorText } from '../../utils/errors'
 
+// pesan backend untuk FORBIDDEN sudah menjelaskan alasannya (misalnya "Batalkan centang dulu..."), jadi dipakai langsung
 const errorMessages = {
   ALREADY_CLAIMED: 'Barang ini sudah diklaim anggota lain.',
-  FORBIDDEN: 'Kamu tidak punya izin untuk aksi ini.',
   NOT_FOUND: 'Checklist atau barang tidak ditemukan.',
 }
-const errorMessage = (err) => errorMessages[err.code] ?? 'Gagal memproses. Coba lagi.'
+const errorMessage = (err) => errorMessages[err.code] ?? errorText(err)
 
 function NotFound({ notFound, onRetry }) {
   return (

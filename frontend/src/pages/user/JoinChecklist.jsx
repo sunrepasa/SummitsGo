@@ -9,6 +9,7 @@ import { getInviteByCode, joinByInviteCode } from '../../api/checklist'
 import { useAsync } from '../../hooks/useAsync'
 import { formatDateRange } from '../../utils/date'
 import { coverBackground } from '../../utils/mountainLabels'
+import { errorText } from '../../utils/errors'
 
 const primary = 'w-full rounded-xl bg-pine py-3 text-center text-[13.5px] font-semibold text-white disabled:opacity-60'
 
@@ -97,8 +98,8 @@ export default function JoinChecklist() {
       const checklistId = await joinByInviteCode(code)
       toast.success('Kamu bergabung ke checklist')
       navigate(`/checklist/${checklistId}`, { replace: true })
-    } catch {
-      toast.error('Gagal bergabung. Coba lagi.')
+    } catch (err) {
+      toast.error(errorText(err, 'Gagal bergabung. Coba lagi.'))
       setJoining(false)
     }
   }

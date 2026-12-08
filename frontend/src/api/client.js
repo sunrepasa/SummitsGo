@@ -30,15 +30,26 @@ client.interceptors.response.use(
         new CustomEvent(SESSION_ENDED_EVENT, { detail: { code: 'ACCOUNT_DISABLED', reason: data.reason, note: data.note } }),
       )
     }
-    return Promise.reject(error)
+    // semua pemanggil menerima bentuk yang sama: { message, code, status, ...detail } dari body backend
+    return Promise.reject(toApiError(error))
   },
 )
 
-// Error API dalam bentuk { message, code, ...detail } dari body backend. Tanpa respons = server tak terjangkau.
+// Error API dalam bentuk { message, code, status, ...detail } dari body backend. Tanpa respons = server tak
+// terjangkau. response tetap disertakan untuk kode lama yang membacanya. Aman dipanggil dua kali.
 export function toApiError(err, fallback = 'Permintaan gagal') {
-  if (!err.response) return Object.assign(new Error('Server tidak bisa dihubungi'), { code: 'NETWORK_ERROR' })
+  if (err?.isApiError) return err
+  if (!err?.response) {
+    return Object.assign(new Error('Server tidak bisa dihubungi'), { code: 'NETWORK_ERROR', isApiError: true })
+  }
   const { message, code, ...detail } = err.response.data ?? {}
-  return Object.assign(new Error(message ?? fallback), { ...detail, code, status: err.response.status })
+  return Object.assign(new Error(message ?? fallback), {
+    ...detail,
+    code,
+    status: err.response.status,
+    response: err.response,
+    isApiError: true,
+  })
 }
 
 export default client

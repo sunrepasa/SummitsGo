@@ -2,6 +2,8 @@ import { useState } from 'react'
 import BottomSheet from '../../ui/BottomSheet'
 import { Field, Input } from '../../ui/FormControls'
 import { saveAsTemplate } from '../../../api/checklist'
+import ErrorNote from '../../ui/ErrorNote'
+import { describeError } from '../../../utils/errors'
 
 const FORM_ID = 'save-template-form'
 const MIN = 2
@@ -26,8 +28,8 @@ export default function SaveTemplateModal({ checklist, onClose, onSaved }) {
     try {
       await saveAsTemplate(checklist.id, trimmed)
       onSaved()
-    } catch {
-      setSubmitError('Gagal menyimpan template. Coba lagi.')
+    } catch (err) {
+      setSubmitError(describeError(err, 'Gagal menyimpan template. Coba lagi.'))
       setSaving(false)
     }
   }
@@ -73,9 +75,7 @@ export default function SaveTemplateModal({ checklist, onClose, onSaved }) {
             autoFocus
           />
         </Field>
-        {submitError && (
-          <p className="mb-2 rounded-xl bg-warnbg px-3.5 py-2.5 text-xs font-semibold text-warn">{submitError}</p>
-        )}
+        <ErrorNote note={submitError} />
       </form>
     </BottomSheet>
   )
