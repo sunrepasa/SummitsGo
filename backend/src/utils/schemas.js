@@ -256,3 +256,32 @@ export const reviewModerationSchema = z
       ctx.addIssue({ code: 'custom', message: 'Alasan hanya diisi saat menolak ulasan' })
     }
   })
+
+// alasan peringatan dan penonaktifan akun (mockup Kelola User); label ada di ACCOUNT_REASON_LABELS
+export const ACCOUNT_REASONS = ['spam', 'offensive', 'inappropriate', 'misleading', 'other']
+
+// GET /admin/users — filter dan urutan mengikuti mockup Kelola User
+export const adminUserListQuerySchema = z.strictObject({
+  ...paginationFields,
+  q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
+  filter: z.enum(['all', 'active', 'warned', 'disabled'], 'filter hanya boleh all, active, warned, atau disabled').default('all'),
+  sort: z.enum(['new', 'warnings', 'name'], 'sort hanya boleh new, warnings, atau name').default('new'),
+})
+
+const accountActionFields = {
+  reason: z.enum(ACCOUNT_REASONS, 'Pilih alasan'),
+  note: adminNoteSchema.optional().default(''),
+}
+
+// alasan "Lainnya" tidak bermakna tanpa catatan, sama seperti penolakan ulasan
+const requireNoteForOther = (body, ctx) => {
+  if (body.reason === 'other' && !body.note) ctx.addIssue({ code: 'custom', message: 'Tulis catatan untuk alasan "Lainnya"' })
+}
+
+// POST /admin/users/:id/warnings
+export const accountWarningSchema = z.strictObject(accountActionFields).superRefine(requireNoteForOther)
+
+// POST /admin/users/:id/disable
+export const accountDisableSchema = z
+  .strictObject({ ...accountActionFields, hideReviews: z.boolean('hideReviews harus true/false').optional().default(false) })
+  .superRefine(requireNoteForOther)

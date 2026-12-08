@@ -42,7 +42,8 @@ function toPublicUser(user) {
 // dengan profil yang tidak ada, supaya orang lain tidak bisa memastikan sebuah akun ada.
 export async function getPublicProfile(req, res) {
   const user = await User.findOne({ username: String(req.params.username).toLowerCase() }).lean()
-  if (!user || !user.isProfilePublic) throw new AppError('Profil tidak ditemukan', 'NOT_FOUND', 404)
+  // akun nonaktif menyembunyikan profil dan entri publiknya otomatis (Revisi SRS 3.2)
+  if (!user || !user.isProfilePublic || user.disabled) throw new AppError('Profil tidak ditemukan', 'NOT_FOUND', 404)
 
   const docs = await Logbook.find({ user_id: user._id, ...PUBLIC_ENTRY }).sort({ startDate: -1, createdAt: -1 }).lean()
   const mountains = await mountainMap(docs)
@@ -60,12 +61,12 @@ export async function getPublicEntry(req, res) {
   if (!doc) throw entryNotFound()
 
   const [owner, mountains, members] = await Promise.all([
-    User.findById(doc.user_id).select('name username isProfilePublic').lean(),
+    User.findById(doc.user_id).select('name username isProfilePublic disabled').lean(),
     mountainMap([doc]),
-    User.find({ _id: { $in: doc.crew ?? [] } }).select('name username isProfilePublic').lean(),
+    User.find({ _id: { $in: doc.crew ?? [] } }).select('name username isProfilePublic disabled').lean(),
   ])
   const mountain = mountains.get(String(doc.mountain_id))
-  if (!owner || !mountain) throw entryNotFound()
+  if (!owner || owner.disabled || !mountain) throw entryNotFound()
 
   // Rombongan: pemilik selalu tampil; anggota lain hanya bila profilnya publik. Anggota berprofil
   // privat tidak dikirim namanya sama sekali, hanya dihitung (rangkuman fitur 7f: "+N anggota lainnya").
@@ -76,7 +77,8 @@ export async function getPublicEntry(req, res) {
     const member = byId.get(String(id))
     if (!member) continue // akun anggota sudah dihapus
     const isOwner = String(id) === String(doc.user_id)
-    if (isOwner || member.isProfilePublic) {
+    // anggota nonaktif diperlakukan seperti profil privat: hanya dihitung, karena profilnya 404
+    if (isOwner || (member.isProfilePublic && !member.disabled)) {
       crew.push({ name: member.name, username: member.username, isProfilePublic: member.isProfilePublic, isOwner })
     } else {
       hiddenCrewCount++
@@ -95,7 +97,7 @@ export async function getPublicEntry(req, res) {
 // PUT/DELETE /public/entries/:slug/like — wajib login
 export async function likePublicEntry(req, res) {
   const doc = await Logbook.findOne(publicEntryBySlug(req.params.slug)).select('_id user_id').lean()
-  if (!doc) throw entryNotFound()
+  if (!doc || (await User.exists({ _id: doc.user_id, disabled: { $ne: null } }))) throw entryNotFound()
 
   const changed = await setLike(doc._id, req.user.id, req.method === 'PUT')
 

@@ -137,7 +137,8 @@ export async function searchUsers(req, res) {
 
   // kata kunci di-escape agar karakter seperti "." atau "(" tidak dibaca sebagai pola regex
   const pattern = new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-  const users = await User.find({ role: 'user', $or: [{ username: pattern }, { name: pattern }] })
+  // akun nonaktif tidak muncul: profilnya tersembunyi dan pemiliknya tidak bisa menerima undangan
+  const users = await User.find({ role: 'user', disabled: null, $or: [{ username: pattern }, { name: pattern }] })
     .select('name username')
     .sort({ username: 1 })
     .limit(limit)

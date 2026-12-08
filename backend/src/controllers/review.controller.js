@@ -2,6 +2,7 @@ import Logbook from '../models/Logbook.js'
 import Review from '../models/Review.js'
 import Route from '../models/Route.js'
 import User from '../models/User.js'
+import { hiddenReviewAuthorIds } from '../utils/accountStatus.js'
 import { AppError } from '../utils/AppError.js'
 import { toDateOnly } from '../utils/date.js'
 import { findMountain } from './mountain.controller.js'
@@ -23,11 +24,13 @@ const toReview = (review, mountainSlug, authorName) => ({
   createdAt: toDateOnly(review.createdAt),
 })
 
-// GET /mountains/:id/reviews (tamu boleh) — hanya ulasan yang sudah disetujui admin
+// GET /mountains/:id/reviews (tamu boleh) — hanya ulasan yang sudah disetujui admin. Ulasan akun
+// yang dinonaktifkan dengan hideReviews ikut disembunyikan (Revisi SRS, perubahan endpoint lama).
 export async function listReviews(req, res) {
   const mountain = await findMountain(req.params.id)
+  const hidden = await hiddenReviewAuthorIds()
 
-  const reviews = await Review.find({ mountain_id: mountain._id, status: 'approved' })
+  const reviews = await Review.find({ mountain_id: mountain._id, status: 'approved', user_id: { $nin: hidden } })
     .sort({ createdAt: -1, _id: -1 })
     .limit(LIST_LIMIT)
     .populate('user_id', 'name')

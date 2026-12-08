@@ -90,6 +90,20 @@ export const notifyReviewDecision = (review, mountain, reasonLabel) =>
     }
   })
 
+// Admin memberi peringatan → pengguna itu. Nomor peringatan ikut ditulis supaya pengguna tahu
+// pelanggarannya berulang (teks mengikuti mockup Kelola User).
+export const notifyAccountWarning = (userId, number, reasonLabel, note) =>
+  safely(async () => {
+    const detail = note ? ` ${note}` : ''
+    const text = `Peringatan ke-${number}: ${reasonLabel}.${detail} Pelanggaran berulang dapat membuat akunmu dinonaktifkan.`
+    await deliver(userId, 'account_warning', text.slice(0, 300), '/profile')
+  })
+
+// Admin mengaktifkan kembali akun → pengguna itu. Dipanggil setelah disabled dikosongkan,
+// karena deliver tidak mengirim apa pun ke akun yang masih nonaktif.
+export const notifyAccountRestored = (userId) =>
+  safely(() => deliver(userId, 'account_restored', 'Akunmu aktif kembali. Kamu bisa memakai SummitsGo seperti biasa.', '/profile'))
+
 // Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (keputusan Fase 7: tanpa cron).
 // Checklist yang tanggal rencananya tinggal REMINDER_DAYS hari atau kurang mendapat satu pengingat
 // per anggota. Penanda remindedAt diubah dalam perintah yang sama dengan syarat "belum diingatkan",

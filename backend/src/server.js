@@ -10,7 +10,13 @@ async function start() {
     process.exit(1)
   }
 
-  app.listen(env.port, () => {
+  // Express 5 mengirim error listen (misalnya port sudah dipakai) ke callback ini, bukan melemparnya
+  app.listen(env.port, (err) => {
+    if (err) {
+      const hint = err.code === 'EADDRINUSE' ? ` Port ${env.port} sudah dipakai, mungkin server lain masih berjalan.` : ''
+      console.error(`Gagal menyalakan server: ${err.message}.${hint}`)
+      process.exit(1)
+    }
     console.log(`Server berjalan di http://localhost:${env.port}/api/v1`)
   })
 }
