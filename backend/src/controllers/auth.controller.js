@@ -1,4 +1,5 @@
 import User from '../models/User.js'
+import { accountDisabledError } from '../utils/accountStatus.js'
 import { AppError } from '../utils/AppError.js'
 import { checkPassword, DUMMY_HASH, hashPassword } from '../utils/password.js'
 import { RESERVED_USERNAMES } from '../utils/schemas.js'
@@ -41,6 +42,9 @@ export async function login(req, res) {
   if (!user || !valid) {
     throw new AppError('Username/email atau kata sandi salah', 'INVALID_CREDENTIALS', 401)
   }
+
+  // diperiksa SETELAH kata sandi benar: orang yang hanya menebak tidak bisa tahu sebuah akun sedang nonaktif
+  if (user.disabled) throw accountDisabledError(user.disabled)
 
   res.json(session(user))
 }

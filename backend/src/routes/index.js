@@ -9,6 +9,7 @@ import logbookRoutes from './logbook.routes.js'
 import checklistRoutes from './checklist.routes.js'
 import { inviteLinkRoutes, invitationRoutes, templateRoutes } from './invitation.routes.js'
 import notificationRoutes from './notification.routes.js'
+import adminRoutes from './admin.routes.js'
 
 const router = Router()
 
@@ -23,6 +24,7 @@ router.use('/invites', inviteLinkRoutes)
 router.use('/notifications', notificationRoutes)
 router.use('/public', publicRoutes)
 router.use('/promotions', promotionRoutes)
+router.use('/admin', adminRoutes)
 
 router.get('/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1

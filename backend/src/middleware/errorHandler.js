@@ -11,7 +11,8 @@ export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err)
 
   if (err instanceof AppError) {
-    return res.status(err.status).json({ message: err.message, code: err.code })
+    // message dan code ditulis terakhir supaya details tidak bisa menimpanya
+    return res.status(err.status).json({ ...err.details, message: err.message, code: err.code })
   }
 
   if (err.type === 'entity.parse.failed') {

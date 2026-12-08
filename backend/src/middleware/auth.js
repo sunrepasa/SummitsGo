@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import User from '../models/User.js'
+import { accountDisabledError } from '../utils/accountStatus.js'
 import { AppError } from '../utils/AppError.js'
 import { verifyToken } from '../utils/token.js'
 
@@ -18,8 +19,10 @@ export async function auth(req, res, next) {
   }
 
   // role dibaca dari database, bukan dari token, supaya akun yang sudah dihapus atau diubah rolenya langsung berlaku
-  const user = mongoose.isValidObjectId(payload.sub) ? await User.findById(payload.sub).select('role') : null
+  const user = mongoose.isValidObjectId(payload.sub) ? await User.findById(payload.sub).select('role disabled') : null
   if (!user) throw unauthorized('Akun tidak ditemukan')
+  // dibaca dari database di setiap request, jadi sesi di perangkat lain langsung berhenti saat akun dinonaktifkan
+  if (user.disabled) throw accountDisabledError(user.disabled)
 
   req.user = { id: user.id, role: user.role }
   next()

@@ -17,8 +17,10 @@ const checklistTemplateSchema = new Schema(
     user_id: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     name: { type: String, required: true, trim: true, maxlength: 40 },
     items: { type: [templateItemSchema], default: [] },
+    // template bawaan yang disembunyikan Admin tidak ditawarkan ke pengguna
+    isVisible: { type: Boolean, default: true },
   },
-  { timestamps: { createdAt: true, updatedAt: false }, collection: 'checklist_templates' },
+  { timestamps: true, collection: 'checklist_templates' },
 )
 
 checklistTemplateSchema.index({ user_id: 1, createdAt: -1 })
