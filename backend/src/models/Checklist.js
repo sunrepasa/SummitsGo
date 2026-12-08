@@ -37,6 +37,8 @@ const checklistSchema = new Schema(
     inviteCode: { type: String, required: true },
     members: { type: [memberSchema], default: [] },
     items: { type: [itemSchema], default: [] },
+    // template asal saat checklist dibuat; dipakai Admin untuk angka "Dipakai di N checklist"
+    template_id: { type: Schema.Types.ObjectId, ref: 'ChecklistTemplate', default: null },
     // progres (done/total) TIDAK disimpan: selalu dihitung dari items saat dibaca (SRS 3.2 catatan 2)
   },
   { timestamps: true, collection: 'checklists' },
@@ -45,5 +47,7 @@ const checklistSchema = new Schema(
 checklistSchema.index({ inviteCode: 1 }, { unique: true })
 // "checklist yang saya ikuti" dicari lewat anggota
 checklistSchema.index({ 'members.user_id': 1, createdAt: -1 })
+// rencana pendakian 7 hari ke depan di dashboard Admin
+checklistSchema.index({ plannedDate: 1 })
 
 export default mongoose.model('Checklist', checklistSchema)

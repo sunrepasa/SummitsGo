@@ -19,6 +19,9 @@ export async function createUser({ password = 'rahasia123', ...overrides } = {})
   return { user, token: signToken(user) }
 }
 
+export const createAdmin = (overrides = {}) =>
+  createUser({ name: 'Admin SummitsGo', username: 'admin', email: 'admin@summitsgo.id', role: 'admin', ...overrides })
+
 export async function createMountain(overrides = {}) {
   return Mountain.create({
     slug: 'batur',

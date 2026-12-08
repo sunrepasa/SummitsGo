@@ -48,9 +48,13 @@ const mountainSchema = new Schema(
     },
     // sesuai batasan proyek: selalu null, tidak diimplementasikan
     managed_by: { type: Schema.Types.ObjectId, default: null },
+    // terisi = diarsipkan Admin: hilang dari endpoint publik, tetap ada untuk logbook/checklist lama
+    archivedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'mountains' },
 )
+
+mountainSchema.index({ archivedAt: 1 })
 
 mountainSchema.index({ name: 'text', province: 'text', location: 'text' })
 

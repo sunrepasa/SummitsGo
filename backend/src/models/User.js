@@ -1,6 +1,29 @@
 import mongoose from 'mongoose'
+import { adminActionSchema, moderationLogSchema } from './moderation.js'
 
 const { Schema } = mongoose
+
+// peringatan Admin disimpan sebagai riwayat; tidak ada nonaktif otomatis berdasarkan jumlahnya
+const warningSchema = new Schema(
+  {
+    reason: { type: String, required: true },
+    note: { type: String, default: '' },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+)
+
+// akun nonaktif: login dan token lama ditolak (403 ACCOUNT_DISABLED)
+const disabledSchema = new Schema(
+  {
+    reason: { type: String, required: true },
+    note: { type: String, default: '' },
+    at: { type: Date, default: Date.now },
+    // true = ulasan yang sudah tayang ikut disembunyikan dari publik
+    hideReviews: { type: Boolean, default: false },
+  },
+  { _id: false },
+)
 
 // bentuk socials dan display mengikuti data mock frontend (profileOf di utils/profile.js),
 // bukan SRS yang hanya mencatat instagram
@@ -29,6 +52,11 @@ const userSchema = new Schema(
     },
     isProfilePublic: { type: Boolean, default: true },
     savedMountains: [{ type: Schema.Types.ObjectId, ref: 'Mountain' }],
+    // ---- tindakan Admin (Fase 8). Semua boleh kosong, jadi akun lama tetap valid tanpa migrasi ----
+    warnings: { type: [warningSchema], default: [] },
+    disabled: { type: disabledSchema, default: null },
+    profileHiddenByAdmin: { type: adminActionSchema, default: null },
+    moderationLog: { type: [moderationLogSchema], default: [] },
   },
   { timestamps: true, collection: 'users' },
 )

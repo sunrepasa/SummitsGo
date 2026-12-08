@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { adminActionSchema, moderationLogSchema } from './moderation.js'
 
 const { Schema } = mongoose
 
@@ -39,6 +40,9 @@ const logbookSchema = new Schema(
     // likes selalu sama dengan panjang likedBy; keduanya diubah bersamaan dalam satu perintah
     likes: { type: Number, default: 0, min: 0 },
     likedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    // disembunyikan Admin (Fase 8): tidak bisa dibuka lewat /e/:slug dan pemilik tidak bisa mempublikkan ulang
+    hiddenByAdmin: { type: adminActionSchema, default: null },
+    moderationLog: { type: [moderationLogSchema], default: [] },
   },
   { timestamps: true, collection: 'logbooks' },
 )

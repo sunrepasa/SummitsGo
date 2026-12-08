@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { REVIEW_TAGS } from '../utils/schemas.js'
+import { REJECT_REASONS, REVIEW_TAGS } from '../utils/schemas.js'
 
 const { Schema } = mongoose
 
@@ -17,6 +17,11 @@ const reviewSchema = new Schema(
     // dihitung server saat ulasan dibuat, tidak pernah diambil dari klien
     verified: { type: Boolean, default: false },
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+    // diisi Admin saat menolak (alasan wajib); dikosongkan lagi bila keputusan diubah
+    rejectReason: { type: String, enum: REJECT_REASONS, default: null },
+    rejectNote: { type: String, default: '' },
+    // waktu keputusan terakhir Admin; null = belum pernah dimoderasi (atau diurungkan ke pending)
+    moderatedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'reviews' },
 )
@@ -24,5 +29,7 @@ const reviewSchema = new Schema(
 // sesuai SRS 3.2 catatan 6: pencarian ulasan per gunung selalu menyaring status
 reviewSchema.index({ mountain_id: 1, status: 1, createdAt: -1 })
 reviewSchema.index({ user_id: 1 })
+// riwayat moderasi Admin, terbaru di atas
+reviewSchema.index({ status: 1, moderatedAt: -1 })
 
 export default mongoose.model('Review', reviewSchema)

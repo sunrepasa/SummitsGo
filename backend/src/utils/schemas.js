@@ -214,3 +214,45 @@ export const userSearchQuerySchema = z.strictObject({
 export const notificationDeleteQuerySchema = z.strictObject({
   status: z.enum(['read'], 'status hanya boleh "read"').optional(),
 })
+
+// ---- Admin (Fase 8) ----
+
+// Semua daftar Admin memakai page + limit dan membalas { items, total } (Revisi SRS 3.3-H)
+export const paginationFields = {
+  page: z.preprocess(blankToUndefined, z.coerce.number('page harus angka').int('page harus bilangan bulat').min(1, 'page minimal 1').default(1)),
+  limit: z.preprocess(
+    blankToUndefined,
+    z.coerce.number('limit harus angka').int('limit harus bilangan bulat').min(1, 'limit minimal 1').max(100, 'limit maksimal 100').default(20),
+  ),
+}
+
+// alasan penolakan ulasan; label Bahasa Indonesia ada di REJECT_REASON_LABELS (utils/moderation.js)
+export const REJECT_REASONS = ['spam', 'irrelevant', 'offensive', 'misleading', 'other']
+
+const adminNoteSchema = z.string('Catatan harus berupa teks').trim().max(300, 'Catatan maksimal 300 karakter')
+
+// GET /admin/reviews — status pending = antrean, decided = riwayat (approved + rejected)
+export const adminReviewListQuerySchema = z.strictObject({
+  ...paginationFields,
+  status: z.enum(['pending', 'decided'], 'status hanya boleh "pending" atau "decided"').default('pending'),
+  q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
+  mountainId: z.string('mountainId tidak valid').trim().toLowerCase().max(60).optional(),
+  days: z.preprocess(blankToUndefined, z.coerce.number('days harus angka').int().min(1, 'days minimal 1').max(365, 'days maksimal 365').optional()),
+})
+
+// PATCH /admin/reviews/:id — approved, rejected (wajib alasan), atau pending (urungkan)
+export const reviewModerationSchema = z
+  .strictObject({
+    status: z.enum(['approved', 'rejected', 'pending'], 'status hanya boleh approved, rejected, atau pending'),
+    reason: z.enum(REJECT_REASONS, 'Alasan penolakan tidak dikenal').optional(),
+    note: adminNoteSchema.optional().default(''),
+  })
+  .superRefine((body, ctx) => {
+    if (body.status === 'rejected' && !body.reason) {
+      ctx.addIssue({ code: 'custom', message: 'Pilih alasan penolakan' })
+    } else if (body.status === 'rejected' && body.reason === 'other' && !body.note) {
+      ctx.addIssue({ code: 'custom', message: 'Tulis catatan untuk alasan "Lainnya"' })
+    } else if (body.status !== 'rejected' && body.reason) {
+      ctx.addIssue({ code: 'custom', message: 'Alasan hanya diisi saat menolak ulasan' })
+    }
+  })

@@ -20,7 +20,13 @@ async function safely(task) {
   }
 }
 
-export const notify = (userId, type, text, to) => safely(() => Notification.create({ user_id: userId, type, text, to }))
+// Satu pintu untuk membuat notifikasi. Akun nonaktif tidak dikirimi notifikasi apa pun (Revisi SRS 3.3-G).
+async function deliver(userId, type, text, to, extra = {}) {
+  if (await User.exists({ _id: userId, disabled: { $ne: null } })) return
+  await Notification.create({ user_id: userId, type, text, to, ...extra })
+}
+
+export const notify = (userId, type, text, to, extra) => safely(() => deliver(userId, type, text, to, extra))
 
 const nameOf = async (userId) => (await User.findById(userId).select('name').lean())?.name ?? 'Pengguna SummitsGo'
 const mountainName = async (mountainId) => (await Mountain.findById(mountainId).select('name').lean())?.name ?? 'gunung'
@@ -32,7 +38,7 @@ const tripLabel = async (checklist) => `${await mountainName(checklist.mountain_
 export const notifyInvite = (checklist, inviterId, invitedUserId) =>
   safely(async () => {
     const text = `${await nameOf(inviterId)} mengundangmu ke checklist ${await tripLabel(checklist)}.`
-    await Notification.create({ user_id: invitedUserId, type: 'checklist_invite', text, to: '/checklist' })
+    await deliver(invitedUserId, 'checklist_invite', text, '/checklist')
   })
 
 // Anggota baru bergabung (terima undangan atau lewat tautan) → Ketua
@@ -41,14 +47,14 @@ export const notifyMemberJoined = (checklist, joinedUserId) =>
     const leader = checklist.members.find((m) => m.role === 'leader')
     if (!leader || String(leader.user_id) === String(joinedUserId)) return
     const text = `${await nameOf(joinedUserId)} bergabung ke checklist ${await tripLabel(checklist)}.`
-    await Notification.create({ user_id: leader.user_id, type: 'member_joined', text, to: `/checklist/${checklist._id}` })
+    await deliver(leader.user_id, 'member_joined', text, `/checklist/${checklist._id}`)
   })
 
 // Draf pendakian dikonfirmasi → pemiliknya
 export const notifyTripVerified = (entry) =>
   safely(async () => {
     const text = `Pendakian ${await mountainName(entry.mountain_id)} terverifikasi dan masuk ke logbook-mu.`
-    await Notification.create({ user_id: entry.user_id, type: 'trip_verified', text, to: `/logbook/${entry._id}` })
+    await deliver(entry.user_id, 'trip_verified', text, `/logbook/${entry._id}`)
   })
 
 // Orang lain menyukai entri → pemiliknya. Selama notifikasi suka untuk entri yang sama belum dibaca,
@@ -56,6 +62,7 @@ export const notifyTripVerified = (entry) =>
 export const notifyLike = (entry, likerId) =>
   safely(async () => {
     if (String(entry.user_id) === String(likerId)) return
+    if (await User.exists({ _id: entry.user_id, disabled: { $ne: null } })) return
     // penyuka selain pemilik (pemilik boleh menyukai entrinya sendiri, tetapi tidak dihitung di sini)
     const others = (entry.likedBy ?? []).filter((id) => String(id) !== String(entry.user_id)).length
     const name = await nameOf(likerId)
@@ -67,6 +74,20 @@ export const notifyLike = (entry, likerId) =>
       { $set: { text, createdAt: new Date() } },
       { upsert: true },
     )
+  })
+
+// Admin menyetujui atau menolak ulasan → penulisnya. Alasan penolakan ikut ditulis supaya penulis
+// tahu apa yang perlu diperbaiki bila ingin menulis ulang.
+export const notifyReviewDecision = (review, mountain, reasonLabel) =>
+  safely(async () => {
+    const to = `/mountain/${mountain.slug}`
+    if (review.status === 'approved') {
+      await deliver(review.user_id, 'review_approved', `Ulasanmu untuk ${mountain.name} sudah tayang.`, to)
+    } else if (review.status === 'rejected') {
+      const note = review.rejectNote ? ` (${review.rejectNote})` : ''
+      const text = `Ulasanmu untuk ${mountain.name} tidak ditayangkan. Alasan: ${reasonLabel}${note}.`
+      await deliver(review.user_id, 'review_rejected', text.slice(0, 300), to)
+    }
   })
 
 // Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (keputusan Fase 7: tanpa cron).
@@ -94,7 +115,7 @@ async function createPlanReminders(userId) {
     const days = Math.round((checklist.plannedDate - today) / (24 * 60 * 60 * 1000))
     const when = days === 0 ? 'hari ini' : days === 1 ? 'besok' : `tinggal ${days} hari lagi`
     const text = `Rencana pendakian ${await tripLabel(checklist)} ${when}. Cek lagi barang bawaanmu.`
-    await notify(me, 'plan_reminder', text, `/checklist/${checklist._id}`)
+    await deliver(me, 'plan_reminder', text, `/checklist/${checklist._id}`)
   }
 }
 
