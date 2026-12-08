@@ -31,14 +31,14 @@ const toAdminReview = (review, mountain, author) => ({
 
 // GET /admin/reviews — antrean (pending) atau riwayat (decided), dengan paginasi { items, total }
 export async function listAdminReviews(req, res) {
-  const { status, q, mountainId, days, page, limit } = req.valid.query
+  const { status, decision, q, mountainId, days, page, limit } = req.valid.query
   const filter = {}
 
   if (status === 'pending') {
     filter.status = 'pending'
     if (days) filter.createdAt = { $gte: daysAgo(days) }
   } else {
-    filter.status = { $in: ['approved', 'rejected'] }
+    filter.status = decision ?? { $in: ['approved', 'rejected'] }
     filter.moderatedAt = { $gte: daysAgo(days ?? HISTORY_DAYS) }
   }
 

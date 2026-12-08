@@ -22,13 +22,12 @@ import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminAccount from './pages/admin/AdminAccount'
 import AdminComingSoon from './pages/admin/AdminComingSoon'
+import AdminReviews from './pages/admin/AdminReviews'
 
-// halaman admin yang dibuat di sub-fase F7b-F7f; sementara memakai penampung
+// halaman admin yang dibuat di sub-fase F7c-F7f; sementara memakai penampung
 const UPCOMING = [
   ['mountains', 'Kelola Gunung'],
   ['mountains/archived', 'Gunung Diarsipkan'],
-  ['reviews', 'Review Menunggu'],
-  ['reviews/history', 'Riwayat Review'],
   ['users', 'Kelola User'],
   ['public', 'Entri Publik'],
   ['promotions', 'Promosi Beranda'],
@@ -67,6 +66,8 @@ export default function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />
         <Route path="account" element={<AdminAccount />} />
+        <Route path="reviews" element={<AdminReviews key="pending" mode="pending" />} />
+        <Route path="reviews/history" element={<AdminReviews key="history" mode="history" />} />
         {UPCOMING.map(([path, title]) => (
           <Route key={path} path={path} element={<AdminComingSoon title={title} />} />
         ))}

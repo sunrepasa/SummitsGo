@@ -35,3 +35,24 @@ export async function getPendingReviewCount() {
   const { data } = await client.get('/admin/reviews', { params: { status: 'pending', limit: 1 } })
   return data.total
 }
+
+// ---------------- Moderasi Review ----------------
+
+// GET /admin/reviews — status 'pending' (antrean, tertua di atas) atau 'decided' (riwayat, terbaru di atas).
+// params: { status, decision, q, mountainId, days, page, limit } → { items, total }
+export async function getAdminReviews(params) {
+  const { data } = await client.get('/admin/reviews', { params })
+  return data
+}
+
+// PATCH /admin/reviews/:id — { status: approved|rejected|pending, reason, note }; pending = urungkan
+export async function moderateReview(id, body) {
+  const { data } = await client.patch(`/admin/reviews/${id}`, body)
+  return data
+}
+
+// nama gunung aktif untuk chip filter (id = slug); 100 = batas maksimal satu halaman di backend
+export async function getAdminMountainOptions() {
+  const { data } = await client.get('/admin/mountains', { params: { limit: 100 } })
+  return data.items.map((m) => ({ id: m.id, name: m.name }))
+}
