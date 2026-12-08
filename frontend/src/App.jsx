@@ -18,6 +18,7 @@ import SavedMaps from './pages/user/SavedMaps'
 import Dashboard from './pages/user/Dashboard'
 import JoinChecklist from './pages/user/JoinChecklist'
 import Notifications from './pages/user/Notifications'
+import UpgradePro from './pages/user/UpgradePro'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminAccount from './pages/admin/AdminAccount'
@@ -29,6 +30,7 @@ import AdminTemplates from './pages/admin/AdminTemplates'
 import AdminAnnouncements from './pages/admin/AdminAnnouncements'
 import AdminPromotions from './pages/admin/AdminPromotions'
 import AdminMountains from './pages/admin/AdminMountains'
+import AdminPayments from './pages/admin/AdminPayments'
 
 export default function App() {
   return (
@@ -51,6 +53,7 @@ export default function App() {
         <Route path="/e/:slug" element={<PublicEntry />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/pro" element={<UpgradePro />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/public-logbook" element={<PublicLogbookSettings />} />
         <Route path="/settings/:section" element={<Settings />} />
@@ -70,6 +73,7 @@ export default function App() {
         <Route path="announcements/*" element={<AdminAnnouncements />} />
         <Route path="promotions/*" element={<AdminPromotions />} />
         <Route path="mountains/*" element={<AdminMountains />} />
+        <Route path="payments" element={<AdminPayments />} />
       </Route>
     </Routes>
   )

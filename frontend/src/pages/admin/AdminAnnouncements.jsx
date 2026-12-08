@@ -208,7 +208,7 @@ export default function AdminAnnouncements() {
       )}
       {status === 'ready' &&
         groups.map((g) => (
-          <div key={g.day} className="flex flex-col gap-2.5">
+          <div key={g.day} className="stagger flex flex-col gap-2.5">
             <div className="flex items-center gap-2.5 pt-1 text-[11.5px] font-semibold text-mute">
               {dayHeading(g.day, now)}
               <span className="h-px flex-1 bg-line" />

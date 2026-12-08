@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Ban, ChevronLeft, CircleAlert, ExternalLink, RotateCcw, TriangleAlert } from 'lucide-react'
+import { Ban, ChevronLeft, CircleAlert, ExternalLink, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react'
 import AdminTopBar from '../../components/admin/AdminTopBar'
 import StateCard, { RetryButton } from '../../components/admin/StateCard'
 import UserActionSheets from '../../components/admin/users/UserActionSheets'
+import ProSheet from '../../components/admin/users/ProSheet'
 import { StatusChip, UserAvatar, WarningChip } from '../../components/admin/users/userBits'
 import Stars from '../../components/ui/Stars'
 import { useAsync } from '../../hooks/useAsync'
@@ -70,6 +71,7 @@ export default function AdminUserDetail() {
   const { data, error, loading, reload } = useAsync(() => getAdminUser(id), [id])
   const [user, setUser] = useState(null)
   const [action, setAction] = useState(null)
+  const [proMode, setProMode] = useState(null) // 'grant' | 'revoke'
   // data terbaru setelah tindakan menggantikan hasil muat awal
   const u = user?.id === id ? user : data
 
@@ -166,12 +168,29 @@ export default function AdminUserDetail() {
                       <b className="font-medium">{publicProfile}</b>
                     )}
                   </div>
-                  {u.isPro && (
-                    <div className="mt-2 flex justify-between gap-3.5 border-t border-line pt-2 text-[12.5px]">
-                      <span className="text-mute">Paket</span>
-                      <b className="font-medium">Pro{u.proUntil ? ` sampai ${dayLabel(u.proUntil)}` : ''}</b>
-                    </div>
-                  )}
+                  <div className="mt-2 flex items-center justify-between gap-3.5 border-t border-line pt-2 text-[12.5px]">
+                    <span className="text-mute">Paket</span>
+                    <b className="font-medium">{u.isPro ? `Pro${u.proUntil ? ` sampai ${dayLabel(u.proUntil)}` : ''}` : 'Free'}</b>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setProMode('grant')}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D3A3] bg-[#F7F0DC] px-3 py-1.5 text-[12px] font-semibold text-[#7A5A1E]"
+                    >
+                      <Sparkles size={13} />
+                      {u.isPro ? 'Perpanjang Pro' : 'Beri Pro'}
+                    </button>
+                    {u.isPro && (
+                      <button
+                        type="button"
+                        onClick={() => setProMode('revoke')}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[12px] font-semibold text-warn"
+                      >
+                        Cabut Pro
+                      </button>
+                    )}
+                  </div>
                 </Section>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -241,6 +260,17 @@ export default function AdminUserDetail() {
         )}
       </div>
 
+      {proMode && u && (
+        <ProSheet
+          mode={proMode}
+          user={u}
+          onClose={() => setProMode(null)}
+          onDone={(pro) => {
+            setProMode(null)
+            setUser({ ...u, ...pro })
+          }}
+        />
+      )}
       {action && u && (
         <UserActionSheets
           action={action}

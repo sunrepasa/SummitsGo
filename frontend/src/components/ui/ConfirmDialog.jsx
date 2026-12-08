@@ -30,7 +30,7 @@ export default function ConfirmDialog({
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-[30px]">
-      <div className="absolute inset-0 bg-[rgba(10,20,15,.55)]" onClick={busy ? undefined : onCancel} />
+      <div className="absolute inset-0 animate-fade-in bg-[rgba(10,20,15,.55)]" onClick={busy ? undefined : onCancel} />
 
       <div
         ref={panelRef}

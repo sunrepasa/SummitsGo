@@ -11,5 +11,5 @@ export function errorText(err, fallback = 'Gagal memproses. Coba lagi.') {
 // { text, planLimit } untuk ditampilkan lewat <ErrorNote>; planLimit = tampilkan ajakan ke paket Pro
 export const describeError = (err, fallback) => ({ text: errorText(err, fallback), planLimit: err?.code === 'PLAN_LIMIT' })
 
-// halaman paket Pro di Pengaturan (dibuat di tahap F5)
-export const PLAN_PAGE = '/settings/plan'
+// halaman Upgrade ke Pro (keuntungan + pilihan paket); status dan riwayat ada di /settings/plan
+export const PLAN_PAGE = '/pro'

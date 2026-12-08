@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, MessageSquare, Mountain, User } from 'lucide-react'
+import { ChatsCircleIcon, MountainsIcon, SquaresFourIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { formatBadge } from './adminNav'
 
 const items = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/mountains', label: 'Kelola Gunung', icon: Mountain },
-  { to: '/admin/reviews', label: 'Review', icon: MessageSquare, badge: true },
-  { to: '/admin/account', label: 'Akun', icon: User },
+  { to: '/admin', label: 'Dashboard', icon: SquaresFourIcon, end: true },
+  { to: '/admin/mountains', label: 'Kelola Gunung', icon: MountainsIcon },
+  { to: '/admin/reviews', label: 'Review', icon: ChatsCircleIcon, badge: true },
+  { to: '/admin/account', label: 'Akun', icon: UserCircleIcon },
 ]
 
 // nav bawah admin di mobile; halaman turunan Akun (Kelola User, Pengumuman, dll.) tampil tanpa nav ini
@@ -19,18 +19,24 @@ export default function AdminBottomNav({ pending }) {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `relative flex min-w-[68px] flex-col items-center gap-1 text-[11px] ${
+            `relative flex min-w-[68px] flex-col items-center gap-1 text-[11px] transition-colors ${
               isActive ? 'font-semibold text-pine' : 'font-medium text-mute'
             }`
           }
         >
-          <Icon size={22} />
-          {badge && pending > 0 && (
-            <span className="absolute -top-1 left-[calc(50%+6px)] rounded-full border-2 border-paper bg-warn px-[5px] text-[9.5px] font-bold leading-[15px] text-white">
-              {formatBadge(pending)}
-            </span>
+          {({ isActive }) => (
+            <>
+              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-300 ${isActive ? 'bg-[#E3EEDC]' : ''}`}>
+                <Icon size={22} weight={isActive ? 'fill' : 'regular'} className={isActive ? 'animate-pop-in' : ''} />
+              </span>
+              {badge && pending > 0 && (
+                <span className="absolute -top-1 left-[calc(50%+6px)] rounded-full border-2 border-paper bg-warn px-[5px] text-[9.5px] font-bold leading-[15px] text-white">
+                  {formatBadge(pending)}
+                </span>
+              )}
+              {label}
+            </>
           )}
-          {label}
         </NavLink>
       ))}
     </nav>

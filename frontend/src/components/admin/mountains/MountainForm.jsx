@@ -49,9 +49,9 @@ function Section({ id, title, open, onToggle, children, desktop }) {
         className="flex w-full items-center justify-between gap-3 px-3.5 py-3.5 text-left lg:cursor-default lg:px-[18px] lg:pb-1 lg:pt-[18px]"
       >
         <h2 className="font-heading text-[15px] font-bold">{title}</h2>
-        <ChevronDown size={18} className={`text-mute transition-transform lg:hidden ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={18} className={`text-mute transition-transform duration-300 lg:hidden ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="px-3.5 pb-3.5 lg:px-[18px] lg:pb-[18px]">{children}</div>}
+      {open && <div className="animate-expand px-3.5 pb-3.5 lg:animate-none lg:px-[18px] lg:pb-[18px]">{children}</div>}
     </section>
   )
 }

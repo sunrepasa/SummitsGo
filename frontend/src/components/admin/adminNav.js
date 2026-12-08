@@ -1,13 +1,13 @@
-import { LayoutDashboard, Megaphone, MessageSquare, Mountain, Users } from 'lucide-react'
+import { ChatsCircleIcon, MegaphoneIcon, MountainsIcon, SquaresFourIcon, UsersThreeIcon, WalletIcon } from '@phosphor-icons/react'
 
 // Menu admin desktop: satu ikon di rail per grup, isi grup tampil di panel (atau flyout saat diciutkan).
-// badge: 'pending' = jumlah review menunggu dari AdminLayout.
+// badge: 'pending' = jumlah review menunggu dari AdminLayout. Ikon Phosphor: duotone biasa, fill saat aktif.
 export const ADMIN_NAV = [
-  { key: 'dash', label: 'Dashboard', icon: LayoutDashboard, items: [{ to: '/admin', label: 'Ringkasan', end: true }] },
+  { key: 'dash', label: 'Dashboard', icon: SquaresFourIcon, items: [{ to: '/admin', label: 'Ringkasan', end: true }] },
   {
     key: 'mountains',
     label: 'Data Gunung',
-    icon: Mountain,
+    icon: MountainsIcon,
     items: [
       { to: '/admin/mountains', label: 'Semua Gunung', end: true },
       { to: '/admin/mountains/archived', label: 'Diarsipkan' },
@@ -16,7 +16,7 @@ export const ADMIN_NAV = [
   {
     key: 'reviews',
     label: 'Moderasi',
-    icon: MessageSquare,
+    icon: ChatsCircleIcon,
     badge: 'pending',
     items: [
       { to: '/admin/reviews', label: 'Review Menunggu', end: true, badge: 'pending' },
@@ -26,7 +26,7 @@ export const ADMIN_NAV = [
   {
     key: 'users',
     label: 'Pengguna',
-    icon: Users,
+    icon: UsersThreeIcon,
     items: [
       { to: '/admin/users', label: 'Kelola User' },
       { to: '/admin/public', label: 'Entri Publik' },
@@ -35,12 +35,18 @@ export const ADMIN_NAV = [
   {
     key: 'content',
     label: 'Konten',
-    icon: Megaphone,
+    icon: MegaphoneIcon,
     items: [
       { to: '/admin/promotions', label: 'Promosi Beranda' },
       { to: '/admin/announcements', label: 'Pengumuman' },
       { to: '/admin/templates', label: 'Template Checklist' },
     ],
+  },
+  {
+    key: 'billing',
+    label: 'Monetisasi',
+    icon: WalletIcon,
+    items: [{ to: '/admin/payments', label: 'Pembayaran Pro' }],
   },
 ]
 

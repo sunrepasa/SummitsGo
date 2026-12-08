@@ -18,7 +18,7 @@ const perks = [
   { icon: Star, label: 'Tulis ulasan' },
 ]
 
-const feedGrid = 'grid gap-3 md:gap-[18px] lg:grid-cols-2 xl:grid-cols-3'
+const feedGrid = 'stagger grid gap-3 md:gap-[18px] lg:grid-cols-2 xl:grid-cols-3'
 
 function ProfileGuest() {
   return (

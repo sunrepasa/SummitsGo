@@ -306,7 +306,7 @@ export default function AdminReviews({ mode }) {
           </p>
         )}
 
-        <div className="flex flex-col gap-2.5 px-5 pb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3.5 lg:px-8 lg:pb-6">
+        <div className="stagger flex flex-col gap-2.5 px-5 pb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3.5 lg:px-8 lg:pb-6">
           {status === 'loading' && <Skeleton />}
           {status === 'error' && (
             <StateCard

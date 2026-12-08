@@ -33,7 +33,7 @@ export default function NotificationsMenu({ unread, read, total, onMarkAll, onDe
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[42px] z-30 w-[230px] rounded-[14px] border border-line bg-paper p-1.5 shadow-[0_12px_28px_rgba(20,40,34,.22)] md:top-12"
+          className="absolute right-0 top-[42px] z-30 w-[230px] origin-top-right animate-pop-in rounded-[14px] border border-line bg-paper p-1.5 shadow-[0_12px_28px_rgba(20,40,34,.22)] md:top-12"
         >
           <button type="button" role="menuitem" disabled={unread === 0} onClick={pick(onMarkAll)} className={item}>
             <CheckCheck size={15} />

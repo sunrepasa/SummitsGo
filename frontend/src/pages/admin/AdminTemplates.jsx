@@ -231,7 +231,7 @@ export default function AdminTemplates() {
   const shownCount = items.filter((t) => t.isVisible).length
 
   const list = (
-    <div className="flex flex-col gap-2.5 px-5 pb-6 lg:px-0">
+    <div className="stagger flex flex-col gap-2.5 px-5 pb-6 lg:px-0">
       <p className="flex items-start gap-2 rounded-[14px] border border-line bg-[#EEF1EC] px-3.5 py-3 text-[12px] leading-normal text-[#3A4640]">
         <Info size={15} className="mt-0.5 shrink-0" />
         <span>

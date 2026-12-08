@@ -47,7 +47,7 @@ function RowMenu({ user, onPick }) {
         <MoreHorizontal size={18} />
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-[210px] overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <div className="absolute right-0 top-9 z-20 w-[210px] origin-top-right animate-pop-in overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-lg">
           <button type="button" className={item} onClick={() => pick('view')}>
             <Eye size={16} className="text-mute" />
             Lihat detail
@@ -279,7 +279,7 @@ export default function AdminUsers() {
         </div>
 
         {/* mobile: kartu */}
-        <div className="flex flex-col gap-2.5 px-5 pb-6 lg:hidden">
+        <div className="stagger flex flex-col gap-2.5 px-5 pb-6 lg:hidden">
           {status === 'loading' &&
             [1, 2, 3, 4].map((i) => <div key={i} className="h-[92px] animate-pulse rounded-2xl border border-line bg-paper" />)}
           {states}
@@ -333,7 +333,7 @@ export default function AdminUsers() {
                       <th className="rounded-tr-2xl border-b border-line px-3.5 py-[11px]" />
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="stagger">
                     {status === 'loading' &&
                       [1, 2, 3, 4, 5].map((i) => (
                         <tr key={i}>

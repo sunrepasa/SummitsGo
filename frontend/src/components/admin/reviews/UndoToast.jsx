@@ -13,7 +13,7 @@ export default function UndoToast({ message, onUndo, onDone }) {
 
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 bottom-[90px] z-[70] flex justify-center px-5 lg:bottom-6">
-      <div role="status" className="pointer-events-auto relative w-full max-w-[420px] overflow-hidden rounded-xl bg-pine-deep text-white shadow-lg">
+      <div role="status" className="pointer-events-auto relative w-full max-w-[420px] animate-toast-in overflow-hidden rounded-xl bg-pine-deep text-white shadow-lg">
         <div className="flex items-center gap-3 px-3.5 py-3 text-[12.5px]">
           <span className="flex-1 leading-snug">{message}</span>
           <button type="button" onClick={onUndo} className="shrink-0 text-[12.5px] font-bold text-leaf">

@@ -289,3 +289,17 @@ export async function previewGpx(file) {
   const { data } = await client.post('/admin/routes/gpx-preview', body)
   return data
 }
+
+// ---------------- Pembayaran & Pro ----------------
+
+// GET /admin/payments?status&q&days=7|30|90&page&limit → { items, total, revenue: { days, from, to, amount, count } }
+export async function getAdminPayments(params) {
+  const { data } = await client.get('/admin/payments', { params })
+  return data
+}
+
+// beri Pro: { plan: 'pro_30'|'pro_365', reason }; cabut: { revoke: true, reason } → { isPro, proUntil, payment }
+export async function setUserPro(userId, body) {
+  const { data } = await client.post(`/admin/users/${userId}/pro`, body)
+  return data
+}
