@@ -1,0 +1,5891 @@
+{
+	"info": {
+		"_postman_id": "7257c491-2462-4809-aa62-a9f7e0fbf92c",
+		"name": "SummitsGo API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "59228192",
+		"_collection_link": "https://go.postman.co/collection/59228192-7257c491-2462-4809-aa62-a9f7e0fbf92c?source=collection_link"
+	},
+	"item": [
+		{
+			"name": "0. System",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "A. Auth & Users",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Tester Satu\",\n  \"username\": \"tester1\",\n  \"email\": \"tester1@email.com\",\n  \"password\": \"{{testPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('token', pm.response.json().token)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"identifier\": \"sayz\",\n  \"password\": \"{{sayzPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cek username",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/username-available?username=tester1\t",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"username-available"
+							],
+							"query": [
+								{
+									"key": "username",
+									"value": "tester1\t"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar Akun Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('tokenUji', pm.response.json().token)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Akun Uji\",\n  \"username\": \"tes_postman\",\n  \"email\": \"tes@postman.id\",\n  \"password\": \"{{testPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ubah Profile Lengkap",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"name\": \"Sayz\", \"username\": \"sayz\", \"bio\": \"Suka sunrise\", \"socials\": { \"tiktok\": \"\", \"instagram\": \"sayz_ig\", \"website\": \"https://sayz.dev/\" }, \"display\": { \"joinedSince\": true, \"extraStats\": true, \"tiktok\": true, \"instagram\": true, \"website\": true, \"shownBadges\": null } }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ubah Privasi",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"isProfilePublic\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Username Dipakai",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}\t",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"username\": \"sayz\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ganti Username",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}\t",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"username\": \"tes_baru\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ganti Username Lagi",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}\t",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"username\": \"tes_lagi\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ganti Sandi",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"{{sayzPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ganti Sandi Salah",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"salah12345\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/me/password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cek Gunung Tersimpan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me/saved-mountains/batur",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"saved-mountains",
+								"batur"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Simpan Gunung",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me/saved-mountains/batur",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"saved-mountains",
+								"batur"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Gunung Tersimpan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me/saved-mountains/batur",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"saved-mountains",
+								"batur"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus akun Uji",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "B. Mountains & Routes",
+			"item": [
+				{
+					"name": "Semua Data Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter Data Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains?difficulty=hard&status=open&sort=name",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "difficulty",
+									"value": "hard"
+								},
+								{
+									"key": "status",
+									"value": "open"
+								},
+								{
+									"key": "sort",
+									"value": "name"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Batu",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains?q=batu",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "batu"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid Sort",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains?sort=xx",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "sort",
+									"value": "xx"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cek Provinsi",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/provinces",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"provinces"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Rekomendasi Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/recommended",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"recommended"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/abang",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"abang"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Rute Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/agung/routes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"agung",
+								"routes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cuaca Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/weather",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"weather"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Map Gunung",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/mountains/abang/routes/Suter/map",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"mountains",
+								"abang",
+								"routes",
+								"Suter",
+								"map"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Promotion",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"promotions"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "C. Reviews",
+			"item": [
+				{
+					"name": "Daftar Ulasan Batur",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar Ulasan Gunung Tidak Ada",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/rinjani/reviews\t",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"rinjani",
+								"reviews\t"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Tanpa Token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Rating Salah",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 7, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Teks Pendek",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"pendek\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Jalur Salah",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Jalur Karangan\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Kirim Verified",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null, \"verified\": true}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tulis Ulasan Gunung Tidak Ada",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"rating\": 4, \"text\": \"Jalurnya jelas, berangkat jam 3 pagi\", \"tags\": [\"crowded\"], \"route\": \"Pura Jati\", \"logbookId\": null }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/mountains/rinjani/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"rinjani",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "D. Checklists & Invitations",
+			"item": [
+				{
+					"name": "Daftar Template",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('templateId', pm.response.json().system[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklist-templates"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buat Checklist",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('checklistId', pm.response.json().id)\r\npm.collectionVariables.set('itemId', pm.response.json().items[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"mountainId\": \"batur\", \"route\": \"Pura Jati\", \"plannedDate\": \"2026-12-31\", \"templateId\": \"{{templateId}}\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checklists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar Checklist",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Checklist",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Checklist Bukan Anggota",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tambah Barang",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('newItemId', pm.response.json().id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"name\": \"Trekking pole\", \"category\": \"Perlengkapan Lain\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Klaim Barang",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items/{{itemId}}/claim",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items",
+								"{{itemId}}",
+								"claim"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Centang Barang",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"done\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items/{{itemId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items",
+								"{{itemId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Batal Klaim Barang Tercentang",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items/{{itemId}}/claim",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items",
+								"{{itemId}}",
+								"claim"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buat Tautan Undangan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/invite-link",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"invite-link"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cari Pengguna",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const found = pm.response.json().find((u) => u.username === 'tes_postman')\r\npm.test('akun uji ditemukan', () => pm.expect(found).to.be.an('object'))\r\nif (found) pm.collectionVariables.set('ujiUserId', found.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/search?q=tes_postman&checklistId={{checklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "tes_postman"
+								},
+								{
+									"key": "checklistId",
+									"value": "{{checklistId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Undang Akun Uji",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"username\": \"tes_postman\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/invitations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"invitations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Undangan Saya",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('invitationId', pm.response.json()[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/invitations/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"invitations",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Terima Undangan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/invitations/{{invitationId}}/accept",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"invitations",
+								"{{invitationId}}",
+								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Klaim Barang Baru (Akun Uji)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items/{{newItemId}}/claim",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items",
+								"{{newItemId}}",
+								"claim"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Klaim Barang Milik Orang Lain",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/items/{{newItemId}}/claim",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"items",
+								"{{newItemId}}",
+								"claim"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Checklist oleh Anggota",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Pratinjau Tautan Undangan",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/invites/dllgeb",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"invites",
+								"dllgeb"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Keluarkan Akun Uji",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}/members/{{ujiUserId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}",
+								"members",
+								"{{ujiUserId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Checklist",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklists/{{checklistId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists",
+								"{{checklistId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Checklist Sudah Dihapus",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "E. Logbook",
+			"item": [
+				{
+					"name": "Riwayat Logbook",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('logbookId', pm.response.json()[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Draf Logbook",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('draftId', pm.response.json()[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Logbook",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{logbookId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{logbookId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tambah Manual Logbook",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('newLogbookId', pm.response.json().id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "mountainId",
+									"value": "batur ",
+									"type": "text"
+								},
+								{
+									"key": "route",
+									"value": "Pura Jati",
+									"type": "text"
+								},
+								{
+									"key": "startDate",
+									"value": "2026-10-01",
+									"type": "text"
+								},
+								{
+									"key": "days",
+									"value": "2",
+									"type": "text"
+								},
+								{
+									"key": "note",
+									"value": "Uji Postman",
+									"type": "text"
+								},
+								{
+									"key": "photo",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tambah Logbook Masa Depan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "startDate",
+									"value": "2099-01-01",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unggah Foto",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "photo",
+									"type": "file",
+									"src": [
+										"/C:/Users/ASUS/OneDrive/Pictures/Screenshots 1/Screenshot (111).png"
+									]
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{newLogbookId}}/photos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{newLogbookId}}",
+								"photos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ubah Catatan",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"note\": \"Catatan diubah\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{newLogbookId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{newLogbookId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Public/Private Logbook",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"isPublic\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{newLogbookId}}/visibility",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{newLogbookId}}",
+								"visibility"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Suka/Batal Suka Entri Sendiri",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{logbookId}}/like",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{logbookId}}",
+								"like"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Logbook Orang Lain",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{logbookId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{logbookId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Konfirmasi Draf",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts/{{draftId}}/confirm",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts",
+								"{{draftId}}",
+								"confirm"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New Request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{newLogbookId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{newLogbookId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "F. Public Profile & Entries",
+			"item": [
+				{
+					"name": "Profil Publik",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/users/sayz",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"users",
+								"sayz"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entri Publik",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/entries/batur-pura-jati-demo01",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"entries",
+								"batur-pura-jati-demo01"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entri Tidak Ada",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/entries/tidak-ada",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"entries",
+								"tidak-ada"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Suka Entri Public",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/entries/batur-pura-jati-demo01/like",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"entries",
+								"batur-pura-jati-demo01",
+								"like"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Suka Tanpa Token",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/entries/batur-pura-jati-demo01/like",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"entries",
+								"batur-pura-jati-demo01",
+								"like"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "G. Notifications",
+			"item": [
+				{
+					"name": "Daftar Notifikasi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const list = pm.response.json()\r\nif (list.length) pm.collectionVariables.set('notificationId', list[0].id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Jumlah Belum Dibaca",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/unread-count",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"unread-count"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tandai Satu Dibaca",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"{{notificationId}}",
+								"read"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tandai Semua Dibaca",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/read-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"read-all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Satu Notifikasi",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/{{notificationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"{{notificationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Yang Sudah Dibaca",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?status=read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "read"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Semua Notifikasi",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Notifikasi Tanpa Token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Hapus Status Salah",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications?status=unread",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "unread"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Notifikasi Akun Uji",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUji}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buat Checklist Dekat",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)\r\n          pm.collectionVariables.set('tanggalDekat', d.toISOString().slice(0, 10))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"mountainId\": \"batur\", \"route\": \"Toya Bungkah\", \"plannedDate\": \"{{tanggalDekat}}\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/checklists",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklists"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "H. Admin",
+			"item": [
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('tokenAdmin', pm.response.json().token)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"{{adminPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Antrian ulasan pending",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const { items } = pm.response.json()",
+									"          const agung = items.find((r) => r.mountain.id === 'agung')",
+									"          if (agung) pm.collectionVariables.set('reviewIdAdmin', agung.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Antrean Filter Gunung dan Cari",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews?mountainId=agung&q=sayz&page=1&limit=5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews"
+							],
+							"query": [
+								{
+									"key": "mountainId",
+									"value": "agung"
+								},
+								{
+									"key": "q",
+									"value": "sayz"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setujui Ulasan",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"approved\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews/{{reviewIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews",
+								"{{reviewIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Riwayat Keputusan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews?status=decided",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "decided"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tolak Tanpa Alasan",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"rejected\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews/{{reviewIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews",
+								"{{reviewIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tolak Ulasan",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"rejected\", \"reason\": \"other\", \"note\": \"Foto jalur tidak sesuai\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews/{{reviewIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews",
+								"{{reviewIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Urungkan ke Pending",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"pending\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews/{{reviewIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews",
+								"{{reviewIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ulasan Tidak Ada",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"status\": \"approved\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews/000000000000000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews",
+								"000000000000000000000000"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin Tanpa Token",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin Token User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Query Salah",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reviews?status=semua",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reviews"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "semua"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const sayz = pm.response.json().items.find((u) => u.username === 'sayz')",
+									"          pm.test('sayz ada di daftar', () => pm.expect(sayz).to.be.ok)",
+									"          if (sayz) pm.collectionVariables.set('userIdAdmin', sayz.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar User Filter",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users?q=sayz&filter=active&sort=name&page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "sayz"
+								},
+								{
+									"key": "filter",
+									"value": "active"
+								},
+								{
+									"key": "sort",
+									"value": "name"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Beri Peringatan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"reason\": \"spam\", \"note\": \"Ulasan berisi nomor WA untuk jualan open trip.\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Peringatan tanpa alasan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Nonaktifkan Akun",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"reason\": \"spam\", \"note\": \"Promosi berulang setelah peringatan.\", \"hideReviews\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/disable",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"disable"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Aktifkan Kembali",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/enable",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"enable"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Kelola Akun Admin",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const part = pm.variables.get('tokenAdmin').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')",
+									"          pm.collectionVariables.set('adminId', JSON.parse(atob(part)).sub)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{adminId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{adminId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Kelola User Pakai Token User",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar Entri Public",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const demo = pm.response.json().items.find((e) => e.slug === 'batur-pura-jati-demo01')",
+									"          pm.test('Entri demo sayz ada', () => pm.expect(demo).to.be.ok)",
+									"          if (demo) pm.collectionVariables.set('entryIdAdmin', demo.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entri Perlu Dicek dan Cari",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries?filter=flag&q=batur&page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries"
+							],
+							"query": [
+								{
+									"key": "filter",
+									"value": "flag"
+								},
+								{
+									"key": "q",
+									"value": "batur"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New Request",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries/{{entryIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries",
+								"{{entryIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sembunyikan Entri Tanpa Alasan",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries/{{entryIdAdmin}}/hide",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries",
+								"{{entryIdAdmin}}",
+								"hide"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sembunyikan Entri",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"reason\": \"inappropriate\", \"note\": \"Beberapa foto tidak berkaitan dengan pendakian.\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries/{{entryIdAdmin}}/hide",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries",
+								"{{entryIdAdmin}}",
+								"hide"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Pemilik Coba Publikkan Lagi",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"isPublic\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/{{entryIdAdmin}}/visibility",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"{{entryIdAdmin}}",
+								"visibility"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tampilkan Entri Lagi",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/entries/{{entryIdAdmin}}/show",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"entries",
+								"{{entryIdAdmin}}",
+								"show"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Daftar Profile Public",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const sayz = pm.response.json().items.find((p) => p.username === 'sayz')",
+									"          pm.test('Profil sayz ada', () => pm.expect(sayz).to.be.ok)",
+									"          if (sayz) pm.collectionVariables.set('profileIdAdmin', sayz.id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/profiles",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"profiles"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Profil",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/profiles/{{profileIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"profiles",
+								"{{profileIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sembunyikan Profil",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"reason\": \"other\", \"note\": \"Bio berisi tautan jualan.\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/profiles/{{profileIdAdmin}}/hide",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"profiles",
+								"{{profileIdAdmin}}",
+								"hide"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Tampilkan Profil",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/profiles/{{profileIdAdmin}}/show",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"profiles",
+								"{{profileIdAdmin}}",
+								"show"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Profil Tidak Ada",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/public/profiles/000000000000000000000000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"public",
+								"profiles",
+								"000000000000000000000000"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entri Public Pakai Token User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": ""
+						}
+					},
+					"response": []
+				}
+			],
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "H1. Gunung & Jalur (Admin)",
+			"description": "Fase 8 H1. Auth folder: Bearer {{tokenAdmin}}. Jalankan berurutan dari #43; gunung uji dihapus lagi di #61.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#43 Daftar Gunung (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const { items } = pm.response.json()",
+									"pm.test('Ada data gunung', () => pm.expect(items.length).to.be.above(0))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"mountains"
+							]
+						},
+						"description": "Semua gunung yang tidak diarsipkan, lengkap dengan jalur (ber-id), usage, dan missing. Coba ?q=batur, ?status=closed."
+					},
+					"response": []
+				},
+				{
+					"name": "#44 Tambah Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"pm.test('Slug dibuat dari nama', () => pm.expect(pm.response.json().id).to.eql('uji-postman'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gunung Uji Postman\",\n  \"location\": \"Kabupaten Uji\",\n  \"province\": \"Bali\",\n  \"elevation\": 1000,\n  \"difficulty\": \"beginner\",\n  \"description\": \"Data uji dari Postman. Hapus setelah selesai mencoba.\",\n  \"hikingInfo\": {\n    \"rules\": \"Data uji, bukan aturan sungguhan.\"\n  },\n  \"emergency\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#45 Tambah Gunung Nama Sama",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('MOUNTAIN_NAME_TAKEN', () => pm.expect(pm.response.json().code).to.eql('MOUNTAIN_NAME_TAKEN'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gunung Uji Postman\",\n  \"location\": \"Kabupaten Uji\",\n  \"province\": \"Bali\",\n  \"elevation\": 1000,\n  \"difficulty\": \"beginner\",\n  \"description\": \"Data uji dari Postman. Hapus setelah selesai mencoba.\",\n  \"hikingInfo\": {\n    \"rules\": \"Data uji, bukan aturan sungguhan.\"\n  },\n  \"emergency\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#46 Tambah Gunung Tanpa Lokasi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Pesan lokasi', () => pm.expect(pm.response.json().message).to.eql('Lokasi/kabupaten wajib diisi'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gunung Uji Postman\",\n  \"province\": \"Bali\",\n  \"elevation\": 1000,\n  \"difficulty\": \"beginner\",\n  \"description\": \"Data uji dari Postman. Hapus setelah selesai mencoba.\",\n  \"hikingInfo\": {\n    \"rules\": \"Data uji, bukan aturan sungguhan.\"\n  },\n  \"emergency\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#47 Ubah Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const b = pm.response.json()",
+									"pm.test('Slug tetap', () => pm.expect(b.id).to.eql('uji-postman'))",
+									"pm.test('Label gunung api', () => pm.expect(b.volcano.label).to.eql('Normal'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gunung Uji Postman Diubah\",\n  \"location\": \"Kabupaten Uji\",\n  \"province\": \"Bali\",\n  \"elevation\": 1000,\n  \"difficulty\": \"beginner\",\n  \"description\": \"Data uji dari Postman. Hapus setelah selesai mencoba.\",\n  \"hikingInfo\": {\n    \"rules\": \"Data uji, bukan aturan sungguhan.\"\n  },\n  \"emergency\": [],\n  \"volcano\": {\n    \"level\": 1,\n    \"verifiedAt\": null,\n    \"source\": null\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#48 Simpan Gunung Uji (sayz)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/me/saved-mountains/uji-postman",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"me",
+								"saved-mountains",
+								"uji-postman"
+							]
+						},
+						"description": "Pakai token sayz supaya sayz menerima notifikasi mountain_status di #49.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#49 Ubah Status Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Status closed', () => pm.expect(pm.response.json().status).to.eql('closed'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman",
+								"status"
+							]
+						},
+						"description": "Cek G #1 (token sayz): mountain_status \"Status Gunung Uji Postman Diubah sekarang Jalur Tutup.\"",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"closed\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#50 Ubah Status Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman",
+								"status"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"libur\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#51 Tambah Jalur Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"pm.collectionVariables.set('routeIdAdmin', pm.response.json().id)",
+									"pm.test('Belum ada peta', () => pm.expect(pm.response.json().mapAvailable).to.eql(false))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman/routes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman",
+								"routes"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Jalur Uji\",\n  \"difficulty\": \"beginner\",\n  \"duration\": \"1 jam naik\",\n  \"basecamp\": {\n    \"name\": \"Basecamp Uji\",\n    \"price\": null,\n    \"lat\": -8.3,\n    \"lng\": 115.3\n  },\n  \"summit\": {\n    \"name\": \"Puncak Uji\",\n    \"lat\": -8.304,\n    \"lng\": 115.304\n  },\n  \"posts\": [\n    {\n      \"name\": \"Pos 1\",\n      \"distance\": null,\n      \"duration\": null,\n      \"facilities\": [\n        \"water\"\n      ],\n      \"lat\": -8.302,\n      \"lng\": 115.302\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#52 Pratinjau GPX",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const { tracks, waypoints } = pm.response.json()",
+									"pm.test('Ada jejak', () => pm.expect(tracks.length).to.be.above(0))",
+									"pm.collectionVariables.set('gpxPath', JSON.stringify(tracks[0].points))",
+									"console.log('waypoints', waypoints)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/routes/gpx-preview",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"routes",
+								"gpx-preview"
+							]
+						},
+						"description": "Body form-data: key \"file\" bertipe File. Kalau berkas tidak terbaca, pilih ulang backend/postman/contoh-jalur-uji.gpx.",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "D:/proyek/.vscode/yoga/SummitsGo/backend/postman/contoh-jalur-uji.gpx"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#53 Ubah Jalur Pakai Garis GPX",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Peta tersedia', () => pm.expect(pm.response.json().mapAvailable).to.eql(true))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routes/{{routeIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routes",
+								"{{routeIdAdmin}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Jalur Uji\",\n  \"difficulty\": \"beginner\",\n  \"duration\": \"1 jam naik\",\n  \"basecamp\": {\n    \"name\": \"Basecamp Uji\",\n    \"price\": null,\n    \"lat\": -8.3,\n    \"lng\": 115.3\n  },\n  \"summit\": {\n    \"name\": \"Puncak Uji\",\n    \"lat\": -8.304,\n    \"lng\": 115.304\n  },\n  \"posts\": [\n    {\n      \"name\": \"Pos 1\",\n      \"distance\": null,\n      \"duration\": null,\n      \"facilities\": [\n        \"water\"\n      ],\n      \"lat\": -8.302,\n      \"lng\": 115.302\n    }\n  ],\n  \"path\": {{gpxPath}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#54 Peta Jalur Publik",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ada checkpoint', () => pm.expect(pm.response.json().checkpoints.length).to.eql(3))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/mountains/uji-postman/routes/Jalur Uji/map",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"mountains",
+								"uji-postman",
+								"routes",
+								"Jalur Uji",
+								"map"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#55 Arsipkan Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('archivedAt terisi', () => pm.expect(pm.response.json().archivedAt).to.be.a('string'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman/archive",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman",
+								"archive"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#56 Gunung Arsip di Publik",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#57 Daftar Gunung Arsip",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Gunung uji ada', () => pm.expect(pm.response.json().items.map((m) => m.id)).to.include('uji-postman'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/mountains?archived=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "archived",
+									"value": "true"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#58 Pulihkan Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('archivedAt kosong', () => pm.expect(pm.response.json().archivedAt).to.eql(null))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman/restore",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman",
+								"restore"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#59 Hapus Gunung yang Dipakai",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('MOUNTAIN_IN_USE', () => pm.expect(pm.response.json().code).to.eql('MOUNTAIN_IN_USE'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#60 Hapus Jalur Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/routes/{{routeIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"routes",
+								"{{routeIdAdmin}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#61 Hapus Gunung Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/uji-postman",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"uji-postman"
+							]
+						},
+						"description": "Gunung uji belum dipakai logbook/checklist/ulasan, jadi boleh dihapus permanen. Simpanan sayz ikut dibersihkan."
+					},
+					"response": []
+				},
+				{
+					"name": "#62 Tambah Gunung Pakai Token Biasa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 403', () => pm.response.to.have.status(403))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Gunung Uji Postman\",\n  \"location\": \"Kabupaten Uji\",\n  \"province\": \"Bali\",\n  \"elevation\": 1000,\n  \"difficulty\": \"beginner\",\n  \"description\": \"Data uji dari Postman. Hapus setelah selesai mencoba.\",\n  \"hikingInfo\": {\n    \"rules\": \"Data uji, bukan aturan sungguhan.\"\n  },\n  \"emergency\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "H5. Template Checklist (Admin)",
+			"description": "Fase 8 H5. Auth folder: Bearer {{tokenAdmin}}. Jalankan berurutan dari #63; template uji dihapus lagi di #73.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#63 Daftar Template Bawaan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const { items } = pm.response.json()",
+									"pm.test('Ada template bawaan', () => pm.expect(items.length).to.be.above(0))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates"
+							]
+						},
+						"description": "Semua template bawaan (tampil dan tersembunyi), dengan items, categories, dan usage (jumlah checklist yang dibuat dari template itu)."
+					},
+					"response": []
+				},
+				{
+					"name": "#64 Buat Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"pm.collectionVariables.set('templateIdAdmin', pm.response.json().id)",
+									"pm.test('Langsung tampil', () => pm.expect(pm.response.json().isVisible).to.eql(true))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Template Uji Postman\",\n  \"items\": [\n    {\n      \"name\": \"Air minum 2L\",\n      \"category\": \"Memasak & Logistik\"\n    },\n    {\n      \"name\": \"Jaket gunung\",\n      \"category\": \"Pakaian\"\n    },\n    {\n      \"name\": \"Headlamp\",\n      \"category\": \"P3K & Darurat\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#65 Buat Template Nama Sama",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('Code TEMPLATE_NAME_TAKEN', () => pm.expect(pm.response.json().code).to.eql('TEMPLATE_NAME_TAKEN'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates"
+							]
+						},
+						"description": "Nama dibandingkan tanpa membedakan huruf besar/kecil.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"template uji POSTMAN\",\n  \"items\": [\n    {\n      \"name\": \"Air minum 2L\",\n      \"category\": \"Memasak & Logistik\"\n    },\n    {\n      \"name\": \"Jaket gunung\",\n      \"category\": \"Pakaian\"\n    },\n    {\n      \"name\": \"Headlamp\",\n      \"category\": \"P3K & Darurat\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#66 Buat Template Tanpa Barang",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Template Kosong\",\n  \"items\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#67 Ubah Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Jadi 4 barang', () => pm.expect(pm.response.json().itemCount).to.eql(4))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}"
+							]
+						},
+						"description": "PUT mengganti nama dan seluruh daftar barang. Checklist yang sudah dibuat dari template ini tidak ikut berubah.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Template Uji Postman\",\n  \"items\": [\n    {\n      \"name\": \"Air minum 2L\",\n      \"category\": \"Memasak & Logistik\"\n    },\n    {\n      \"name\": \"Jaket gunung\",\n      \"category\": \"Pakaian\"\n    },\n    {\n      \"name\": \"Headlamp\",\n      \"category\": \"P3K & Darurat\"\n    },\n    {\n      \"name\": \"Jas hujan\",\n      \"category\": \"Pakaian\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#68 Sembunyikan Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}/visibility",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}",
+								"visibility"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isVisible\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#69 Daftar Template (sayz)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const names = pm.response.json().system.map((t) => t.name)",
+									"pm.test('Template uji tidak muncul', () => pm.expect(names).to.not.include('Template Uji Postman'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/checklist-templates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"checklist-templates"
+							]
+						},
+						"description": "Dijalankan dengan token pengguna biasa ({{token}}). Template yang disembunyikan tidak ditawarkan.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#70 Tampilkan Lagi Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}/visibility",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}",
+								"visibility"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"isVisible\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#71 Duplikat Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const t = pm.response.json()",
+									"pm.collectionVariables.set('templateCopyIdAdmin', t.id)",
+									"pm.test('Nama (salinan), tersembunyi', () => { pm.expect(t.name).to.eql('Template Uji Postman (salinan)'); pm.expect(t.isVisible).to.eql(false) })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}/duplicate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}",
+								"duplicate"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#72 Hapus Salinan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateCopyIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateCopyIdAdmin}}"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#73 Hapus Template Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#74 Hapus Template Uji Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/checklist-templates/{{templateIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"checklist-templates",
+								"{{templateIdAdmin}}"
+							]
+						},
+						"description": "Sudah dihapus di #73, jadi 404."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "H6. Promosi Beranda (Admin)",
+			"description": "Fase 8 H6. Auth folder: Bearer {{tokenAdmin}}. Jalankan berurutan dari #75; slide uji dihapus lagi di #84 dan #85. Request gambar memakai frontend/public/icon-512.png.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#75 Daftar Slide (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const { counts } = pm.response.json()",
+									"pm.test('Ada hitungan status', () => pm.expect(counts).to.have.keys('live', 'scheduled', 'ended', 'draft'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions"
+							]
+						},
+						"description": "Semua slide urut order, masing-masing dengan status (live, scheduled, ended, draft), plus counts."
+					},
+					"response": []
+				},
+				{
+					"name": "#76 Tambah Slide Teks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"pm.collectionVariables.set('promoIdAdmin', pm.response.json().id)",
+									"pm.test('Draf, ditaruh paling akhir', () => pm.expect(pm.response.json().status).to.eql('draft'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions"
+							]
+						},
+						"description": "Mode text tanpa gambar boleh dikirim sebagai JSON. bg = indeks palet warna 0-4.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mode\": \"text\",\n  \"type\": \"info\",\n  \"eyebrow\": \"Uji Postman\",\n  \"title\": \"Slide Uji Postman\",\n  \"cta\": \"Lihat\",\n  \"bg\": 3,\n  \"to\": \"/search\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#77 Tambah Slide Sponsor Tanpa https",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mode\": \"text\",\n  \"type\": \"sponsor\",\n  \"eyebrow\": \"Uji Postman\",\n  \"title\": \"Slide Uji Postman\",\n  \"cta\": \"Lihat\",\n  \"bg\": 3,\n  \"to\": \"http://toko-outdoor.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#78 Tambah Slide Gambar",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const s = pm.response.json()",
+									"pm.collectionVariables.set('promoImageIdAdmin', s.id)",
+									"pm.test('Dua gambar tersimpan', () => { pm.expect(s.imageDesktop).to.include('/uploads/'); pm.expect(s.imageMobile).to.include('/uploads/') })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions"
+							]
+						},
+						"description": "form-data. Kalau Postman tidak menemukan berkasnya, pilih ulang frontend/public/icon-512.png pada imageDesktop dan imageMobile.",
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "mode",
+									"value": "image",
+									"type": "text"
+								},
+								{
+									"key": "alt",
+									"value": "Slide gambar uji Postman",
+									"type": "text"
+								},
+								{
+									"key": "to",
+									"value": "/search",
+									"type": "text"
+								},
+								{
+									"key": "imageDesktop",
+									"type": "file",
+									"src": "D:/proyek/.vscode/yoga/SummitsGo/frontend/public/icon-512.png"
+								},
+								{
+									"key": "imageMobile",
+									"type": "file",
+									"src": "D:/proyek/.vscode/yoga/SummitsGo/frontend/public/icon-512.png"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#79 Ubah Slide Teks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Judul berubah', () => pm.expect(pm.response.json().title).to.eql('Slide Uji Postman (diubah)'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoIdAdmin}}"
+							]
+						},
+						"description": "PUT mengirim isi slide lengkap. Gambar yang tidak dikirim ulang tetap dipakai.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mode\": \"text\",\n  \"type\": \"info\",\n  \"eyebrow\": \"Uji Postman\",\n  \"title\": \"Slide Uji Postman (diubah)\",\n  \"cta\": \"Lihat\",\n  \"bg\": 3,\n  \"to\": \"/search\",\n  \"focus\": \"left\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#80 Tayangkan Slide Teks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Tayang', () => pm.expect(pm.response.json().status).to.eql('live'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoIdAdmin}}/publish",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoIdAdmin}}",
+								"publish"
+							]
+						},
+						"description": "Kalau sudah ada 5 slide aktif, hasilnya 409 PROMOTION_SLOTS_FULL. Jadikan draf slide lain dulu.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"published\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#81 Slide Beranda Publik",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const titles = pm.response.json().map((s) => s.title)",
+									"pm.test('Slide uji tayang', () => pm.expect(titles).to.include('Slide Uji Postman (diubah)'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"promotions"
+							]
+						},
+						"description": "Tanpa token. Hanya slide published yang tayang hari ini, urut order.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#82 Simpan Urutan",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const first = pm.collectionVariables.get('promoIdAdmin')",
+									"pm.sendRequest({",
+									"  url: pm.variables.get('baseUrl') + '/admin/promotions',",
+									"  header: { Authorization: 'Bearer ' + pm.variables.get('tokenAdmin') },",
+									"}, (err, res) => {",
+									"  const ids = res.json().items.map((s) => s.id).filter((id) => id !== first)",
+									"  pm.collectionVariables.set('promoOrderIds', JSON.stringify([first, ...ids]))",
+									"})"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Slide uji paling atas', () => pm.expect(pm.response.json().items[0].id).to.eql(pm.collectionVariables.get('promoIdAdmin')))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/order",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"order"
+							]
+						},
+						"description": "ids harus berisi semua slide tepat sekali. Pre-request mengambil daftar slide lalu memindahkan slide uji ke urutan pertama.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ids\": {{promoOrderIds}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#83 Jadikan Draf Slide Teks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Draf', () => pm.expect(pm.response.json().status).to.eql('draft'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoIdAdmin}}/publish",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoIdAdmin}}",
+								"publish"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"published\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#84 Hapus Slide Gambar",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoImageIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoImageIdAdmin}}"
+							]
+						},
+						"description": "Berkas gambarnya ikut dihapus dari folder uploads."
+					},
+					"response": []
+				},
+				{
+					"name": "#85 Hapus Slide Teks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoIdAdmin}}"
+							]
+						},
+						"description": "Urutan slide lain tetap seperti hasil #82 (slide uji tadinya di atas). Atur lagi lewat PUT /admin/promotions/order bila perlu."
+					},
+					"response": []
+				},
+				{
+					"name": "#86 Hapus Slide Teks Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions/{{promoIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions",
+								"{{promoIdAdmin}}"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "H7. Pengumuman (Admin)",
+			"description": "Fase 8 H7. Auth folder: Bearer {{tokenAdmin}}. Jalankan berurutan dari #87; pengumuman uji dikirim ke semua pengguna lalu ditarik lagi di #95.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#87 Daftar Pengumuman",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Bentuk { items, total }', () => pm.expect(pm.response.json()).to.have.keys('items', 'total'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements"
+							]
+						},
+						"description": "Riwayat terbaru di atas, dengan total penerima, read (jumlah dibaca), dan status sent/withdrawn. Mendukung ?page=&limit=."
+					},
+					"response": []
+				},
+				{
+					"name": "#88 Perkiraan Penerima Semua",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ada angka count', () => pm.expect(pm.response.json().count).to.be.a('number'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/recipients-count?target=all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"recipients-count"
+							],
+							"query": [
+								{
+									"key": "target",
+									"value": "all"
+								}
+							]
+						},
+						"description": "Pengguna biasa yang aktif. Admin dan akun nonaktif tidak dihitung."
+					},
+					"response": []
+				},
+				{
+					"name": "#89 Perkiraan Penerima Batur",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/recipients-count?target=mountain&mountainId=batur",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"recipients-count"
+							],
+							"query": [
+								{
+									"key": "target",
+									"value": "mountain"
+								},
+								{
+									"key": "mountainId",
+									"value": "batur"
+								}
+							]
+						},
+						"description": "Yang menyimpan Batur + anggota checklist ke Batur yang rencananya belum lewat."
+					},
+					"response": []
+				},
+				{
+					"name": "#90 Perkiraan Penerima Tanpa Gunung",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/recipients-count?target=mountain",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"recipients-count"
+							],
+							"query": [
+								{
+									"key": "target",
+									"value": "mountain"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#91 Kirim Pengumuman Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const a = pm.response.json()",
+									"pm.collectionVariables.set('announcementIdAdmin', a.id)",
+									"pm.test('Terkirim', () => { pm.expect(a.status).to.eql('sent'); pm.expect(a.total).to.be.above(0) })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements"
+							]
+						},
+						"description": "Dikirim seketika ke semua pengguna aktif di database yang sedang dipakai. Ditarik lagi di #95.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"[Uji Postman] Pengumuman percobaan, akan segera ditarik.\",\n  \"to\": \"/search\",\n  \"target\": \"all\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#92 Kirim Pengumuman Tautan Luar",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Halo\",\n  \"to\": \"https://contoh.com\",\n  \"target\": \"all\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#93 Lonceng sayz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Pengumuman uji ada', () => pm.expect(pm.response.text()).to.include('[Uji Postman] Pengumuman percobaan, akan segera ditarik.'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications"
+							]
+						},
+						"description": "Token pengguna biasa ({{token}}). Notifikasi pengumuman bertipe announcement.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#94 Detail Pengumuman Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/{{announcementIdAdmin}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"{{announcementIdAdmin}}"
+							]
+						},
+						"description": "Baca dulu notifikasinya sebagai sayz (G, tandai dibaca) lalu ulangi request ini: read bertambah."
+					},
+					"response": []
+				},
+				{
+					"name": "#95 Tarik Pengumuman Uji",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ditarik', () => pm.expect(pm.response.json().status).to.eql('withdrawn'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/{{announcementIdAdmin}}/withdraw",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"{{announcementIdAdmin}}",
+								"withdraw"
+							]
+						},
+						"description": "Notifikasinya dihapus dari semua penerima; removed = jumlah notifikasi yang terhapus."
+					},
+					"response": []
+				},
+				{
+					"name": "#96 Tarik Pengumuman Uji Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('Code ALREADY_WITHDRAWN', () => pm.expect(pm.response.json().code).to.eql('ALREADY_WITHDRAWN'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/announcements/{{announcementIdAdmin}}/withdraw",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"announcements",
+								"{{announcementIdAdmin}}",
+								"withdraw"
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "H8. Dashboard & Laporan (Admin)",
+			"description": "Fase 8 H8. Auth folder: Bearer {{tokenAdmin}}. Semua request hanya membaca, urutan bebas.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAdmin}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "#97 Dashboard 7 Hari",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const s = pm.response.json()",
+									"pm.test('Bagian lengkap', () => pm.expect(s).to.include.keys('todo', 'summary', 'mountains', 'plans', 'chart'))",
+									"pm.test('Grafik 7 hari', () => pm.expect(s.chart).to.have.length(7))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"stats"
+							]
+						},
+						"description": "Tanpa ?days = 7 hari. todo = perlu tindakan, summary = angka periode ini vs periode sebelumnya, mountains = status + rencana 7 hari per gunung, plans = rencana 7 hari per tanggal, chart = aktivitas per hari."
+					},
+					"response": []
+				},
+				{
+					"name": "#98 Dashboard 30 Hari",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Grafik 30 hari', () => pm.expect(pm.response.json().chart).to.have.length(30))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats?days=30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"stats"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "30"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#99 Dashboard Periode Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/stats?days=14",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"stats"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "14"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				},
+				{
+					"name": "#100 Laporan Gunung JSON",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ada baris gunung', () => pm.expect(pm.response.json().items.length).to.be.above(0))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports/mountains?days=30&format=json",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports",
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "30"
+								},
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"description": "Per gunung yang tidak diarsipkan: logbook, logbook terverifikasi, checklist dibuat, ulasan baru (disetujui) dalam periode, rating, jumlah ulasan, dan jumlah yang menyimpan."
+					},
+					"response": []
+				},
+				{
+					"name": "#101 Laporan Gunung CSV",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Berkas CSV', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'))",
+									"pm.test('Pemisah titik koma', () => pm.expect(pm.response.text()).to.include('Gunung;Provinsi;Status'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports/mountains?days=30&format=csv",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports",
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "days",
+									"value": "30"
+								},
+								{
+									"key": "format",
+									"value": "csv"
+								}
+							]
+						},
+						"description": "Untuk menyimpan berkasnya: tombol Send yang ada panahnya > Send and Download."
+					},
+					"response": []
+				},
+				{
+					"name": "#102 Laporan Format Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Code VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/reports/mountains?format=pdf",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"reports",
+								"mountains"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "pdf"
+								}
+							]
+						},
+						"description": ""
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api/v1"
+		},
+		{
+			"key": "token",
+			"secret": true
+		},
+		{
+			"key": "tokenUji",
+			"secret": true
+		},
+		{
+			"key": "logbookId",
+			"value": ""
+		},
+		{
+			"key": "draftId",
+			"value": ""
+		},
+		{
+			"key": "newLogbookId",
+			"value": ""
+		},
+		{
+			"key": "checklistId",
+			"value": ""
+		},
+		{
+			"key": "templateId",
+			"value": ""
+		},
+		{
+			"key": "itemId",
+			"value": ""
+		},
+		{
+			"key": "newItemId",
+			"value": ""
+		},
+		{
+			"key": "ujiUserId",
+			"value": ""
+		},
+		{
+			"key": "invitationId",
+			"value": ""
+		},
+		{
+			"key": "tanggalDekat",
+			"value": ""
+		},
+		{
+			"key": "notificationId",
+			"value": ""
+		},
+		{
+			"key": "tokenAdmin",
+			"value": ""
+		},
+		{
+			"key": "reviewIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "userIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "adminId",
+			"value": ""
+		},
+		{
+			"key": "entryIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "profileIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "adminPassword",
+			"value": ""
+		},
+		{
+			"key": "routeIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "gpxPath",
+			"value": ""
+		},
+		{
+			"key": "templateIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "templateCopyIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "promoIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "promoImageIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "promoOrderIds",
+			"value": ""
+		},
+		{
+			"key": "announcementIdAdmin",
+			"value": ""
+		},
+		{
+			"key": "sayzPassword",
+			"value": "rahasia123"
+		},
+		{
+			"key": "testPassword",
+			"value": "rahasia123"
+		},
+		{
+			"key": "newPassword",
+			"value": "sandiBaru99"
+		}
+	]
+}
