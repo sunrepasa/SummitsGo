@@ -63,6 +63,12 @@ describe('GET /admin/reviews', () => {
 
     const longer = await request(app).get('/api/v1/admin/reviews?status=decided&days=60').set(as(admin))
     expect(longer.body.total).toBe(3)
+
+    const rejected = await request(app).get('/api/v1/admin/reviews?status=decided&decision=rejected').set(as(admin))
+    expect(rejected.body.items.map((r) => r.author.username)).toEqual(['rani.n'])
+
+    const bad = await request(app).get('/api/v1/admin/reviews?status=decided&decision=pending').set(as(admin))
+    expect(bad.status).toBe(400)
   })
 
   test('filter q (isi atau penulis), mountainId, dan paginasi', async () => {

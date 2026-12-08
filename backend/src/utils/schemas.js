@@ -235,6 +235,8 @@ const adminNoteSchema = z.string('Catatan harus berupa teks').trim().max(300, 'C
 export const adminReviewListQuerySchema = z.strictObject({
   ...paginationFields,
   status: z.enum(['pending', 'decided'], 'status hanya boleh "pending" atau "decided"').default('pending'),
+  // khusus riwayat: saring keputusan tertentu (chip Disetujui/Ditolak di mockup)
+  decision: z.enum(['approved', 'rejected'], 'decision hanya boleh "approved" atau "rejected"').optional(),
   q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
   mountainId: z.string('mountainId tidak valid').trim().toLowerCase().max(60).optional(),
   days: z.preprocess(blankToUndefined, z.coerce.number('days harus angka').int().min(1, 'days minimal 1').max(365, 'days maksimal 365').optional()),

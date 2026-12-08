@@ -50,6 +50,12 @@ body {
   to { opacity: 1; transform: scale(1); }
 }
 
+/* garis hitung mundur di toast Urungkan (Moderasi Review admin) */
+@keyframes undo-bar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
 /* --- peta (Leaflet): marker dibuat sebagai HTML lewat divIcon, jadi gayanya ditulis di sini --- */
 .sg-marker { background: none; border: 0; }
 .sg-pin {
