@@ -6231,6 +6231,190 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "#125 Slide Beranda",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const slides = pm.response.json()",
+									"pm.test('Ada slide tayang', () => pm.expect(slides.length).to.be.above(0))",
+									"const pick = slides.find((s) => s.type === 'sponsor') ?? slides[0]",
+									"if (pick) pm.collectionVariables.set('promoIdClick', pick.id)",
+									"pm.test('Beranda tidak memuat clicks', () => slides.forEach((s) => pm.expect(s).to.not.have.property('clicks')))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"promotions"
+							]
+						},
+						"description": "Menyimpan id slide sponsor (atau slide pertama bila belum ada sponsor) ke promoIdClick.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#126 Klik Slide",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 204', () => pm.response.to.have.status(204))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/promotions/{{promoIdClick}}/click",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"promotions",
+								"{{promoIdClick}}",
+								"click"
+							]
+						},
+						"description": "Tanpa login, tanpa body. Kirim beberapa kali lalu lihat angkanya di #127.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#127 Jumlah Klik di Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const slide = pm.response.json().items.find((p) => p.id === pm.collectionVariables.get('promoIdClick'))",
+									"pm.test('Slide punya clicks', () => pm.expect(slide.clicks).to.be.above(0))",
+									"console.log('Klik slide', slide && slide.title, '=', slide && slide.clicks)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/promotions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"promotions"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#128 Klik Slide Tidak Ada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))",
+									"pm.test('Code NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('NOT_FOUND'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/promotions/665f1c2a9b1e8a0012345678/click",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"promotions",
+								"665f1c2a9b1e8a0012345678",
+								"click"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#129 Tautan Mitra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const r = pm.response.json()",
+									"pm.test('Ditandai contoh', () => pm.expect(r.isExample).to.eql(true))",
+									"pm.test('Label Tautan mitra', () => pm.expect(r.label).to.eql('Tautan mitra'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/affiliate-links",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"affiliate-links"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
 				}
 			]
 		},
@@ -6874,6 +7058,10 @@
 		},
 		{
 			"key": "midtransServerKey",
+			"value": ""
+		},
+		{
+			"key": "promoIdClick",
 			"value": ""
 		}
 	]

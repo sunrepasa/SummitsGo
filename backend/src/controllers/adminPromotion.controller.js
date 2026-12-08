@@ -24,6 +24,8 @@ function toAdminPromotion(p, today) {
     order: p.order,
     published: p.published,
     status: promotionStatus(p, today),
+    // slide lama (sebelum Fase 9d) belum punya field clicks
+    clicks: p.clicks ?? 0,
     startAt: toDay(p.startAt),
     endAt: toDay(p.endAt),
     createdAt: iso(p.createdAt),
