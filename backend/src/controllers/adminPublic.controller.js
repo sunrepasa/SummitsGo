@@ -285,3 +285,16 @@ export async function showPublicProfile(req, res) {
   }
   res.json(await toProfileDetail(user))
 }
+
+// Untuk dashboard (H8): entri dan profil yang masih tampil dan punya penanda "Perlu dicek",
+// dengan aturan yang sama seperti filter "flag" di daftar Admin.
+export async function countFlaggedPublic() {
+  const [entries, users] = await Promise.all([
+    Logbook.find(ENTRY_SCOPE).select('user_id note hiddenByAdmin').lean(),
+    User.find(PROFILE_SCOPE).select('bio socials disabled profileHiddenByAdmin').lean(),
+  ])
+  const owners = await byId(User, entries.map((e) => e.user_id), OWNER_FIELDS)
+  const flaggedEntries = entries.filter((e) => matchesFilter('flag', entryState(e, owners.get(String(e.user_id))), detectFlags(e.note))).length
+  const flaggedProfiles = users.filter((u) => matchesFilter('flag', profileState(u), profileFlags(u))).length
+  return { entries: flaggedEntries, profiles: flaggedProfiles }
+}

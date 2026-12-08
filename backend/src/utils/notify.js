@@ -120,6 +120,55 @@ export const notifyProfileHidden = (userId, reasonLabel, note) =>
     await deliver(userId, 'profile_hidden', text.slice(0, 300), '/profile')
   })
 
+const MOUNTAIN_STATUS_LABELS = { open: 'Jalur Buka', quota_full: 'Kuota Penuh', closed: 'Jalur Tutup' }
+
+// Orang yang "berkaitan" dengan satu gunung: yang menyimpan gunung itu + anggota checklist ke gunung itu
+// yang rencananya belum lewat (atau belum bertanggal). Dipakai notifikasi status gunung dan pengumuman
+// bertarget gunung. Satu orang hanya muncul sekali.
+export async function mountainAudienceIds(mountainId) {
+  const today = parseDay(toDateOnly(new Date()))
+  const [savers, checklists] = await Promise.all([
+    User.find({ savedMountains: mountainId }).select('_id').lean(),
+    Checklist.find({ mountain_id: mountainId, $or: [{ plannedDate: null }, { plannedDate: { $gte: today } }] })
+      .select('members.user_id')
+      .lean(),
+  ])
+  return [...new Set([...savers.map((u) => String(u._id)), ...checklists.flatMap((c) => c.members.map((m) => String(m.user_id)))])]
+}
+
+// Admin mengubah status gunung → semua yang berkaitan dengan gunung itu
+export const notifyMountainStatus = (mountain) =>
+  safely(async () => {
+    const text = `Status ${mountain.name} sekarang ${MOUNTAIN_STATUS_LABELS[mountain.status]}.`
+    for (const userId of await mountainAudienceIds(mountain._id)) await deliver(userId, 'mountain_status', text, `/mountain/${mountain.slug}`)
+  })
+
+// Penerima pengumuman: pengguna biasa yang aktif (bukan Admin, bukan akun nonaktif).
+// target "mountain" dibatasi ke orang yang berkaitan dengan gunung itu.
+export async function announcementRecipientIds(target, mountainId = null) {
+  const filter = { role: 'user', disabled: null }
+  if (target === 'mountain') filter._id = { $in: (await mountainAudienceIds(mountainId)).map((id) => new ObjectId(id)) }
+  return (await User.find(filter).select('_id').lean()).map((u) => u._id)
+}
+
+// Satu notifikasi per penerima, dibuat sekaligus. Penerima sudah disaring announcementRecipientIds,
+// jadi aturan "akun nonaktif tidak dikirimi notifikasi" tetap berlaku. Tanpa tautan, notifikasi
+// membuka halaman notifikasi itu sendiri (kolom "to" notifikasi wajib terisi).
+export async function deliverAnnouncement(announcement, userIds) {
+  const createdAt = announcement.sentAt
+  await Notification.insertMany(
+    userIds.map((userId) => ({
+      user_id: userId,
+      type: 'announcement',
+      text: announcement.message,
+      to: announcement.to ?? '/notifications',
+      announcement_id: announcement._id,
+      createdAt,
+    })),
+    { ordered: false },
+  )
+}
+
 // Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (keputusan Fase 7: tanpa cron).
 // Checklist yang tanggal rencananya tinggal REMINDER_DAYS hari atau kurang mendapat satu pengingat
 // per anggota. Penanda remindedAt diubah dalam perintah yang sama dengan syarat "belum diingatkan",

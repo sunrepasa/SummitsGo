@@ -7,6 +7,7 @@ import ChecklistTemplate from '../models/ChecklistTemplate.js'
 import Logbook from '../models/Logbook.js'
 import Mountain from '../models/Mountain.js'
 import Notification from '../models/Notification.js'
+import Promotion from '../models/Promotion.js'
 import Review from '../models/Review.js'
 import Route from '../models/Route.js'
 import User from '../models/User.js'
@@ -15,6 +16,7 @@ import { addDays, parseDay } from '../utils/date.js'
 import { recalcMountainRating } from '../utils/mountainRating.js'
 import { demoLogbooks } from './data/logbooks.js'
 import { mountains } from './data/mountains.js'
+import { seedPromotions } from './data/promotions.js'
 import { demoReviews } from './data/reviews.js'
 import { demoChecklist, systemTemplates } from './data/templates.js'
 
@@ -148,6 +150,14 @@ async function seedNotifications() {
   console.log(`Notifikasi demo: ${items.length}`)
 }
 
+// Slide promosi hanya diisi saat collection masih kosong, supaya slide yang sudah diatur Admin
+// (diubah, dihapus, diurutkan) tidak kembali lagi setiap seed dijalankan.
+async function seedPromotionSlides() {
+  if (await Promotion.exists({})) return console.log('Slide promosi: sudah ada, dilewati')
+  await Promotion.insertMany(seedPromotions)
+  console.log(`Slide promosi: ${seedPromotions.length}`)
+}
+
 try {
   await connectDB()
   await seedUsers()
@@ -156,6 +166,7 @@ try {
   await seedReviews()
   await seedChecklists()
   await seedNotifications()
+  await seedPromotionSlides()
   console.log('Seed selesai')
 } catch (err) {
   console.error('Seed gagal:', err.message)

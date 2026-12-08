@@ -39,9 +39,15 @@ const SORTS = {
   nearest: { popularity: -1, name: 1, _id: 1 },
 }
 
-// dipakai ulang oleh controller lain (ulasan, checklist, logbook) yang menerima slug gunung di path
-export async function findMountain(slug) {
-  const mountain = await Mountain.findOne({ slug: String(slug).toLowerCase() }).lean()
+// Gunung yang diarsipkan Admin hilang dari semua endpoint publik (Revisi SRS: 404 untuk detail),
+// termasuk membuat ulasan, checklist, atau logbook baru. Data lama yang merujuknya tetap utuh.
+export const PUBLIC_MOUNTAIN = { archivedAt: null }
+
+// dipakai ulang oleh controller lain (ulasan, checklist, logbook) yang menerima slug gunung di path.
+// includeArchived hanya untuk aksi yang harus tetap bisa dilakukan pada gunung arsip (misalnya batal simpan).
+export async function findMountain(slug, { includeArchived = false } = {}) {
+  const filter = { slug: String(slug).toLowerCase(), ...(includeArchived ? {} : PUBLIC_MOUNTAIN) }
+  const mountain = await Mountain.findOne(filter).lean()
   if (!mountain) throw notFound()
   return mountain
 }
@@ -49,7 +55,7 @@ export async function findMountain(slug) {
 export async function listMountains(req, res) {
   const { sort, limit, q, location, difficulty, status, minElevation, maxElevation } = req.valid.query
 
-  const filter = {}
+  const filter = { ...PUBLIC_MOUNTAIN }
   if (q) {
     const pattern = new RegExp(escapeRegex(q), 'i')
     filter.$or = [{ name: pattern }, { location: pattern }, { province: pattern }]
@@ -71,13 +77,13 @@ export async function listMountains(req, res) {
 }
 
 export async function listProvinces(req, res) {
-  const provinces = await Mountain.distinct('province')
+  const provinces = await Mountain.distinct('province', PUBLIC_MOUNTAIN)
   res.json(provinces.sort((a, b) => a.localeCompare(b, 'id')))
 }
 
 // aturan sementara: gunung berstatus buka, urut populer lalu rating; maksimal 4
 export async function recommendedMountains(req, res) {
-  const mountains = await Mountain.find({ status: 'open' })
+  const mountains = await Mountain.find({ status: 'open', ...PUBLIC_MOUNTAIN })
     .select(LIST_FIELDS)
     .sort({ popularity: -1, rating: -1, name: 1, _id: 1 })
     .limit(4)
@@ -122,7 +128,7 @@ export async function getMountainWeather(req, res) {
 
 export async function getRouteMap(req, res) {
   const { id, routeName } = req.params
-  const mountain = await Mountain.findOne({ slug: String(id).toLowerCase() }).lean()
+  const mountain = await Mountain.findOne({ slug: String(id).toLowerCase(), ...PUBLIC_MOUNTAIN }).lean()
   const route = mountain && (await Route.findOne({ mountain_id: mountain._id, name: routeName }).lean())
 
   if (!route || route.path.length < 2) {

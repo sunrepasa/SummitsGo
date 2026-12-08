@@ -170,8 +170,9 @@ export async function saveMountain(req, res) {
   res.json({ saved: true })
 }
 
+// gunung yang sudah diarsipkan tetap boleh dihapus dari simpanan
 export async function unsaveMountain(req, res) {
-  const mountain = await findMountain(req.params.mountainId)
+  const mountain = await findMountain(req.params.mountainId, { includeArchived: true })
   await User.updateOne({ _id: req.user.id }, { $pull: { savedMountains: mountain._id } })
   res.json({ saved: false })
 }
