@@ -21,7 +21,6 @@ import Notifications from './pages/user/Notifications'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminAccount from './pages/admin/AdminAccount'
-import AdminComingSoon from './pages/admin/AdminComingSoon'
 import AdminReviews from './pages/admin/AdminReviews'
 import AdminUsers from './pages/admin/AdminUsers'
 import AdminUserDetail from './pages/admin/AdminUserDetail'
@@ -29,12 +28,7 @@ import AdminPublic from './pages/admin/AdminPublic'
 import AdminTemplates from './pages/admin/AdminTemplates'
 import AdminAnnouncements from './pages/admin/AdminAnnouncements'
 import AdminPromotions from './pages/admin/AdminPromotions'
-
-// halaman admin yang dibuat di sub-fase F7f; sementara memakai penampung
-const UPCOMING = [
-  ['mountains', 'Kelola Gunung'],
-  ['mountains/archived', 'Gunung Diarsipkan'],
-]
+import AdminMountains from './pages/admin/AdminMountains'
 
 export default function App() {
   return (
@@ -75,9 +69,7 @@ export default function App() {
         <Route path="templates/*" element={<AdminTemplates />} />
         <Route path="announcements/*" element={<AdminAnnouncements />} />
         <Route path="promotions/*" element={<AdminPromotions />} />
-        {UPCOMING.map(([path, title]) => (
-          <Route key={path} path={path} element={<AdminComingSoon title={title} />} />
-        ))}
+        <Route path="mountains/*" element={<AdminMountains />} />
       </Route>
     </Routes>
   )
