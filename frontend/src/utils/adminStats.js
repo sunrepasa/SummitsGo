@@ -53,3 +53,13 @@ export function compare({ current, previous }) {
 export const formatRupiah = (n) => `Rp${Number(n ?? 0).toLocaleString('id-ID')}`
 export const formatNumber = (n) => Number(n ?? 0).toLocaleString('id-ID')
 export const formatRating = (r) => (r ? r.toFixed(1).replace('.', ',') : '–')
+
+// tanggal lengkap pendek: '2026-11-08' atau ISO lengkap → "8 Nov 2026" (zona WIB untuk ISO lengkap)
+export function dayLabel(iso) {
+  if (!iso) return '–'
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const { y, m, d } = parts(iso)
+    return `${d} ${MONTHS[m]} ${y}`
+  }
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+}
