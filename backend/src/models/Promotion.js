@@ -26,6 +26,8 @@ const promotionSchema = new Schema(
     // tanggal tanpa jam (00:00 UTC), sama seperti tanggal logbook; null = tanpa batas
     startAt: { type: Date, default: null },
     endAt: { type: Date, default: null },
+    // jumlah klik pengunjung (Fase 9d); dipakai sebagai bukti untuk sponsor
+    clicks: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true, collection: 'promotions' },
 )
