@@ -4,15 +4,23 @@ import { FormError, SubmitButton, SwitchPrompt } from './AuthParts'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { loginRequest } from '../../api/auth'
+import { disabledMessage, requestErrorMessage } from '../../utils/accountReasons'
 
 export default function LoginForm({ onSwitch }) {
-  const { login } = useAuth()
+  const { login, sessionNotice, clearSessionNotice } = useAuth()
   const toast = useToast()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  // pesan saat sesi berakhir sendiri (token kedaluwarsa / akun dinonaktifkan), sampai pengguna mencoba masuk lagi
+  const notice =
+    sessionNotice?.code === 'ACCOUNT_DISABLED'
+      ? disabledMessage(sessionNotice)
+      : sessionNotice?.code === 'SESSION_EXPIRED'
+        ? 'Sesi kamu sudah berakhir. Silakan masuk lagi.'
+        : ''
 
   const problems = {
     identifier: identifier.trim() ? '' : 'Isi username atau email',
@@ -27,6 +35,7 @@ export default function LoginForm({ onSwitch }) {
 
     setSaving(true)
     setSubmitError('')
+    clearSessionNotice()
     try {
       const session = await loginRequest({ identifier, password })
       login(session)
@@ -36,7 +45,9 @@ export default function LoginForm({ onSwitch }) {
       setSubmitError(
         err.code === 'INVALID_CREDENTIALS'
           ? 'Username/email atau kata sandi salah'
-          : 'Gagal masuk. Coba lagi.',
+          : err.code === 'ACCOUNT_DISABLED'
+            ? disabledMessage(err)
+            : requestErrorMessage(err, 'Gagal masuk. Coba lagi.'),
       )
     }
   }
@@ -75,7 +86,7 @@ export default function LoginForm({ onSwitch }) {
         </button>
       </div>
 
-      <FormError message={submitError} />
+      <FormError message={submitError || notice} />
       <SubmitButton busy={saving} busyLabel="Masuk...">
         Masuk
       </SubmitButton>

@@ -1,4 +1,4 @@
-import client from './client'
+import client, { toApiError } from './client'
 import { USE_MOCK } from '../config'
 import { accounts } from '../data/accounts'
 import { wait } from './mockDelay'
@@ -21,9 +21,6 @@ export function isUsernameTaken(username) {
 
 const codedError = (message, code) => Object.assign(new Error(message), { code })
 
-function apiError(err) {
-  return codedError(err.response?.data?.message ?? 'Permintaan gagal', err.response?.data?.code)
-}
 
 export async function checkUsername(username) {
   if (USE_MOCK) return wait(!isUsernameTaken(username), 350)
@@ -56,7 +53,7 @@ export async function updateProfile(current, { name, username, bio, socials, dis
     const { data } = await client.patch('/users/me', { name, username, bio, socials, display })
     return data
   } catch (err) {
-    throw apiError(err)
+    throw toApiError(err)
   }
 }
 
@@ -76,7 +73,7 @@ export async function changePassword(username, { currentPassword, newPassword })
   try {
     await client.put('/users/me/password', { currentPassword, newPassword })
   } catch (err) {
-    throw apiError(err)
+    throw toApiError(err)
   }
 }
 

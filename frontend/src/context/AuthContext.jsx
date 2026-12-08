@@ -1,5 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { AUTH_STORAGE_KEY } from '../config'
+import { SESSION_ENDED_EVENT } from '../api/client'
+import { getMyPlan } from '../api/billing'
 
 const AuthContext = createContext(null)
 
@@ -14,10 +17,15 @@ function readStored() {
 
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(readStored)
+  // alasan sesi berakhir sendiri ({ code, reason, note }); ditampilkan sekali di halaman Masuk
+  const [sessionNotice, setSessionNotice] = useState(null)
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const login = useCallback((data) => {
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data))
     setAuth(data)
+    setSessionNotice(null)
   }, [])
 
   const logout = useCallback(() => {
@@ -33,17 +41,47 @@ export function AuthProvider({ children }) {
     setAuth(next)
   }, [])
 
+  const clearSessionNotice = useCallback(() => setSessionNotice(null), [])
+
+  // token kedaluwarsa atau akun dinonaktifkan Admin: keluar otomatis (lihat interceptor di api/client.js)
+  useEffect(() => {
+    const onEnded = (e) => {
+      if (!readStored()) return
+      logout()
+      setSessionNotice(e.detail)
+      // kembali ke halaman ini setelah masuk lagi
+      navigate('/login', { replace: true, state: { from: location.pathname + location.search } })
+    }
+    window.addEventListener(SESSION_ENDED_EVENT, onEnded)
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onEnded)
+  }, [logout, navigate, location])
+
+  // Status Pro bisa berubah tanpa login ulang (bayar, diberi/dicabut Admin, masa habis), jadi dibaca ulang
+  // setiap aplikasi dibuka. Sekaligus memeriksa token: token yang sudah tidak berlaku langsung keluar.
+  const token = auth?.token
+  useEffect(() => {
+    if (!token) return
+    getMyPlan()
+      .then(({ isPro, proUntil }) => updateUser({ isPro, proUntil }))
+      .catch(() => {
+        // gagal jaringan: pakai status yang tersimpan; 401/403 sudah ditangani interceptor
+      })
+  }, [token, updateUser])
+
   const value = useMemo(
     () => ({
       user: auth?.user ?? null,
       token: auth?.token ?? null,
       role: auth?.user?.role ?? null,
       isLoggedIn: Boolean(auth?.token),
+      isPro: Boolean(auth?.user?.isPro),
+      sessionNotice,
+      clearSessionNotice,
       login,
       logout,
       updateUser,
     }),
-    [auth, login, logout, updateUser],
+    [auth, sessionNotice, clearSessionNotice, login, logout, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

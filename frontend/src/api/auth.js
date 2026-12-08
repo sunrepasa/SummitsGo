@@ -1,4 +1,4 @@
-import client from './client'
+import client, { toApiError } from './client'
 import { USE_MOCK } from '../config'
 import { accounts } from '../data/accounts'
 import { wait } from './mockDelay'
@@ -7,9 +7,6 @@ import { todayIso } from '../utils/date'
 
 const codedError = (message, code) => Object.assign(new Error(message), { code })
 
-function apiError(err) {
-  return codedError(err.response?.data?.message ?? 'Permintaan gagal', err.response?.data?.code)
-}
 
 const toSession = (account) => ({
   token: `mock-token-${account.username}`,
@@ -38,7 +35,7 @@ export async function loginRequest({ identifier, password }) {
     const { data } = await client.post('/auth/login', { identifier: identifier.trim(), password })
     return data
   } catch (err) {
-    throw apiError(err)
+    throw toApiError(err)
   }
 }
 
@@ -69,6 +66,6 @@ export async function registerRequest({ name, username, email, password }) {
     const { data } = await client.post('/auth/register', { name, username, email, password })
     return data
   } catch (err) {
-    throw apiError(err)
+    throw toApiError(err)
   }
 }
