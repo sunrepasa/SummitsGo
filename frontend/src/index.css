@@ -14,6 +14,9 @@
   --color-warn: #C4632B;
   --color-ok: #3F7A45;
   --color-warnbg: #FBEADD;
+  /* kuning untuk peringatan akun dan penanda "perlu perhatian" di area admin */
+  --color-amber: #9A6A12;
+  --color-amberbg: #FBEFCB;
 
   --font-heading: 'Space Grotesk', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;

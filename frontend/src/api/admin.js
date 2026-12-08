@@ -56,3 +56,58 @@ export async function getAdminMountainOptions() {
   const { data } = await client.get('/admin/mountains', { params: { limit: 100 } })
   return data.items.map((m) => ({ id: m.id, name: m.name }))
 }
+
+// ---------------- Kelola User ----------------
+
+// GET /admin/users — params: { q, filter: all|active|warned|disabled, sort: new|warnings|name, page, limit }
+export async function getAdminUsers(params) {
+  const { data } = await client.get('/admin/users', { params })
+  return data
+}
+
+// GET /admin/users/:id — detail, statistik, 3 ulasan terbaru, riwayat peringatan
+export async function getAdminUser(id) {
+  const { data } = await client.get(`/admin/users/${id}`)
+  return data
+}
+
+// body: { reason, note } — alasan: spam|offensive|inappropriate|misleading|other
+export async function warnUser(id, body) {
+  const { data } = await client.post(`/admin/users/${id}/warnings`, body)
+  return data
+}
+
+// body: { reason, note, hideReviews }
+export async function disableUser(id, body) {
+  const { data } = await client.post(`/admin/users/${id}/disable`, body)
+  return data
+}
+
+export async function enableUser(id) {
+  const { data } = await client.post(`/admin/users/${id}/enable`)
+  return data
+}
+
+// ---------------- Entri & Profil Publik ----------------
+
+// kind: 'entries' | 'profiles'; params: { q, filter: all|flag|hidden, page, limit }
+export async function getPublicContent(kind, params) {
+  const { data } = await client.get(`/admin/public/${kind}`, { params })
+  return data
+}
+
+export async function getPublicContentDetail(kind, id) {
+  const { data } = await client.get(`/admin/public/${kind}/${id}`)
+  return data
+}
+
+// body: { reason, note } untuk hide; show tanpa body
+export async function hidePublicContent(kind, id, body) {
+  const { data } = await client.post(`/admin/public/${kind}/${id}/hide`, body)
+  return data
+}
+
+export async function showPublicContent(kind, id) {
+  const { data } = await client.post(`/admin/public/${kind}/${id}/show`)
+  return data
+}

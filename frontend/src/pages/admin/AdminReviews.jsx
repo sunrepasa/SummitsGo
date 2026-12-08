@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { ChevronDown, CircleAlert, History, Inbox, LoaderCircle, Search } from 'lucide-react'
 import AdminTopBar from '../../components/admin/AdminTopBar'
+import StateCard, { ResetButton, RetryButton } from '../../components/admin/StateCard'
 import AdminReviewCard from '../../components/admin/reviews/AdminReviewCard'
 import DecisionSheet from '../../components/admin/reviews/DecisionSheet'
 import UndoToast from '../../components/admin/reviews/UndoToast'
@@ -30,19 +31,6 @@ const chip = (on, sub) =>
   `whitespace-nowrap rounded-full border px-[13px] py-[7px] text-xs font-semibold transition-colors ${
     on ? (sub ? 'border-[#CFE0CC] bg-[#E3EEE6] text-pine-deep' : 'border-pine bg-pine text-white') : 'border-line bg-paper text-mute'
   }`
-
-function StateCard({ icon: Icon, warn, title, children, action }) {
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-paper px-5 py-8 text-center lg:col-span-2">
-      <span className={`mb-1 flex size-[52px] items-center justify-center rounded-full ${warn ? 'bg-warnbg text-warn' : 'bg-[#E7F0E1] text-pine'}`}>
-        <Icon size={24} />
-      </span>
-      <b className="font-heading text-[15px]">{title}</b>
-      <p className="text-[12.5px] leading-normal text-mute">{children}</p>
-      {action}
-    </div>
-  )
-}
 
 function Skeleton() {
   return [1, 2, 3].map((i) => (
@@ -325,15 +313,7 @@ export default function AdminReviews({ mode }) {
               icon={CircleAlert}
               warn
               title="Gagal memuat review"
-              action={
-                <button
-                  type="button"
-                  onClick={() => setReloadKey((k) => k + 1)}
-                  className="mt-1.5 rounded-full bg-leaf px-4 py-[9px] text-[12.5px] font-semibold text-[#12210F]"
-                >
-                  Coba Lagi
-                </button>
-              }
+              action={<RetryButton onClick={() => setReloadKey((k) => k + 1)} />}
             >
               Periksa koneksi internet, lalu coba lagi.
             </StateCard>
@@ -343,11 +323,7 @@ export default function AdminReviews({ mode }) {
               <StateCard
                 icon={Search}
                 title="Tidak ada review yang cocok"
-                action={
-                  <button type="button" onClick={reset} className="mt-1.5 rounded-full border border-line bg-paper px-4 py-[9px] text-[12.5px] font-semibold">
-                    Reset filter
-                  </button>
-                }
+                action={<ResetButton onClick={reset} />}
               >
                 Coba kata kunci atau filter lain.
               </StateCard>
