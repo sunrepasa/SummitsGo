@@ -10,6 +10,7 @@ import { setLike } from '../utils/likes.js'
 import { likeState, mountainMap, ownerEntries, ownerEntry, toDraft } from '../utils/logbookView.js'
 import { notifyTripVerified } from '../utils/notify.js'
 import { deletePhotoFiles, savePhoto, toPhoto } from '../utils/photos.js'
+import { limitsOf, planLimit } from '../utils/plan.js'
 import { findMountain } from './mountain.controller.js'
 
 const notFound = () => new AppError('Entri logbook tidak ditemukan', 'NOT_FOUND', 404)
@@ -135,22 +136,27 @@ export async function deleteLogbook(req, res) {
   res.json({ message: 'Entri logbook dihapus' })
 }
 
-// POST /logbooks/:id/photos — tambah satu foto (maksimal 10 per entri)
+// POST /logbooks/:id/photos — tambah satu foto. Batasnya mengikuti paket pemilik: Free 3 (403 PLAN_LIMIT),
+// Pro 10 (409 PHOTO_LIMIT, batas lama yang tetap berlaku). Foto lama di atas batas tidak dihapus.
 export async function addPhoto(req, res) {
   const doc = await findOwnEntry(req.params.id, req.user.id)
   if (!req.file) throw new AppError('Pilih foto yang akan diunggah', 'VALIDATION_ERROR', 400)
-  if ((doc.photos ?? []).length >= MAX_PHOTOS) throw photoLimit()
+  const { photosPerEntry } = await limitsOf(req.user.id)
+  const max = Math.min(photosPerEntry, MAX_PHOTOS)
+  const limitError = () =>
+    max < MAX_PHOTOS ? planLimit(`Paket Free maksimal ${max} foto per entri. Upgrade ke Pro untuk menambah foto.`, max) : photoLimit()
+  if ((doc.photos ?? []).length >= max) throw limitError()
 
   const photo = { _id: new mongoose.Types.ObjectId(), url: await savePhoto(req.file) }
-  // syarat "foto ke-10 belum ada" diperiksa bersamaan dengan penambahan, jadi dua unggahan bersamaan
-  // saat foto sudah 9 tidak bisa membuat entri berisi 11 foto
+  // syarat "foto ke-<batas> belum ada" diperiksa bersamaan dengan penambahan, jadi dua unggahan
+  // bersamaan tidak bisa membuat entri melewati batas
   const result = await Logbook.updateOne(
-    { _id: doc._id, [`photos.${MAX_PHOTOS - 1}`]: { $exists: false } },
+    { _id: doc._id, [`photos.${max - 1}`]: { $exists: false } },
     { $push: { photos: photo } },
   )
   if (result.modifiedCount === 0) {
     await deletePhotoFiles([photo.url])
-    throw photoLimit()
+    throw limitError()
   }
   res.status(201).json(toPhoto(photo))
 }

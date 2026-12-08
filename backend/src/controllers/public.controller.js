@@ -5,6 +5,7 @@ import { toDateOnly } from '../utils/date.js'
 import { setLike } from '../utils/likes.js'
 import { likeState, mountainMap, toPublicCard } from '../utils/logbookView.js'
 import { notifyLike } from '../utils/notify.js'
+import { isPro } from '../utils/plan.js'
 
 // entri yang boleh dilihat publik: dipublikkan, bukan draf, sudah punya slug, dan tidak disembunyikan Admin
 const PUBLIC_ENTRY = { isPublic: true, isDraft: false, slug: { $type: 'string' }, hiddenByAdmin: null }
@@ -40,6 +41,8 @@ function toPublicUser(user) {
       shownBadges: Array.isArray(display.shownBadges) ? display.shownBadges : null,
     },
     joinedAt: display.joinedSince === false ? null : toDateOnly(user.createdAt),
+    // penanda "Pro" di profil publik (Fase 9)
+    isPro: isPro(user),
   }
 }
 
@@ -66,7 +69,7 @@ export async function getPublicEntry(req, res) {
   if (!doc) throw entryNotFound()
 
   const [owner, mountains, members] = await Promise.all([
-    User.findById(doc.user_id).select('name username isProfilePublic disabled profileHiddenByAdmin').lean(),
+    User.findById(doc.user_id).select('name username isProfilePublic disabled profileHiddenByAdmin proUntil').lean(),
     mountainMap([doc]),
     User.find({ _id: { $in: doc.crew ?? [] } }).select('name username isProfilePublic disabled profileHiddenByAdmin').lean(),
   ])
@@ -93,7 +96,7 @@ export async function getPublicEntry(req, res) {
 
   res.json({
     ...toPublicCard(doc, mountain, req.user?.id),
-    owner: { name: owner.name, username: owner.username, isProfilePublic: owner.isProfilePublic },
+    owner: { name: owner.name, username: owner.username, isProfilePublic: owner.isProfilePublic, isPro: isPro(owner) },
     crew,
     hiddenCrewCount,
   })

@@ -18,6 +18,9 @@ export const NOTIFICATION_TYPES = [
   'profile_hidden',
   'mountain_status',
   'announcement',
+  // paket Pro (Revisi SRS, Monetisasi)
+  'pro_activated',
+  'pro_expiring',
 ]
 
 // Notifikasi selalu dibuat server (utils/notify.js), tidak pernah dari klien.

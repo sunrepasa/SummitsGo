@@ -558,3 +558,36 @@ export const adminReportQuerySchema = z.strictObject({
   days: z.preprocess(blankToUndefined, z.enum(['7', '30', '90'], 'Periode hanya boleh 7, 30, atau 90 hari').default('30').transform(Number)),
   format: z.preprocess(blankToUndefined, z.enum(['json', 'csv'], 'Format hanya boleh json atau csv').default('json')),
 })
+
+// ---- langganan (Fase 9) ----
+// Bukan strictObject: field lain dari klien (misalnya amount) diabaikan, harga selalu dari server.
+export const checkoutSchema = z.object({
+  plan: z.enum(['pro_30', 'pro_365'], 'Paket hanya boleh pro_30 atau pro_365'),
+})
+
+// ---- admin: pembayaran (H9) ----
+// GET /admin/payments — periode 7/30/90 hari sama dengan dashboard, bawaan 30 hari
+export const adminPaymentListQuerySchema = z.strictObject({
+  ...paginationFields,
+  status: z.preprocess(
+    blankToUndefined,
+    z
+      .enum(['all', 'pending', 'paid', 'failed', 'expired', 'revoked'], 'status hanya boleh all, pending, paid, failed, expired, atau revoked')
+      .default('all'),
+  ),
+  q: z.string('Kata kunci tidak valid').trim().max(100, 'Kata kunci terlalu panjang').optional(),
+  days: z.preprocess(blankToUndefined, z.enum(['7', '30', '90'], 'Periode hanya boleh 7, 30, atau 90 hari').default('30').transform(Number)),
+})
+
+// POST /admin/users/:id/pro — beri: { plan, reason }; cabut: { revoke: true, reason }. reason selalu wajib.
+const proReason = z.string('Alasan wajib diisi').trim().min(1, 'Alasan wajib diisi').max(300, 'Alasan maksimal 300 karakter')
+export const adminProSchema = z
+  .strictObject({
+    plan: z.enum(['pro_30', 'pro_365'], 'Paket hanya boleh pro_30 atau pro_365').optional(),
+    revoke: z.literal(true, 'revoke hanya boleh true').optional(),
+    reason: proReason,
+  })
+  .superRefine((body, ctx) => {
+    if (body.plan && body.revoke) ctx.addIssue({ code: 'custom', message: 'Pilih salah satu: beri Pro (plan) atau cabut Pro (revoke)' })
+    else if (!body.plan && !body.revoke) ctx.addIssue({ code: 'custom', message: 'Pilih paket (plan) atau kirim revoke: true' })
+  })

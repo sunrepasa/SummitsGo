@@ -76,7 +76,7 @@ describe('GET /public/entries/:slug', () => {
     const res = await request(app).get('/api/v1/public/entries/batur-pura-jati-abc123')
     expect(res.status).toBe(200)
     expect(res.body).not.toHaveProperty('note')
-    expect(res.body.owner).toEqual({ name: 'Sayz', username: 'sayz', isProfilePublic: true })
+    expect(res.body.owner).toEqual({ name: 'Sayz', username: 'sayz', isProfilePublic: true, isPro: false })
     expect(res.body.crew).toEqual([
       { name: 'Sayz', username: 'sayz', isProfilePublic: true, isOwner: true },
       { name: 'Rani Novita', username: 'rani.n', isProfilePublic: true, isOwner: false },
