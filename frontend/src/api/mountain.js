@@ -67,6 +67,13 @@ export async function getHeroSlides() {
   return data
 }
 
+// Klik slide beranda dicatat untuk laporan sponsor. Tanpa login dan tanpa ditunggu:
+// kegagalan (misalnya slide baru saja ditarik Admin) tidak boleh mengganggu pengguna.
+export function trackPromotionClick(id) {
+  if (USE_MOCK) return
+  client.post(`/promotions/${id}/click`).catch(() => {})
+}
+
 export async function getMountainRoutes(mountainId) {
   if (USE_MOCK) {
     const detailed = mountainDetails[mountainId]?.routes.map((r) => r.name)

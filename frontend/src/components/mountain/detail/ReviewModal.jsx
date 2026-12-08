@@ -46,7 +46,7 @@ export default function ReviewModal({ mountain, route, logbookId, verified = fal
     setSaving(true)
     setSubmitError('')
     try {
-      await createReview(mountain.id, {
+      const saved = await createReview(mountain.id, {
         rating,
         text: trimmed,
         // urutan mengikuti daftar tag, bukan urutan klik
@@ -56,9 +56,15 @@ export default function ReviewModal({ mountain, route, logbookId, verified = fal
         verified,
         author: user.name,
       })
-      onSaved()
-    } catch {
-      setSubmitError('Gagal mengirim ulasan. Coba lagi.')
+      onSaved(saved)
+    } catch (err) {
+      setSubmitError(
+        err.code === 'ALREADY_REVIEWED'
+          ? 'Kamu sudah menulis ulasan untuk gunung ini.'
+          : err.code === 'VALIDATION_ERROR'
+            ? err.message
+            : 'Gagal mengirim ulasan. Coba lagi.',
+      )
       setSaving(false)
     }
   }

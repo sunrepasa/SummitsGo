@@ -159,21 +159,27 @@ export function Weather({ state }) {
     return null
   } else {
     body = (
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-        {data.map((d) => {
-          const Icon = weatherIcon[d.icon] ?? Cloud
-          return (
-            <div
-              key={d.label}
-              className="w-16 shrink-0 rounded-xl border border-line bg-paper px-1.5 py-2.5 text-center md:w-auto md:rounded-[14px] md:bg-stone md:py-3.5"
-            >
-              <p className="text-[10.5px] text-mute md:text-xs">{d.label}</p>
-              <Icon size={20} className="mx-auto my-1.5 text-pine md:my-2" />
-              <p className="text-xs font-semibold md:text-sm">{d.temp}°</p>
-            </div>
-          )
-        })}
-      </div>
+      <>
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+          {data.map((d) => {
+            const Icon = weatherIcon[d.icon] ?? Cloud
+            return (
+              <div
+                key={d.label}
+                className="w-16 shrink-0 rounded-xl border border-line bg-paper px-1.5 py-2.5 text-center md:w-auto md:rounded-[14px] md:bg-stone md:py-3.5"
+              >
+                <p className="text-[10.5px] text-mute md:text-xs">{d.label}</p>
+                <Icon size={20} className="mx-auto my-1.5 text-pine md:my-2" />
+                <p className="text-xs font-semibold md:text-sm">{d.temp}°</p>
+              </div>
+            )
+          })}
+        </div>
+        {/* backend belum tersambung ke sumber cuaca sungguhan; jangan sampai dianggap prakiraan asli */}
+        <p className="mt-2 text-[10.5px] text-mute md:text-xs">
+          Data contoh, belum prakiraan cuaca sungguhan. Cek BMKG sebelum berangkat.
+        </p>
+      </>
     )
   }
 
