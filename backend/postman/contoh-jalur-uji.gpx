@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Berkas UJI untuk request "Pratinjau GPX" di Postman. Koordinatnya contoh, bukan jalur gunung sungguhan. -->
+<gpx version="1.1" creator="SummitsGo uji Postman" xmlns="http://www.topografix.com/GPX/1/1">
+  <wpt lat="-8.300000" lon="115.300000"><name>Basecamp Uji</name></wpt>
+  <wpt lat="-8.302000" lon="115.302000"><name>Pos 1</name></wpt>
+  <wpt lat="-8.304000" lon="115.304000"><name>Puncak Uji</name></wpt>
+  <trk>
+    <name>Jejak uji naik</name>
+    <trkseg>
+      <trkpt lat="-8.300000" lon="115.300000"/>
+      <trkpt lat="-8.300400" lon="115.300400"/>
+      <trkpt lat="-8.300800" lon="115.300800"/>
+      <trkpt lat="-8.301200" lon="115.301200"/>
+      <trkpt lat="-8.301600" lon="115.301600"/>
+      <trkpt lat="-8.302000" lon="115.302000"/>
+      <trkpt lat="-8.302400" lon="115.302400"/>
+      <trkpt lat="-8.302800" lon="115.302800"/>
+      <trkpt lat="-8.303200" lon="115.303200"/>
+      <trkpt lat="-8.303600" lon="115.303600"/>
+      <trkpt lat="-8.304000" lon="115.304000"/>
+    </trkseg>
+  </trk>
+</gpx>
