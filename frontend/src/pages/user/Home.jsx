@@ -36,7 +36,7 @@ export default function Home() {
       </TopBar>
 
       {slides.loading && <HeroSkeleton />}
-      {slides.data && <HeroCarousel slides={slides.data} />}
+      {slides.data?.length > 0 && <HeroCarousel slides={slides.data} />}
 
       <div className="px-5 md:px-0">
         <MountainSection title="Gunung Populer" state={popular} />

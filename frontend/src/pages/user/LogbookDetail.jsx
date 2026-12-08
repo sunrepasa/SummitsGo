@@ -207,9 +207,10 @@ function DetailContent({ id }) {
           logbookId={entry.id}
           verified={entry.verified}
           onClose={() => setReviewing(false)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setReviewing(false)
-            toast.success('Ulasan terkirim')
+            // ulasan baru menunggu moderasi Admin, jadi belum muncul di daftar
+            toast.success(saved?.status === 'pending' ? 'Ulasan terkirim. Tampil setelah dicek Admin.' : 'Ulasan terkirim')
           }}
         />
       )}

@@ -1,4 +1,4 @@
-import client from './client'
+import client, { toApiError } from './client'
 import { USE_MOCK } from '../config'
 import { reviews } from '../data/reviews'
 import { todayIso } from '../utils/date'
@@ -28,7 +28,13 @@ export async function createReview(
       route,
       createdAt: todayIso(),
     })
-    return wait(null, 500)
+    return wait({ status: 'approved' }, 500)
   }
-  await client.post(`/mountains/${mountainId}/reviews`, { rating, text, tags, route, logbookId })
+  try {
+    // { ...ulasan, status }: status "pending" = menunggu dicek Admin sebelum tampil
+    const { data } = await client.post(`/mountains/${mountainId}/reviews`, { rating, text, tags, route, logbookId })
+    return data
+  } catch (err) {
+    throw toApiError(err)
+  }
 }
