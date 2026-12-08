@@ -26,14 +26,14 @@ import AdminReviews from './pages/admin/AdminReviews'
 import AdminUsers from './pages/admin/AdminUsers'
 import AdminUserDetail from './pages/admin/AdminUserDetail'
 import AdminPublic from './pages/admin/AdminPublic'
+import AdminTemplates from './pages/admin/AdminTemplates'
+import AdminAnnouncements from './pages/admin/AdminAnnouncements'
 
-// halaman admin yang dibuat di sub-fase F7d-F7f; sementara memakai penampung
+// halaman admin yang dibuat di sub-fase F7e-F7f; sementara memakai penampung
 const UPCOMING = [
   ['mountains', 'Kelola Gunung'],
   ['mountains/archived', 'Gunung Diarsipkan'],
   ['promotions', 'Promosi Beranda'],
-  ['announcements', 'Pengumuman'],
-  ['templates', 'Template Checklist'],
 ]
 
 export default function App() {
@@ -72,6 +72,8 @@ export default function App() {
         <Route path="users" element={<AdminUsers />} />
         <Route path="users/:id" element={<AdminUserDetail />} />
         <Route path="public/*" element={<AdminPublic />} />
+        <Route path="templates/*" element={<AdminTemplates />} />
+        <Route path="announcements/*" element={<AdminAnnouncements />} />
         {UPCOMING.map(([path, title]) => (
           <Route key={path} path={path} element={<AdminComingSoon title={title} />} />
         ))}

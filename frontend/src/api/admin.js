@@ -111,3 +111,67 @@ export async function showPublicContent(kind, id) {
   const { data } = await client.post(`/admin/public/${kind}/${id}/show`)
   return data
 }
+
+// ---------------- Template Checklist bawaan ----------------
+
+// GET /admin/checklist-templates — semua template sistem (tampil + tersembunyi) dan jumlah pemakaian
+export async function getAdminTemplates() {
+  const { data } = await client.get('/admin/checklist-templates')
+  return data
+}
+
+// body: { name, items: [{ name, category }] } — template baru langsung tampil
+export async function createAdminTemplate(body) {
+  const { data } = await client.post('/admin/checklist-templates', body)
+  return data
+}
+
+export async function updateAdminTemplate(id, body) {
+  const { data } = await client.put(`/admin/checklist-templates/${id}`, body)
+  return data
+}
+
+export async function setTemplateVisibility(id, isVisible) {
+  const { data } = await client.patch(`/admin/checklist-templates/${id}/visibility`, { isVisible })
+  return data
+}
+
+// salinan diberi nama "(salinan)" oleh backend dan disembunyikan dulu
+export async function duplicateAdminTemplate(id) {
+  const { data } = await client.post(`/admin/checklist-templates/${id}/duplicate`)
+  return data
+}
+
+export async function deleteAdminTemplate(id) {
+  await client.delete(`/admin/checklist-templates/${id}`)
+}
+
+// ---------------- Pengumuman ----------------
+
+export async function getAnnouncements(params) {
+  const { data } = await client.get('/admin/announcements', { params })
+  return data
+}
+
+export async function getAnnouncement(id) {
+  const { data } = await client.get(`/admin/announcements/${id}`)
+  return data
+}
+
+// target: 'all' | 'mountain' (+ mountainId slug) → jumlah penerima
+export async function countAnnouncementRecipients(target, mountainId) {
+  const { data } = await client.get('/admin/announcements/recipients-count', { params: { target, mountainId } })
+  return data.count
+}
+
+// body: { message, to, target, mountainId } — dikirim seketika
+export async function sendAnnouncement(body) {
+  const { data } = await client.post('/admin/announcements', body)
+  return data
+}
+
+// hapus notifikasinya dari lonceng semua penerima; riwayat tetap tercatat
+export async function withdrawAnnouncement(id) {
+  const { data } = await client.post(`/admin/announcements/${id}/withdraw`)
+  return data
+}
