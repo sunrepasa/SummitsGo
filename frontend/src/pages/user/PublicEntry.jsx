@@ -79,7 +79,8 @@ function EntryContent({ slug }) {
 
   const like = likes.stateOf(entry)
   const toggleLike = () => likes.toggle(entry)
-  const hasCrew = entry.crew.length > 0
+  const hiddenCrew = entry.hiddenCrewCount ?? 0
+  const hasCrew = entry.crew.length > 0 || hiddenCrew > 0
 
   return (
     <>
@@ -95,13 +96,13 @@ function EntryContent({ slug }) {
           <EntryStats entry={entry} />
           <PublicPhotos photos={entry.photos} />
           <OwnerSection owner={entry.owner} variant="mobile" />
-          {hasCrew && <CrewSection crew={entry.crew} variant="mobile" />}
+          {hasCrew && <CrewSection crew={entry.crew} hiddenCount={hiddenCrew} variant="mobile" />}
         </div>
 
         <aside className="hidden md:sticky md:top-[88px] md:flex md:flex-col md:gap-4">
           <LikeButton variant="card" liked={like.liked} count={like.count} onToggle={toggleLike} />
           <OwnerSection owner={entry.owner} variant="desktop" />
-          {hasCrew && <CrewSection crew={entry.crew} variant="desktop" />}
+          {hasCrew && <CrewSection crew={entry.crew} hiddenCount={hiddenCrew} variant="desktop" />}
         </aside>
       </div>
 

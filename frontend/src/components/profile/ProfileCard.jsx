@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CalendarDays, Link2 } from 'lucide-react'
 import Avatar from '../ui/Avatar'
+import ProBadge from '../ui/ProBadge'
 import ProfileBadges from './ProfileBadges'
 import ProfileLinks from './ProfileLinks'
 import { formatMonthYear } from '../../utils/date'
@@ -34,7 +35,10 @@ export default function ProfileCard({ user, stats, onEdit, onShare }) {
         </span>
 
         <div className="min-w-0 flex-1 md:flex-none md:self-stretch">
-          <h2 className="truncate font-heading text-[15.5px] font-bold md:text-xl">{user.name}</h2>
+          <div className="flex min-w-0 items-center gap-1.5 md:justify-center">
+            <h2 className="truncate font-heading text-[15.5px] font-bold md:text-xl">{user.name}</h2>
+            {user.isPro && <ProBadge />}
+          </div>
           <p className="text-[11px] text-mute md:mt-0.5 md:text-[13px]">@{user.username}</p>
           {onEdit && (
             <Link
