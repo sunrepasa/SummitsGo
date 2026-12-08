@@ -3,7 +3,6 @@ import BottomSheet from '../ui/BottomSheet'
 import { Field, Input, Select } from '../ui/FormControls'
 import { getMountainRoutes, getMountains } from '../../api/mountain'
 import { createChecklist, getChecklistTemplates } from '../../api/checklist'
-import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { todayIso } from '../../utils/date'
 import ErrorNote from '../ui/ErrorNote'
@@ -96,7 +95,6 @@ function TemplateChips({ loading, failed, items, selectedId, onSelect, emptyText
 }
 
 export default function CreateChecklistModal({ onClose, onSaved, initialMountainId = '' }) {
-  const { user } = useAuth()
   const [form, setForm] = useState(() => ({ ...EMPTY, mountainId: initialMountainId }))
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -142,7 +140,6 @@ export default function CreateChecklistModal({ onClose, onSaved, initialMountain
         route: form.route,
         plannedDate: form.plannedDate,
         templateId: form.source === 'empty' ? '' : selectedId,
-        leaderName: user.name,
       })
       onSaved()
     } catch (err) {

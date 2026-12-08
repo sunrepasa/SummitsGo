@@ -36,8 +36,11 @@ function toOwnerEntry(doc, mountain, users, viewerId, checklistNames) {
     slug: doc.slug ?? null,
     note: doc.note ?? '',
     photos: (doc.photos ?? []).map(toPhoto),
-    // anggota yang akunnya sudah dihapus tidak ditampilkan
-    crew: (doc.crew ?? []).map((id) => users.get(String(id))).filter(Boolean),
+    // anggota yang akunnya sudah dihapus tidak ditampilkan; isMe menandai "(kamu)" di tampilan
+    crew: (doc.crew ?? [])
+      .map((id) => users.get(String(id)))
+      .filter(Boolean)
+      .map((member) => ({ ...member, isMe: member.id === String(viewerId) })),
     // checklist asal pendakian; checklist tidak punya nama sendiri, jadi dipakai "Gunung · Jalur".
     // null bila entri manual atau checklist-nya sudah dihapus
     checklistName: checklistNames.get(String(doc.checklist_id)) ?? null,

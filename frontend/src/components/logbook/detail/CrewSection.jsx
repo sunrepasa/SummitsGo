@@ -1,7 +1,6 @@
 import Avatar from '../../ui/Avatar'
 import AvatarStack from '../../ui/AvatarStack'
 import Section from '../../mountain/detail/Section'
-import { ME_ID } from '../../../data/people'
 
 const palette = ['#1F3A2E', '#4E7A3B', '#5A7A8C', '#7A5A3E']
 
@@ -29,7 +28,7 @@ export default function CrewSection({ crew, checklistName, variant }) {
             <Avatar name={m.name} size={32} style={{ background: palette[i % palette.length] }} />
             <b className="text-[13px]">
               {m.name}
-              {m.id === ME_ID && ' (kamu)'}
+              {m.isMe && ' (kamu)'}
             </b>
           </li>
         ))}
