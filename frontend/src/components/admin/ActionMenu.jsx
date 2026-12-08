@@ -6,8 +6,15 @@ import { useIsDesktop } from '../../hooks/useMediaQuery'
 
 const TONE = { warn: 'text-warn', amber: 'text-amber' }
 
+const Label = ({ item }) => (
+  <span className="min-w-0">
+    {item.label}
+    {item.sub && <small className="block text-[11.5px] font-normal leading-snug text-mute">{item.sub}</small>}
+  </span>
+)
+
 // Menu aksi ⋯ untuk kartu/baris admin: dropdown di desktop, bottom sheet di mobile (mockup).
-// items: [{ icon, label, tone?, onClick }]; header = isi kepala sheet di mobile (opsional)
+// items: [{ icon, label, sub?, tone?, disabled?, onClick }]; header = isi kepala sheet di mobile (opsional)
 export default function ActionMenu({ items, label = 'Aksi', header, vertical }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -37,11 +44,12 @@ export default function ActionMenu({ items, label = 'Aksi', header, vertical }) 
             <button
               key={item.label}
               type="button"
+              disabled={item.disabled}
               onClick={() => pick(item)}
-              className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium hover:bg-stone ${TONE[item.tone] ?? ''}`}
+              className={`flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium hover:bg-stone disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${TONE[item.tone] ?? ''}`}
             >
-              <item.icon size={16} className={item.tone ? '' : 'text-mute'} />
-              {item.label}
+              <item.icon size={16} className={`mt-px shrink-0 ${item.tone ? '' : 'text-mute'}`} />
+              <Label item={item} />
             </button>
           ))}
         </div>
@@ -54,11 +62,12 @@ export default function ActionMenu({ items, label = 'Aksi', header, vertical }) 
               <button
                 key={item.label}
                 type="button"
+                disabled={item.disabled}
                 onClick={() => pick(item)}
-                className={`flex w-full items-center gap-3 border-b border-line py-3.5 text-left text-[13.5px] font-medium last:border-b-0 ${TONE[item.tone] ?? ''}`}
+                className={`flex w-full items-start gap-3 border-b border-line py-3.5 text-left text-[13.5px] font-medium last:border-b-0 disabled:opacity-50 ${TONE[item.tone] ?? ''}`}
               >
-                <item.icon size={18} className={item.tone ? '' : 'text-mute'} />
-                {item.label}
+                <item.icon size={18} className={`mt-px shrink-0 ${item.tone ? '' : 'text-mute'}`} />
+                <Label item={item} />
               </button>
             ))}
           </div>

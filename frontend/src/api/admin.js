@@ -175,3 +175,38 @@ export async function withdrawAnnouncement(id) {
   const { data } = await client.post(`/admin/announcements/${id}/withdraw`)
   return data
 }
+
+// ---------------- Promosi Beranda ----------------
+
+// GET /admin/promotions — semua slide sesuai urutan tayang: { items, total, counts }
+export async function getAdminPromotions() {
+  const { data } = await client.get('/admin/promotions')
+  return data
+}
+
+// body = FormData (multipart): field teks slide + gambar pada field image / imageDesktop / imageMobile
+export async function createPromotion(body) {
+  const { data } = await client.post('/admin/promotions', body)
+  return data
+}
+
+export async function updatePromotion(id, body) {
+  const { data } = await client.put(`/admin/promotions/${id}`, body)
+  return data
+}
+
+// tayangkan (true) atau jadikan draf (false); 409 PROMOTION_SLOTS_FULL bila slot aktif penuh
+export async function setPromotionPublished(id, published) {
+  const { data } = await client.patch(`/admin/promotions/${id}/publish`, { published })
+  return data
+}
+
+// ids = semua id slide sesuai urutan baru → daftar terbaru
+export async function reorderPromotions(ids) {
+  const { data } = await client.put('/admin/promotions/order', { ids })
+  return data
+}
+
+export async function deletePromotion(id) {
+  await client.delete(`/admin/promotions/${id}`)
+}
