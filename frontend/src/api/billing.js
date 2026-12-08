@@ -16,3 +16,15 @@ export function getPlans() {
   })
   return plansPromise
 }
+
+// POST /billing/checkout → { paymentId, orderId, redirectUrl }. Harga ditentukan server dari id paket.
+export async function startCheckout(plan) {
+  const { data } = await client.post('/billing/checkout', { plan })
+  return data
+}
+
+// GET /billing/payments — riwayat pembayaran sendiri, terbaru di atas
+export async function getMyPayments() {
+  const { data } = await client.get('/billing/payments')
+  return data
+}

@@ -59,14 +59,20 @@ export function AuthProvider({ children }) {
   // Status Pro bisa berubah tanpa login ulang (bayar, diberi/dicabut Admin, masa habis), jadi dibaca ulang
   // setiap aplikasi dibuka. Sekaligus memeriksa token: token yang sudah tidak berlaku langsung keluar.
   const token = auth?.token
+  // juga dipanggil halaman Paket Pro, misalnya setelah kembali dari halaman bayar Midtrans
+  const refreshPlan = useCallback(
+    () =>
+      getMyPlan()
+        .then((plan) => {
+          updateUser({ isPro: plan.isPro, proUntil: plan.proUntil })
+          return plan
+        })
+        .catch(() => null), // gagal jaringan: pakai status yang tersimpan; 401/403 sudah ditangani interceptor
+    [updateUser],
+  )
   useEffect(() => {
-    if (!token) return
-    getMyPlan()
-      .then(({ isPro, proUntil }) => updateUser({ isPro, proUntil }))
-      .catch(() => {
-        // gagal jaringan: pakai status yang tersimpan; 401/403 sudah ditangani interceptor
-      })
-  }, [token, updateUser])
+    if (token) refreshPlan()
+  }, [token, refreshPlan])
 
   const value = useMemo(
     () => ({
@@ -80,8 +86,9 @@ export function AuthProvider({ children }) {
       login,
       logout,
       updateUser,
+      refreshPlan,
     }),
-    [auth, sessionNotice, clearSessionNotice, login, logout, updateUser],
+    [auth, sessionNotice, clearSessionNotice, login, logout, updateUser, refreshPlan],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

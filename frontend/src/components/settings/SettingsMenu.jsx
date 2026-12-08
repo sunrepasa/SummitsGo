@@ -36,6 +36,7 @@ export default function SettingsMenu({ onLogout }) {
       <Group label="Akun">
         <LinkRow to="/settings/account" title="Informasi Akun" sub="Email, username, tanggal bergabung" />
         <LinkRow to="/settings/security" title="Keamanan" sub="Kata sandi" />
+        <LinkRow to="/settings/plan" title="Paket Pro" sub="Status paket, upgrade, riwayat pembayaran" />
       </Group>
 
       <Group label="Privasi">

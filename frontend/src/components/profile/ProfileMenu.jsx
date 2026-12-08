@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutDashboard, Menu, Settings } from 'lucide-react'
+import { LayoutDashboard, Menu, Settings, Sparkles } from 'lucide-react'
 import { useDismiss } from '../../hooks/useDismiss'
 
 const items = [
   { to: '/settings', label: 'Pengaturan & Privasi', icon: Settings },
   { to: '/dashboard', label: 'Dashboard Saya', icon: LayoutDashboard },
+  { to: '/settings/plan', label: 'Paket Pro', icon: Sparkles },
 ]
 
 export default function ProfileMenu() {

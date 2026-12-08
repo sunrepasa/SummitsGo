@@ -104,11 +104,14 @@ export const notifyAccountWarning = (userId, number, reasonLabel, note) =>
 export const notifyAccountRestored = (userId) =>
   safely(() => deliver(userId, 'account_restored', 'Akunmu aktif kembali. Kamu bisa memakai SummitsGo seperti biasa.', '/profile'))
 
+// "karena spam/promosi"; alasan "Lainnya" dibaca "karena alasan lain" supaya kalimatnya wajar
+const becauseOf = (reasonLabel) => (reasonLabel === 'Lainnya' ? 'alasan lain' : reasonLabel.toLowerCase())
+
 // Admin menyembunyikan satu entri publik → pemiliknya (teks mengikuti mockup Entri Publik)
 export const notifyEntryHidden = (entry, reasonLabel, note) =>
   safely(async () => {
     const detail = note ? ` ${note}` : ''
-    const text = `Entri logbook-mu di ${await mountainName(entry.mountain_id)} (${entry.route}) disembunyikan dari publik karena ${reasonLabel.toLowerCase()}.${detail} Kamu masih bisa melihat dan mengeditnya.`
+    const text = `Entri logbook-mu di ${await mountainName(entry.mountain_id)} (${entry.route}) disembunyikan dari publik karena ${becauseOf(reasonLabel)}.${detail} Kamu masih bisa melihat dan mengeditnya.`
     await deliver(entry.user_id, 'entry_hidden', text.slice(0, 300), `/logbook/${entry._id}`)
   })
 
@@ -116,7 +119,7 @@ export const notifyEntryHidden = (entry, reasonLabel, note) =>
 export const notifyProfileHidden = (userId, reasonLabel, note) =>
   safely(async () => {
     const detail = note ? ` ${note}` : ''
-    const text = `Profil publikmu disembunyikan karena ${reasonLabel.toLowerCase()}.${detail} Profil dan entri publikmu tidak terlihat pengunjung, tapi akunmu tetap aktif.`
+    const text = `Profil publikmu disembunyikan karena ${becauseOf(reasonLabel)}.${detail} Profil dan entri publikmu tidak terlihat pengunjung, tapi akunmu tetap aktif.`
     await deliver(userId, 'profile_hidden', text.slice(0, 300), '/profile')
   })
 
@@ -204,9 +207,12 @@ const PRO_REMINDER_DAYS = 3
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
 export const formatLongDate = (date) => longDate.format(date)
 
+// halaman Paket Pro di frontend (riwayat pembayaran dan perpanjangan)
+const PLAN_PAGE = '/settings/plan'
+
 // Pembayaran berhasil atau Admin memberi Pro. Dibuat sekali per pembayaran oleh pemanggil.
 export const notifyProActivated = (userId, proUntil) =>
-  notify(userId, 'pro_activated', `Pro aktif sampai ${formatLongDate(proUntil)}. Terima kasih sudah mendukung SummitsGo!`, '/settings')
+  notify(userId, 'pro_activated', `Pro aktif sampai ${formatLongDate(proUntil)}. Terima kasih sudah mendukung SummitsGo!`, PLAN_PAGE)
 
 // Pro tinggal PRO_REMINDER_DAYS hari → satu pengingat per masa Pro. Penanda proReminderAt diisi dengan
 // syarat "belum diingatkan" di perintah yang sama, jadi dua request bersamaan tidak membuat pengingat ganda.
@@ -214,14 +220,14 @@ async function createProReminder(userId, now = new Date()) {
   const user = await User.findOneAndUpdate(
     { _id: userId, proReminderAt: null, proUntil: { $gt: now, $lte: addDays(now, PRO_REMINDER_DAYS) } },
     { $set: { proReminderAt: now } },
-    { new: true },
+    { returnDocument: 'after' },
   )
     .select('proUntil')
     .lean()
   if (!user) return
   const days = Math.max(1, Math.ceil((user.proUntil - now) / (24 * 60 * 60 * 1000)))
   const text = `Pro kamu berakhir ${days === 1 ? 'besok' : `${days} hari lagi`} (${formatLongDate(user.proUntil)}). Perpanjang supaya batas paket Free tidak berlaku.`
-  await deliver(userId, 'pro_expiring', text, '/settings')
+  await deliver(userId, 'pro_expiring', text, PLAN_PAGE)
 }
 
 // Dipanggil setiap kali daftar atau jumlah notifikasi dibaca (tanpa cron). Pengingat yang gagal dibuat
