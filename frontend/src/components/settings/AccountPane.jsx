@@ -20,7 +20,7 @@ export default function AccountPane() {
     setBusy(true)
     setError('')
     try {
-      await deleteAccount(user.username)
+      await deleteAccount()
       toast.success('Akunmu sudah dihapus')
       signOut()
     } catch {

@@ -8,7 +8,6 @@ import StateScreen from '../../components/public/StateScreen'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../context/ToastContext'
 import { getRouteMap } from '../../api/routeMap'
-import { USE_MOCK } from '../../config'
 import { useAsync } from '../../hooks/useAsync'
 import { useBack } from '../../hooks/useBack'
 import { useLiveLocation } from '../../hooks/useLiveLocation'
@@ -42,7 +41,7 @@ function MapReady({ routeMap, goBack }) {
   const [confirm, setConfirm] = useState(() =>
     searchParams.get('download') === '1' && !download.saved ? 'download' : null,
   )
-  // posisi palsu untuk demo (hanya mode mock): { index, at }
+  // posisi palsu untuk demo (hanya saat pengembangan, npm run dev): { index, at }
   const [sim, setSim] = useState(null)
 
   useEffect(() => {
@@ -136,7 +135,7 @@ function MapReady({ routeMap, goBack }) {
         online={online}
         download={download}
         canDownload={canDownload}
-        demo={USE_MOCK ? { sim, onChange: setSim } : null}
+        demo={import.meta.env.DEV ? { sim, onChange: setSim } : null}
         onBack={goBack}
         onStartLive={live.start}
         onStopLive={() => {

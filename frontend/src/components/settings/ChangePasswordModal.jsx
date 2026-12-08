@@ -2,7 +2,6 @@ import { useState } from 'react'
 import BottomSheet from '../ui/BottomSheet'
 import { Field, Input } from '../ui/FormControls'
 import { changePassword } from '../../api/user'
-import { useAuth } from '../../context/AuthContext'
 import { PASSWORD_MIN } from '../../utils/auth'
 
 const FORM_ID = 'change-password-form'
@@ -19,7 +18,6 @@ function validate({ current, next, confirm }) {
 }
 
 export default function ChangePasswordModal({ onClose, onSaved }) {
-  const { user } = useAuth()
   const [form, setForm] = useState({ current: '', next: '', confirm: '' })
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -40,7 +38,7 @@ export default function ChangePasswordModal({ onClose, onSaved }) {
     setSaving(true)
     setSubmitError('')
     try {
-      await changePassword(user.username, { currentPassword: form.current, newPassword: form.next })
+      await changePassword({ currentPassword: form.current, newPassword: form.next })
       onSaved()
     } catch (err) {
       if (err.code === 'INVALID_CREDENTIALS') setServerErrors({ current: 'Kata sandi saat ini salah' })

@@ -169,7 +169,7 @@ function Checkpoints({ checkpoints, onFocus }) {
   )
 }
 
-// Hanya di mode mock: menggeser posisi palsu di sepanjang pos agar Live Location bisa didemokan dari rumah.
+// Hanya saat pengembangan (npm run dev), tidak ikut build produksi: menggeser posisi palsu di sepanjang pos agar Live Location bisa didemokan dari rumah.
 // Awalnya diciutkan menjadi satu baris supaya tidak memakan tempat di layar HP; ketuk untuk membuka.
 function DemoControls({ checkpoints, sim, onChange }) {
   const [open, setOpen] = useState(false)
@@ -186,7 +186,7 @@ function DemoControls({ checkpoints, sim, onChange }) {
         className="flex w-full items-center justify-between gap-2 py-1 text-left text-[10.5px] text-mute"
       >
         <span className="min-w-0 truncate">
-          Mode demo (hanya mock){sim ? ` · posisi palsu di ${checkpoints[sim.index].name}` : ''}
+          Mode demo (hanya saat pengembangan){sim ? ` · posisi palsu di ${checkpoints[sim.index].name}` : ''}
         </span>
         <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

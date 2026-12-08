@@ -56,8 +56,8 @@ describe('GET /logbooks/me dan /logbooks/drafts', () => {
     // objek gunung utuh, cukup untuk lencana (ketinggian) dan kartu
     expect(entry.mountain).toMatchObject({ id: 'batur', name: 'Gunung Batur', elevation: 1717 })
     expect(entry.crew).toEqual([
-      { id: String(sayz.user._id), name: 'Sayz' },
-      { id: String(rani.user._id), name: 'Rani Novita' },
+      { id: String(sayz.user._id), name: 'Sayz', isMe: true },
+      { id: String(rani.user._id), name: 'Rani Novita', isMe: false },
     ])
     expect(entry.slug).toBeNull()
   })
