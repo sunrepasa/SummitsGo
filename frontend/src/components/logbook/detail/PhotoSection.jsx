@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { PLAN_PAGE } from '../../../utils/errors'
 import Section from '../../mountain/detail/Section'
 
-const MAX_BYTES = 5 * 1024 * 1024
+// foto dikecilkan otomatis sebelum diunggah (utils/compressImage), jadi foto HP besar tetap diterima
+const MAX_BYTES = 20 * 1024 * 1024
 const tile = 'h-24 w-24 shrink-0 rounded-xl md:h-auto md:w-auto md:aspect-[4/3] md:rounded-[14px]'
 
 // planLimited: batas berasal dari paket Free, jadi ditawarkan tautan ke paket Pro
@@ -17,7 +18,7 @@ export default function PhotoSection({ photos, max, planLimited = false, uploadi
     e.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) return onError('File harus berupa gambar')
-    if (file.size > MAX_BYTES) return onError('Ukuran foto maksimal 5 MB')
+    if (file.size > MAX_BYTES) return onError('Ukuran foto maksimal 20 MB')
     onAdd(file)
   }
 

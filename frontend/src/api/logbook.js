@@ -1,4 +1,5 @@
 import client from './client'
+import { compressImage } from '../utils/compressImage'
 
 // batas tertinggi foto per entri (paket Pro); batas paket Free dibaca dari GET /billing/plans
 export const MAX_PHOTOS = 10
@@ -29,7 +30,7 @@ export async function createLogbook({ mountainId, route, startDate, days, note, 
   body.append('startDate', startDate)
   if (days) body.append('days', days)
   if (note) body.append('note', note)
-  if (photo) body.append('photo', photo)
+  if (photo) body.append('photo', await compressImage(photo))
   await client.post('/logbooks', body)
 }
 
@@ -49,7 +50,7 @@ export async function deleteLogbook(id) {
 
 export async function addLogbookPhoto(id, file) {
   const body = new FormData()
-  body.append('photo', file)
+  body.append('photo', await compressImage(file))
   await client.post(`/logbooks/${id}/photos`, body)
 }
 

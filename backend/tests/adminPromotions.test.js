@@ -1,11 +1,9 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import request from 'supertest'
 import app from '../src/app.js'
-import { env } from '../src/config/env.js'
 import Promotion from '../src/models/Promotion.js'
 import { toDateOnly } from '../src/utils/date.js'
 import { FAKE_IMAGE, PNG_1PX, createAdmin, createUser } from './helpers/factory.js'
+import { photoCount, photoExists } from './helpers/photos.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
 beforeAll(startDb)
@@ -18,7 +16,6 @@ const api = '/api/v1'
 const base = `${api}/admin/promotions`
 const textSlide = { mode: 'text', eyebrow: 'Kabar terbaru', title: 'Jalur Batur dibuka', cta: 'Lihat', bg: 1, to: '/mountain/batur' }
 const day = (offset) => toDateOnly(new Date(Date.now() + offset * 24 * 60 * 60 * 1000))
-const fileExists = (url) => fs.existsSync(path.join(env.uploadDir, path.basename(url)))
 
 async function setup() {
   const admin = await createAdmin()
@@ -63,8 +60,8 @@ describe('POST /admin/promotions', () => {
     const res = await multipart(req, { mode: 'image', alt: 'Promo musim kemarau', to: '/search', published: 'true' }, { imageDesktop: PNG_1PX, imageMobile: PNG_1PX })
     expect(res.status).toBe(201)
     expect(res.body).toMatchObject({ mode: 'image', title: null, bg: null, alt: 'Promo musim kemarau', published: true, status: 'live' })
-    expect(res.body.imageDesktop).toMatch(/\/uploads\/.+\.png$/)
-    expect(fileExists(res.body.imageMobile)).toBe(true)
+    expect(res.body.imageDesktop).toMatch(/\/api\/v1\/photos\/[0-9a-f]{24}\.png$/)
+    expect(await photoExists(res.body.imageMobile)).toBe(true)
   })
 
   test('mode image tanpa gambar mobile 400; gambar palsu 400 dan tidak ada berkas tertinggal', async () => {
@@ -73,10 +70,10 @@ describe('POST /admin/promotions', () => {
     expect(noMobile.status).toBe(400)
     expect(noMobile.body.message).toContain('gambar mobile')
 
-    const before = fs.existsSync(env.uploadDir) ? fs.readdirSync(env.uploadDir).length : 0
+    const before = await photoCount()
     const fake = await multipart(request(app).post(base).set(as(admin)), { mode: 'image', alt: 'Promo', to: '/search' }, { imageDesktop: PNG_1PX, imageMobile: FAKE_IMAGE })
     expect(fake.status).toBe(400)
-    expect(fs.readdirSync(env.uploadDir).length).toBe(before)
+    expect(await photoCount()).toBe(before)
     expect(await Promotion.countDocuments()).toBe(0)
   })
 
@@ -150,20 +147,20 @@ describe('PUT /admin/promotions/:id', () => {
     const { admin, as } = await setup()
     const created = await multipart(request(app).post(base).set(as(admin)), textSlide, { image: PNG_1PX })
     const oldImage = created.body.image
-    expect(fileExists(oldImage)).toBe(true)
+    expect(await photoExists(oldImage)).toBe(true)
 
     const replaced = await multipart(request(app).put(`${base}/${created.body.id}`).set(as(admin)), { ...textSlide, title: 'Judul baru' }, { image: PNG_1PX })
     expect(replaced.status).toBe(200)
     expect(replaced.body.title).toBe('Judul baru')
     expect(replaced.body.image).not.toBe(oldImage)
-    expect(fileExists(oldImage)).toBe(false)
+    expect(await photoExists(oldImage)).toBe(false)
 
     const kept = await request(app).put(`${base}/${created.body.id}`).set(as(admin)).send(textSlide)
     expect(kept.body.image).toBe(replaced.body.image)
 
     const removed = await request(app).put(`${base}/${created.body.id}`).set(as(admin)).send({ ...textSlide, removeImage: true })
     expect(removed.body.image).toBeNull()
-    expect(fileExists(replaced.body.image)).toBe(false)
+    expect(await photoExists(replaced.body.image)).toBe(false)
   })
 
   test('ganti mode text → image wajib unggah dua gambar', async () => {
@@ -236,8 +233,8 @@ describe('DELETE /admin/promotions/:id', () => {
     const res = await request(app).delete(`${base}/${created.body.id}`).set(as(admin))
     expect(res.status).toBe(200)
     expect(res.body.message).toBe('Slide dihapus')
-    expect(fileExists(created.body.imageDesktop)).toBe(false)
-    expect(fileExists(created.body.imageMobile)).toBe(false)
+    expect(await photoExists(created.body.imageDesktop)).toBe(false)
+    expect(await photoExists(created.body.imageMobile)).toBe(false)
     expect((await request(app).delete(`${base}/${created.body.id}`).set(as(admin))).status).toBe(404)
   })
 })

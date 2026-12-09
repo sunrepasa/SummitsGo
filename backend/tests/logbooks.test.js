@@ -1,20 +1,16 @@
-import fs from 'node:fs/promises'
-import path from 'node:path'
 import request from 'supertest'
 import app from '../src/app.js'
-import { env } from '../src/config/env.js'
 import Logbook from '../src/models/Logbook.js'
 import Review from '../src/models/Review.js'
 import User from '../src/models/User.js'
 import { FAKE_IMAGE, PNG_1PX, createLogbook, createMountain, createRoute, createUser } from './helpers/factory.js'
+import { photoCount, photoExists } from './helpers/photos.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
 beforeAll(startDb)
 afterEach(clearDb)
 afterAll(stopDb)
 
-const fileExists = (url) =>
-  fs.access(path.join(env.uploadDir, path.basename(url))).then(() => true, () => false)
 
 async function setup() {
   const batur = await createMountain()
@@ -123,17 +119,17 @@ describe('POST /logbooks (entri manual, multipart)', () => {
     const res = await send(auth).attach('photo', PNG_1PX, 'puncak.png')
     expect(res.status).toBe(201)
     expect(res.body.photos).toHaveLength(1)
-    expect(res.body.photos[0].url).toMatch(/^http:\/\/api\.test\/uploads\/[0-9a-f-]{36}\.png$/)
-    expect(await fileExists(res.body.photos[0].url)).toBe(true)
+    expect(res.body.photos[0].url).toMatch(/^http:\/\/api\.test\/api\/v1\/photos\/[0-9a-f]{24}\.png$/)
+    expect(await photoExists(res.body.photos[0].url)).toBe(true)
   })
 
   test('berkas teks yang dinamai .jpg ditolak dan tidak tersimpan', async () => {
     const { auth } = await setup()
-    const before = await fs.readdir(env.uploadDir).catch(() => [])
+    const before = await photoCount()
     const res = await send(auth).attach('photo', FAKE_IMAGE, 'foto.jpg')
     expect([res.status, res.body.code]).toEqual([400, 'VALIDATION_ERROR'])
     expect(await Logbook.countDocuments()).toBe(0)
-    expect(await fs.readdir(env.uploadDir).catch(() => [])).toEqual(before)
+    expect(await photoCount()).toBe(before)
   })
 
   test('foto lebih dari 5 MB → 400', async () => {
@@ -222,7 +218,7 @@ describe('ubah catatan dan hapus', () => {
     const res = await request(app).delete(`/api/v1/logbooks/${created.body.id}`).set('Authorization', auth)
     expect(res.status).toBe(200)
     expect(await Logbook.countDocuments()).toBe(0)
-    expect(await fileExists(created.body.photos[0].url)).toBe(false)
+    expect(await photoExists(created.body.photos[0].url)).toBe(false)
     expect((await Review.findById(review._id).lean()).logbook_id).toBeNull()
   })
 })
@@ -237,12 +233,12 @@ describe('POST /logbooks/:id/photos', () => {
 
     const tenth = await request(app).post(`/api/v1/logbooks/${entry._id}/photos`).set('Authorization', auth).attach('photo', PNG_1PX, 'a.png')
     expect(tenth.status).toBe(201)
-    expect(tenth.body).toEqual({ id: expect.any(String), url: expect.stringMatching(/^http:\/\/api\.test\/uploads\//) })
+    expect(tenth.body).toEqual({ id: expect.any(String), url: expect.stringMatching(/^http:\/\/api\.test\/api\/v1\/photos\//) })
 
-    const before = await fs.readdir(env.uploadDir)
+    const before = await photoCount()
     const eleventh = await request(app).post(`/api/v1/logbooks/${entry._id}/photos`).set('Authorization', auth).attach('photo', PNG_1PX, 'b.png')
     expect([eleventh.status, eleventh.body.code]).toEqual([409, 'PHOTO_LIMIT'])
-    expect(await fs.readdir(env.uploadDir)).toEqual(before)
+    expect(await photoCount()).toBe(before)
     expect((await Logbook.findById(entry._id).lean()).photos).toHaveLength(10)
   })
 
@@ -314,15 +310,20 @@ describe('berkas foto dilayani statis', () => {
       .field('route', 'Pura Jati')
       .field('startDate', '2026-09-12')
       .attach('photo', PNG_1PX, 'a.png')
-    const filePath = new URL(created.body.photos[0].url).pathname // /uploads/<nama>.png
+    const filePath = new URL(created.body.photos[0].url).pathname // /api/v1/photos/<id>.png
 
     const res = await request(app).get(filePath).set('Origin', 'http://localhost:5173')
     expect(res.status).toBe(200)
     expect(res.headers['content-type']).toBe('image/png')
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173')
     expect(res.headers['x-content-type-options']).toBe('nosniff')
+    expect(res.headers['cache-control']).toContain('immutable')
+    expect(res.body).toEqual(PNG_1PX)
 
-    const traversal = await request(app).get('/uploads/..%2F..%2Fpackage.json')
-    expect(traversal.status).toBe(404)
+    // nama selain <id>.<jpg|png|webp> dan id yang tidak ada → 404
+    for (const bad of ['..%2F..%2Fpackage.json', '000000000000000000000000.png', 'abc.png']) {
+      expect((await request(app).get(`/api/v1/photos/${bad}`)).status).toBe(404)
+    }
+    expect((await request(app).get('/uploads/..%2F..%2Fpackage.json')).status).toBe(404)
   })
 })
