@@ -14,10 +14,39 @@
   --color-warn: #C4632B;
   --color-ok: #3F7A45;
   --color-warnbg: #FBEADD;
+  /* kuning untuk peringatan akun dan penanda "perlu perhatian" di area admin */
+  --color-amber: #9A6A12;
+  --color-amberbg: #FBEFCB;
 
   --font-heading: 'Space Grotesk', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
+
+  /* ---- sistem gerak: SATU set durasi dan kurva untuk seluruh aplikasi ----
+     fast  150ms: hover, tekan, warna      base 250ms: elemen muncul/hilang, dropdown
+     slow  350ms: modal, sheet, halaman    (di atas 500ms terasa lambat, jangan dipakai)
+     ease-out untuk yang masuk, ease-in untuk yang keluar; hanya transform & opacity */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 350ms;
+  --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-soft: cubic-bezier(.55, 0, 1, .45);
+  --animate-fade-up: fade-up var(--dur-slow) var(--ease-out-soft) backwards;
+  --animate-fade-in: fade-in var(--dur-base) ease-out backwards;
+  --animate-pop-in: pop-in var(--dur-base) var(--ease-out-soft) backwards;
+  --animate-expand: expand var(--dur-base) var(--ease-out-soft) backwards;
+  --animate-toast-in: toast-in var(--dur-base) var(--ease-out-soft) backwards;
+  --animate-shake: shake .32s ease-in-out;
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-shine: shine 2.6s ease-in-out infinite;
+  --animate-scan: scan 2.4s ease-in-out infinite;
+  --animate-ripple: ripple 1.8s ease-out infinite;
 }
+
+html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* scrollbar disembunyikan di semua halaman dan panel; gulir dengan roda, trackpad, dan sentuh tetap berfungsi */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 body {
   margin: 0;
@@ -45,9 +74,179 @@ body {
   .page-container { padding-inline: 3rem; }
 }
 
+/* ---------- micro animation ---------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.95); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes expand {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes shine {
+  0%, 60% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes scan {
+  0%, 100% { transform: translateY(-40px); }
+  50% { transform: translateY(232px); }
+}
+@keyframes ripple {
+  from { transform: scale(1); opacity: .7; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+
+/* ---------- pindah halaman (TransitionRouter) ----------
+   Yang dianimasikan adalah potret layar (root): selalu seukuran layar, jadi panjang halaman dan posisi
+   gulir tidak memengaruhi animasi (sebelumnya kotak halaman ikut "meluncur" dari ukuran/posisi lama ke
+   yang baru, tampak seperti menggulir ke atas). Navigasi punya potret sendiri yang tidak dianimasikan
+   sama sekali, jadi tetap diam dan tidak berkedip. */
+.vt-nav-top { view-transition-name: nav-top; }
+.vt-nav-side { view-transition-name: nav-side; }
+.vt-nav-bottom { view-transition-name: nav-bottom; }
+.vt-progress { view-transition-name: top-progress; }
+
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: vt-fade-out .16s ease-in both; }
+::view-transition-new(root) { animation: vt-fade-in .3s var(--ease-out-soft) both; }
+html[data-nav='forward']::view-transition-old(root) { animation: vt-out-left .2s ease-in both; }
+html[data-nav='forward']::view-transition-new(root) { animation: vt-in-right .34s var(--ease-out-soft) both; }
+html[data-nav='back']::view-transition-old(root) { animation: vt-out-right .2s ease-in both; }
+html[data-nav='back']::view-transition-new(root) { animation: vt-in-left .34s var(--ease-out-soft) both; }
+
+/* navigasi: tanpa animasi, potret lama disembunyikan, yang baru tampil langsung */
+::view-transition-group(nav-top), ::view-transition-group(nav-side), ::view-transition-group(nav-bottom), ::view-transition-group(top-progress) { animation: none; }
+::view-transition-old(nav-top), ::view-transition-old(nav-side), ::view-transition-old(nav-bottom),
+::view-transition-old(top-progress) { display: none; }
+::view-transition-new(nav-top), ::view-transition-new(nav-side), ::view-transition-new(nav-bottom),
+::view-transition-new(top-progress) { animation: none; mix-blend-mode: normal; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-out-left { to { opacity: 0; transform: translateX(calc(var(--vt-shift) * -.5)); } }
+@keyframes vt-in-right { from { opacity: 0; transform: translateX(var(--vt-shift)); } }
+@keyframes vt-out-right { to { opacity: 0; transform: translateX(calc(var(--vt-shift) * .5)); } }
+@keyframes vt-in-left { from { opacity: 0; transform: translateX(calc(var(--vt-shift) * -1)); } }
+
+/* jarak geser: lebih terasa di HP, lebih halus di layar lebar */
+:root { --vt-shift: 56px; }
+@media (min-width: 1024px) { :root { --vt-shift: 32px; } }
+
+/* isi daftar muncul berurutan; dipasang di wadah daftar (kartu, baris tabel) */
+.stagger > * { animation: fade-up .36s var(--ease-out-soft) backwards; }
+.stagger > :nth-child(2) { animation-delay: 35ms; }
+.stagger > :nth-child(3) { animation-delay: 70ms; }
+.stagger > :nth-child(4) { animation-delay: 105ms; }
+.stagger > :nth-child(5) { animation-delay: 140ms; }
+.stagger > :nth-child(6) { animation-delay: 175ms; }
+.stagger > :nth-child(7) { animation-delay: 210ms; }
+.stagger > :nth-child(n + 8) { animation-delay: 240ms; }
+
+/* umpan balik sentuh: tombol sedikit mengecil saat ditekan, warna berganti halus */
+@layer base {
+  button, a, [role='button'], input, textarea, select {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: ease-out;
+  }
+  button:not(:disabled):not([role='switch']):active,
+  [role='button']:active {
+    transform: scale(.96);
+    transition-duration: 80ms;
+  }
+  /* fokus input: border + glow lembut */
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    box-shadow: 0 0 0 3px rgba(127, 176, 105, .22);
+  }
+  input[aria-invalid='true'], textarea[aria-invalid='true'] {
+    box-shadow: 0 0 0 3px rgba(196, 99, 43, .14);
+  }
+}
+
+/* kartu yang bisa diklik sedikit terangkat saat disorot (perangkat dengan mouse) */
+@media (hover: hover) {
+  .lift { transition: transform .2s var(--ease-out-soft), box-shadow .2s ease-out, border-color .15s; }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20, 40, 34, .08); }
+  .lift:active { transform: scale(.99); }
+}
+
+/* skeleton: kilau bergerak (shimmer) menggantikan kedip pulse. Berlaku untuk semua kerangka
+   animate-pulse yang sudah ada; bagian berwarna bg-line yang berkilau. */
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.animate-pulse { animation: none; }
+.animate-pulse.bg-line, .animate-pulse .bg-line {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* centang yang "digambar": path SVG dari ujung ke ujung */
+.check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: check-draw var(--dur-base) var(--ease-out-soft) forwards;
+}
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+
+@keyframes progress-run {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(.9); }
+}
+.no-reveal .reveal { opacity: 1; transform: none; }
+
+/* muncul saat digulir ke layar (utils/reveal.js memberi kelas is-visible) */
+.reveal { transition: opacity var(--dur-slow) var(--ease-out-soft), transform var(--dur-slow) var(--ease-out-soft); }
+.reveal:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+
+/* hormati pengaturan "kurangi gerakan" di perangkat */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal:not(.is-visible) { opacity: 1; transform: none; }
+}
+
 @keyframes modal-in {
-  from { opacity: 0; transform: scale(.96); }
+  from { opacity: 0; transform: scale(.95); }
   to { opacity: 1; transform: scale(1); }
+}
+
+/* garis hitung mundur di toast Urungkan (Moderasi Review admin) */
+@keyframes undo-bar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 /* --- peta (Leaflet): marker dibuat sebagai HTML lewat divIcon, jadi gayanya ditulis di sini --- */

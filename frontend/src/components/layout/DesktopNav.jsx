@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react'
 import NotificationBell from '../notifications/NotificationBell'
+import AdminShortcut from './AdminShortcut'
 import { useAuth } from '../../context/AuthContext'
 import { useDismiss } from '../../hooks/useDismiss'
 import Avatar from '../ui/Avatar'
@@ -107,7 +108,7 @@ function UserMenu({ user }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[46px] z-40 w-[210px] rounded-2xl border border-line bg-paper p-1.5 shadow-lg"
+          className="absolute right-0 top-[46px] z-40 w-[210px] origin-top-right animate-pop-in rounded-2xl border border-line bg-paper p-1.5 shadow-lg"
         >
           {items.map(({ to, label, icon: Icon }) => (
             <Link
@@ -131,7 +132,7 @@ export default function DesktopNav() {
   const { user, isLoggedIn } = useAuth()
 
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-line bg-stone md:block">
+    <header className="vt-nav-top sticky top-0 z-30 hidden border-b border-line bg-stone md:block">
       {/* 2xl: tiga kolom supaya menu tepat di tengah; di bawahnya menu menempel ke logo karena ruang kanan tidak cukup */}
       <div className="page-container flex items-center gap-4 py-3.5 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link to="/" className="flex w-fit items-center gap-[9px]">
@@ -159,6 +160,7 @@ export default function DesktopNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5 2xl:ml-0 2xl:min-w-0 2xl:justify-end">
+          <AdminShortcut />
           <SearchBox />
           <Link to="/search" className={`${iconBtn} lg:hidden`} aria-label="Cari gunung">
             <Search size={17} />

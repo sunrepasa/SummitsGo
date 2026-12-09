@@ -70,7 +70,7 @@ function ProfileContent({ username }) {
           <StateScreen
             icon={SearchX}
             title="Profil tidak ditemukan"
-            text={`Tidak ada pengguna dengan username @${username}.`}
+            text={`Profil @${username} tidak ada atau bersifat privat.`}
           />
         ) : (
           <StateScreen

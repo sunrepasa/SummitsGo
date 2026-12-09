@@ -31,7 +31,7 @@ export default function EntryMenu({ onEditNote, onShare, onDelete }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[42px] z-30 w-[190px] rounded-[14px] border border-line bg-paper p-1.5 shadow-[0_12px_28px_rgba(20,40,34,.22)]"
+          className="absolute right-0 top-[42px] z-30 w-[190px] origin-top-right animate-pop-in rounded-[14px] border border-line bg-paper p-1.5 shadow-[0_12px_28px_rgba(20,40,34,.22)]"
         >
           <button type="button" role="menuitem" onClick={pick(onEditNote)} className={itemClass}>
             <Pencil size={15} />

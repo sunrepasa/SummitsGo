@@ -1,15 +1,23 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutDashboard, Menu, Settings } from 'lucide-react'
+import { LayoutDashboard, Menu, Settings, ShieldCheck, Sparkles } from 'lucide-react'
 import { useDismiss } from '../../hooks/useDismiss'
+import { useAuth } from '../../context/AuthContext'
 
 const items = [
   { to: '/settings', label: 'Pengaturan & Privasi', icon: Settings },
   { to: '/dashboard', label: 'Dashboard Saya', icon: LayoutDashboard },
+  { to: '/settings/plan', label: 'Paket Pro', icon: Sparkles },
 ]
 
 export default function ProfileMenu() {
   const [open, setOpen] = useState(false)
+  const { role } = useAuth()
+  // Paket Pro tidak berlaku untuk akun Admin
+  const shown =
+    role === 'admin'
+      ? [{ to: '/admin', label: 'Kembali ke Panel Admin', icon: ShieldCheck }, ...items.filter((it) => it.to !== '/settings/plan')]
+      : items
   const ref = useRef(null)
   useDismiss(ref, open, () => setOpen(false))
 
@@ -29,9 +37,9 @@ export default function ProfileMenu() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[42px] z-20 w-[210px] rounded-[14px] border border-line bg-paper p-1.5 shadow-lg"
+          className="absolute right-0 top-[42px] z-20 w-[210px] origin-top-right animate-pop-in rounded-[14px] border border-line bg-paper p-1.5 shadow-lg"
         >
-          {items.map(({ to, label, icon: Icon }) => (
+          {shown.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}

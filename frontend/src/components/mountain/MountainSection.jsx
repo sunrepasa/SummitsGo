@@ -18,7 +18,7 @@ export default function MountainSection({ title, to = '/search', state, markNew 
           Gagal memuat data gunung. Coba muat ulang halaman.
         </p>
       ) : (
-        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:gap-[18px] md:overflow-visible md:px-0 md:pb-0">
+        <div className="stagger -mx-5 flex gap-3 overflow-x-auto px-5 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:gap-[18px] md:overflow-visible md:px-0 md:pb-0">
           {loading
             ? Array.from({ length: 4 }, (_, i) => <MountainCardSkeleton key={i} />)
             : data.map((m) => (

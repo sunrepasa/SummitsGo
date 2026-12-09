@@ -172,7 +172,7 @@ export default function EditProfileModal({ onClose, stats }) {
     setSaving(true)
     setSubmitError('')
     try {
-      const updated = await updateProfile(user, { name: trimmedName, username, ...draft })
+      const updated = await updateProfile({ name: trimmedName, username, ...draft })
       updateUser(updated)
       toast.success('Profil berhasil diperbarui')
       onClose()
