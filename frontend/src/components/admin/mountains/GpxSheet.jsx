@@ -7,6 +7,7 @@ import { previewGpx } from '../../../api/admin'
 import { errorText } from '../../../utils/errors'
 import { formatNumber } from '../../../utils/adminStats'
 import { applyWaypoints, matchWaypoints, routeBody } from './mountainFormat'
+import BusyLabel from '../../ui/BusyLabel'
 
 const TARGET_LABEL = { basecamp: 'basecamp', post: 'pos', summit: 'puncak' }
 const DENSE_M = 50 // jarak rata-rata antar titik yang cukup rapat untuk Live Location
@@ -63,7 +64,7 @@ export default function GpxSheet({ route, onSave, onClose }) {
             Batal
           </button>
           <button type="button" onClick={submit} disabled={!ready || saving} className={`${btn.base} ${btn.primary}`}>
-            {saving ? 'Menyimpan...' : 'Gunakan jalur ini'}
+            <BusyLabel busy={saving}>Gunakan jalur ini</BusyLabel>
           </button>
         </div>
       }

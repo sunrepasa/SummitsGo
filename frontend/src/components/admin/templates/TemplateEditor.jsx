@@ -9,6 +9,8 @@ import { useToast } from '../../../context/ToastContext'
 import { createAdminTemplate, setTemplateVisibility, updateAdminTemplate } from '../../../api/admin'
 import { errorText } from '../../../utils/errors'
 import { ITEMS_MAX, NAME_MAX, countLabel, groupByCategory } from './templateLimits'
+import { useFlag } from '../../../hooks/useFlag'
+import BusyLabel from '../../ui/BusyLabel'
 
 const snapshot = (name, visible, items) => JSON.stringify([name.trim(), visible, items])
 
@@ -23,6 +25,7 @@ export default function TemplateEditor({ template, variant, dirtyRef, onSaved, o
   const [sheet, setSheet] = useState(null) // { editing, defaultCategory }
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [saved, flashSaved] = useFlag()
   const [initial, setInitial] = useState(() => snapshot(name, visible, items))
   const dirty = snapshot(name, visible, items) !== initial
 
@@ -66,6 +69,7 @@ export default function TemplateEditor({ template, variant, dirtyRef, onSaved, o
       setName(saved.name)
       setInitial(snapshot(saved.name, saved.isVisible, items))
       setSaving(false)
+      flashSaved()
       dirtyRef.current = false
       toast.success(isNew ? `Template ${saved.name} dibuat` : `Perubahan ${saved.name} disimpan`)
       onSaved(saved, isNew)
@@ -83,7 +87,7 @@ export default function TemplateEditor({ template, variant, dirtyRef, onSaved, o
         {page ? 'Batal' : 'Tutup'}
       </button>
       <button type="button" onClick={save} disabled={saving} className={`${btn.base} ${btn.primary}`}>
-        {saving ? 'Menyimpan...' : isNew ? 'Buat Template' : 'Simpan'}
+        <BusyLabel busy={saving} done={saved}>{isNew ? 'Buat Template' : 'Simpan'}</BusyLabel>
       </button>
     </>
   )

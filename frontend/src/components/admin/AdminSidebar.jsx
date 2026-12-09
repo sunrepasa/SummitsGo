@@ -101,7 +101,10 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
               >
                 <Icon size={22} weight={on ? 'fill' : 'duotone'} className="transition-transform duration-200 group-hover/ri:scale-110" />
                 {g.badge === 'pending' && pending > 0 && (
-                  <span className="absolute right-[7px] top-[7px] size-2 animate-pulse rounded-full border-2 border-pine-deep bg-warn" />
+                  <span className="absolute right-[7px] top-[7px] flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-warn opacity-60" />
+                    <span className="relative size-2 rounded-full bg-warn ring-2 ring-pine-deep" />
+                  </span>
                 )}
               </NavLink>
               <span

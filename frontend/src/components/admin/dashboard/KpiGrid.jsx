@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, BookOpen, ListChecks, Minus, Sparkles, Star, Users, Wallet } from 'lucide-react'
 import { compare, formatNumber, formatRupiah } from '../../../utils/adminStats'
+import CountUp from '../../ui/CountUp'
 
 function Delta({ value }) {
   const { tone, text } = compare(value)
@@ -37,12 +38,12 @@ export default function KpiGrid({ summary, days }) {
         <small className="text-[11.5px] text-mute">dibanding {days} hari sebelumnya</small>
       </div>
       <div className="stagger grid grid-cols-2 gap-2.5">
-        <Kpi icon={Users} label="Pengguna baru" value={formatNumber(s.users.current)} sub="Akun pendaki terdaftar" delta={s.users} />
-        <Kpi icon={BookOpen} label="Logbook tercatat" value={formatNumber(s.logbooks.current)} sub="Entri logbook baru" delta={s.logbooks} />
-        <Kpi icon={ListChecks} label="Checklist dibuat" value={formatNumber(s.checklists.current)} sub="Rencana pendakian baru" delta={s.checklists} />
-        <Kpi icon={Star} label="Ulasan masuk" value={formatNumber(s.reviews.current)} sub="Termasuk yang menunggu moderasi" delta={s.reviews} />
-        <Kpi icon={Wallet} label="Pendapatan" value={formatRupiah(s.revenue.current)} sub="Pembayaran Pro yang lunas" delta={s.revenue} />
-        <Kpi icon={Sparkles} label="Pengguna Pro aktif" value={formatNumber(s.proUsers.active)} sub="Saat ini, bukan per periode" />
+        <Kpi icon={Users} label="Pengguna baru" value={<CountUp value={s.users.current} format={formatNumber} />} sub="Akun pendaki terdaftar" delta={s.users} />
+        <Kpi icon={BookOpen} label="Logbook tercatat" value={<CountUp value={s.logbooks.current} format={formatNumber} />} sub="Entri logbook baru" delta={s.logbooks} />
+        <Kpi icon={ListChecks} label="Checklist dibuat" value={<CountUp value={s.checklists.current} format={formatNumber} />} sub="Rencana pendakian baru" delta={s.checklists} />
+        <Kpi icon={Star} label="Ulasan masuk" value={<CountUp value={s.reviews.current} format={formatNumber} />} sub="Termasuk yang menunggu moderasi" delta={s.reviews} />
+        <Kpi icon={Wallet} label="Pendapatan" value={<CountUp value={s.revenue.current} format={formatRupiah} />} sub="Pembayaran Pro yang lunas" delta={s.revenue} />
+        <Kpi icon={Sparkles} label="Pengguna Pro aktif" value={<CountUp value={s.proUsers.active} format={formatNumber} />} sub="Saat ini, bukan per periode" />
       </div>
     </section>
   )

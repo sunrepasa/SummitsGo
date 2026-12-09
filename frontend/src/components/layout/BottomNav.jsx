@@ -1,4 +1,6 @@
 import { NavLink } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { haptic } from '../../utils/haptic'
 import { BookOpen, House, ListChecks, Search, User } from 'lucide-react'
 
 const items = [
@@ -17,15 +19,20 @@ export default function BottomNav() {
           key={to}
           to={to}
           end={end}
+          onClick={() => haptic()}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[10.5px] font-medium ${
+            `flex min-h-11 min-w-14 flex-col items-center gap-1 text-[10.5px] font-medium transition-colors ${
               isActive ? 'text-pine' : 'text-mute'
             }`
           }
         >
           {({ isActive }) => (
             <>
-              <Icon size={20} strokeWidth={isActive ? 2.4 : 2} />
+              <span className="relative flex h-7 w-12 items-center justify-center">
+                {/* indikator yang bergeser ke tab aktif (layoutId yang sama berpindah antar tab) */}
+                {isActive && <motion.span layoutId="user-tab-pill" className="absolute inset-0 rounded-full bg-[#E3EEDC]" />}
+                <Icon size={20} strokeWidth={isActive ? 2.4 : 2} className="relative" />
+              </span>
               {label}
             </>
           )}

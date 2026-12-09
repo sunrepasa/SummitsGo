@@ -27,6 +27,8 @@ import {
   verifiedLocal,
   withRoutes,
 } from './mountainFormat'
+import { useFlag } from '../../../hooks/useFlag'
+import BusyLabel from '../../ui/BusyLabel'
 
 const SECTIONS = [
   ['info', 'Info Dasar', ['name', 'province', 'location', 'elevation', 'difficulty', 'cover', 'description']],
@@ -73,6 +75,7 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
   const [initial, setInitial] = useState(() => JSON.stringify(f))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [saved, flashSaved] = useFlag()
   const [open, setOpen] = useState(() => new Set(created ? ['routes'] : ['info']))
   const [sheet, setSheet] = useState(null) // { kind: 'route'|'post'|'gpx', routeId?, postIndex? }
   const [confirm, setConfirm] = useState(null) // { kind: 'route'|'post'|'map', route, postIndex? }
@@ -124,6 +127,7 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
       setInitial(snap)
       dirtyRef.current = false
       setSaving(false)
+      flashSaved()
       if (isNew) toast.success('Gunung tersimpan. Sekarang tambahkan jalur dan pos.')
       else toast.success('Perubahan tersimpan')
       onSaved(saved, isNew)
@@ -207,7 +211,7 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
         {created && !dirty ? 'Selesai' : 'Batal'}
       </button>
       <button type="button" onClick={save} disabled={saving} className={`${btn.base} ${btn.primary}`}>
-        {saving ? 'Menyimpan...' : isNew ? 'Simpan Gunung' : 'Simpan'}
+        <BusyLabel busy={saving} done={saved}>{isNew ? 'Simpan Gunung' : 'Simpan'}</BusyLabel>
       </button>
     </>
   )
