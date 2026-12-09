@@ -42,6 +42,11 @@ const mountainSchema = new Schema(
       ),
       default: null,
     },
+    // lokasi prakiraan cuaca BMKG: kode desa/kelurahan basecamp (adm4) dan namanya untuk ditampilkan
+    weather: {
+      type: new Schema({ adm4: String, place: String }, { _id: false }),
+      default: null,
+    },
     emergency: {
       type: [new Schema({ type: { type: String }, title: String, name: String, phone: String }, { _id: false })],
       default: [],

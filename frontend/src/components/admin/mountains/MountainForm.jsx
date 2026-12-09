@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, CircleAlert, Info, Lock, Map as MapIcon, Plu
 import AdminTopBar from '../AdminTopBar'
 import { btn } from '../buttonStyles'
 import RouteCard from './RouteCard'
+import WeatherPicker from './WeatherPicker'
 import RouteSheet from './RouteSheet'
 import PostSheet from './PostSheet'
 import GpxSheet from './GpxSheet'
@@ -35,6 +36,7 @@ const SECTIONS = [
   ['status', 'Status Gunung', ['status']],
   ['volcano', 'Gunung Api', ['volcanoLevel', 'sourceUrl']],
   ['hiking', 'Info Pendakian', ['linkUrl']],
+  ['weather', 'Cuaca (BMKG)', ['weatherAdm4']],
   ['routes', 'Jalur & Pos', []],
 ]
 const SECTION_TITLE = { volcano: 'Status Aktivitas Gunung Api' }
@@ -328,6 +330,18 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
                   <Hint>Diisi manual oleh admin. Cek ke sumber resmi sebelum memperbarui.</Hint>
                 </>
               )}
+            </Section>
+
+            <Section id="weather" title="Lokasi Prakiraan Cuaca" desktop={desktop} open={isOpen('weather')} onToggle={() => toggle('weather')}>
+              <WeatherPicker
+                adm4={f.weatherAdm4}
+                place={f.weatherPlace}
+                error={errors.weatherAdm4}
+                onChange={({ adm4, place }) => {
+                  setF((x) => ({ ...x, weatherAdm4: adm4, weatherPlace: place }))
+                  setErrors((e) => ({ ...e, weatherAdm4: undefined }))
+                }}
+              />
             </Section>
 
             <Section id="hiking" title="Info Pendakian" desktop={desktop} open={isOpen('hiking')} onToggle={() => toggle('hiking')}>

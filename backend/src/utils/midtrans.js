@@ -55,14 +55,32 @@ export function instructionsOf(method, data) {
   return { type: 'va', bank, vaNumber: vaNumber ?? null }
 }
 
+// Metode SummitsGo → kanal di halaman Snap (cadangan saat Core API ditolak), supaya pengguna langsung
+// melihat metode yang tadi ia pilih.
+export const SNAP_CHANNELS = {
+  qris: ['other_qris', 'gopay', 'shopeepay'],
+  bca_va: ['bca_va'],
+  bni_va: ['bni_va'],
+  bri_va: ['bri_va'],
+  permata_va: ['permata_va'],
+  mandiri_bill: ['echannel'],
+}
+
+// galat dari Midtrans membawa kode HTTP/status Midtrans (403 = akses Core API ditolak akun)
+const midtransError = (status, message) => Object.assign(new Error(`Midtrans ${status}: ${message ?? 'tanpa keterangan'}`), { status: Number(status) })
+export const isAccessDenied = (err) => err?.status === 401 || err?.status === 403
+
 export const midtrans = {
   // Membuat transaksi Snap → { token, redirectUrl }. Gagal (key kosong, jaringan, ditolak Midtrans) → throw Error.
-  async createTransaction({ orderId, amount, item, customer }) {
+  // enabledPayments: batasi kanal yang tampil; expiryMinutes: batas bayar (kosong = bawaan Snap 24 jam)
+  async createTransaction({ orderId, amount, item, customer, enabledPayments, expiryMinutes }) {
     if (!env.midtrans.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diisi')
     const response = await fetch(SNAP_URL(), {
       method: 'POST',
       headers: headers(),
       body: JSON.stringify({
+        ...(enabledPayments && { enabled_payments: enabledPayments }),
+        ...(expiryMinutes && { expiry: { unit: 'minutes', duration: expiryMinutes } }),
         transaction_details: { order_id: orderId, gross_amount: amount },
         item_details: [{ id: item.id, price: amount, quantity: 1, name: item.name }],
         customer_details: { first_name: customer.name, email: customer.email },
@@ -74,7 +92,7 @@ export const midtrans = {
     })
     const data = await response.json().catch(() => ({}))
     if (!response.ok || !data.redirect_url) {
-      throw new Error(`Midtrans ${response.status}: ${(data.error_messages ?? []).join(', ') || 'tanpa keterangan'}`)
+      throw midtransError(response.status, (data.error_messages ?? []).join(', ') || data.error)
     }
     return { token: data.token, redirectUrl: data.redirect_url }
   },
@@ -91,7 +109,7 @@ export const midtrans = {
     })
     // Core API membalas HTTP 200 dengan status_code di badan; tagihan baru = 201
     if (!ok || String(data.status_code) !== '201') {
-      throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+      throw midtransError(data.status_code ?? httpStatus, data.status_message ?? data.error)
     }
     return {
       instructions: instructionsOf(method, data),
@@ -104,7 +122,7 @@ export const midtrans = {
   async getStatus(orderId) {
     const { ok, httpStatus, data } = await callApi(`/${encodeURIComponent(orderId)}/status`)
     if (String(data.status_code) === '404' || httpStatus === 404) return null
-    if (!ok || !data.transaction_status) throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+    if (!ok || !data.transaction_status) throw midtransError(data.status_code ?? httpStatus, data.status_message ?? data.error)
     return data
   },
 
@@ -112,7 +130,7 @@ export const midtrans = {
   async cancel(orderId) {
     const { ok, httpStatus, data } = await callApi(`/${encodeURIComponent(orderId)}/cancel`, {})
     if (!ok || !['200', '404'].includes(String(data.status_code))) {
-      throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+      throw midtransError(data.status_code ?? httpStatus, data.status_message ?? data.error)
     }
   },
 }

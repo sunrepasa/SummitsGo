@@ -57,6 +57,7 @@ const MISSING_GENERAL = {
   registration: 'Cara daftar',
   officialLink: 'Tautan resmi',
   emergency: 'Kontak darurat',
+  weather: 'Lokasi cuaca BMKG',
   routes: 'Jalur',
 }
 const MISSING_ROUTE = { basecamp: 'basecamp', price: 'harga', basecampContact: 'kontak basecamp', posts: 'pos', map: 'peta' }
@@ -68,6 +69,7 @@ export function missingOf(m) {
   if (!m.hikingInfo?.registration) general.push('registration')
   if (!m.hikingInfo?.officialLink?.url) general.push('officialLink')
   if (!(m.emergency ?? []).some((e) => e.phone)) general.push('emergency')
+  if (!m.weather?.adm4) general.push('weather')
   if (!m.routes.length) general.push('routes')
   const routes = m.routes
     .map((r) => {
@@ -188,6 +190,9 @@ export function toMountainForm(m) {
     sarPhone: s(sar?.phone),
     clinicName: s(clinic?.name),
     clinicPhone: s(clinic?.phone),
+    // lokasi cuaca BMKG: kode desa basecamp + nama yang ditampilkan ke pendaki
+    weatherAdm4: m?.weather?.adm4 ?? '',
+    weatherPlace: s(m?.weather?.place),
   }
 }
 
@@ -246,6 +251,7 @@ export function toMountainBody(f, original) {
       : null,
     hikingInfo: Object.values(info).some((v) => v) ? info : null,
     emergency,
+    weather: f.weatherAdm4 ? { adm4: f.weatherAdm4, place: orNull(f.weatherPlace) } : null,
   }
 }
 

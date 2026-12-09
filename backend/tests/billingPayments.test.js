@@ -226,6 +226,33 @@ describe('Halaman bayar SummitsGo (Core API)', () => {
     expect(payment).toMatchObject({ method: 'qris', instructions: { type: 'qris' } })
   })
 
+  test('Core API ditolak akun Midtrans (403) → cadangan halaman Snap dengan kanal yang sama', async () => {
+    const sayz = await createUser()
+    midtrans.charge = async () => {
+      throw Object.assign(new Error('Midtrans 403: Access denied'), { status: 403 })
+    }
+    const { res, payment } = await checkout(sayz, { plan: 'pro_30', method: 'bri_va' })
+    expect(res.status).toBe(201)
+    expect(res.body.redirectUrl).toMatch(/snap/)
+    expect(res.body.payment).toBeUndefined()
+    expect(snapCalls[0]).toMatchObject({ enabledPayments: ['bri_va'], expiryMinutes: 1440 })
+    expect(payment).toMatchObject({ method: 'bri_va', status: 'pending', redirectUrl: res.body.redirectUrl })
+
+    const detail = await request(app).get(`${api}/billing/payments/${res.body.paymentId}`).set(as(sayz))
+    expect(detail.body.instructions).toEqual({ type: 'snap', redirectUrl: res.body.redirectUrl })
+  })
+
+  test('Core API gagal karena alasan lain → tetap 502, tidak dialihkan ke Snap', async () => {
+    const sayz = await createUser()
+    midtrans.charge = async () => {
+      throw Object.assign(new Error('Midtrans 500: error'), { status: 500 })
+    }
+    const { res } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    expect([res.status, res.body.code]).toEqual([502, 'PAYMENT_FAILED'])
+    expect(snapCalls).toHaveLength(0)
+    expect((await Payment.findOne({ user_id: sayz.user._id }).lean()).status).toBe('failed')
+  })
+
   test('method tidak dikenal 400', async () => {
     const sayz = await createUser()
     const { res } = await checkout(sayz, { plan: 'pro_30', method: 'ovo' })

@@ -83,7 +83,7 @@ describe('POST dan PUT /mountains', () => {
       usage: { logbooks: 0, checklists: 0, reviews: 0 },
       archivedAt: null,
     })
-    expect(res.body.missing.general).toEqual(['cover', 'registration', 'routes'])
+    expect(res.body.missing.general).toEqual(['cover', 'registration', 'weather', 'routes'])
 
     const pub = await request(app).get(`${api}/mountains/rinjani`)
     expect(pub.status).toBe(200)

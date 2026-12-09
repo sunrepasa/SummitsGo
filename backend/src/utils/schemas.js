@@ -371,6 +371,14 @@ export const mountainBodySchema = z.strictObject({
     .nullable()
     .optional()
     .default(null),
+  weather: z
+    .strictObject({
+      adm4: z.string('Pilih desa lokasi cuaca').regex(/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/, 'Kode desa BMKG tidak valid (contoh 52.03.10.2001)'),
+      place: optionalText(160, 'Nama lokasi cuaca'),
+    })
+    .nullable()
+    .optional()
+    .default(null),
   emergency: z
     .array(
       z.strictObject({
@@ -597,3 +605,17 @@ export const adminProSchema = z
     if (body.plan && body.revoke) ctx.addIssue({ code: 'custom', message: 'Pilih salah satu: beri Pro (plan) atau cabut Pro (revoke)' })
     else if (!body.plan && !body.revoke) ctx.addIssue({ code: 'custom', message: 'Pilih paket (plan) atau kirim revoke: true' })
   })
+
+// GET /admin/regions?parent= — kosong = provinsi; 31 / 31.71 / 31.71.03 = tingkat di bawahnya
+export const regionQuerySchema = z.strictObject({
+  parent: z
+    .string()
+    .regex(/^\d{2}(\.\d{2}(\.\d{2})?)?$/, 'Kode wilayah tidak valid')
+    .optional()
+    .default(''),
+})
+
+// GET /admin/weather/preview?adm4=
+export const weatherPreviewQuerySchema = z.strictObject({
+  adm4: z.string('Isi kode desa').regex(/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/, 'Kode desa BMKG tidak valid (contoh 52.03.10.2001)'),
+})

@@ -92,8 +92,11 @@ function UpgradeProPage() {
     setBusy(true)
     setBuyError(null)
     try {
-      const { paymentId } = await startPayment(selected.id, method)
-      navigate(`/pay/${paymentId}`)
+      const { paymentId, redirectUrl } = await startPayment(selected.id, method)
+      // redirectUrl terisi = backend memakai halaman Midtrans (Snap) sebagai cadangan, misalnya saat
+      // akses Core API belum aktif di akun Midtrans; tagihannya tetap bisa dibuka ulang dari riwayat
+      if (redirectUrl) window.location.assign(redirectUrl)
+      else navigate(`/pay/${paymentId}`)
     } catch (err) {
       setBuyError(describeError(err, 'Pembayaran belum bisa dibuat. Coba lagi beberapa saat lagi.'))
       setBusy(false)
