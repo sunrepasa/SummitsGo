@@ -8,6 +8,7 @@ import { getMyLogbooks, setLogbookPublic } from '../../api/logbook'
 import { useAsync } from '../../hooks/useAsync'
 import { formatDateRange, formatNights } from '../../utils/date'
 import { coverBackground } from '../../utils/mountainLabels'
+import { errorText } from '../../utils/errors'
 
 function Row({ entry, isPublic, busy, showDuration, onToggle }) {
   const { mountain, route, startDate, endDate, nights, verified } = entry
@@ -88,9 +89,10 @@ export default function PublicLogbookList({ columns = 1, showDuration = false })
     setOverrides((o) => ({ ...o, [entry.id]: next }))
     try {
       await setLogbookPublic(entry.id, next)
-    } catch {
+    } catch (err) {
       setOverrides((o) => ({ ...o, [entry.id]: !next }))
-      toast.error('Gagal mengubah visibilitas entri. Coba lagi.')
+      // ENTRY_HIDDEN_BY_ADMIN: backend menjelaskan bahwa entri disembunyikan Admin
+      toast.error(errorText(err, 'Gagal mengubah visibilitas entri. Coba lagi.'))
     } finally {
       setBusy(entry.id, false)
     }

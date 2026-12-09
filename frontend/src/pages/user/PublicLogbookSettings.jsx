@@ -8,10 +8,12 @@ const INTRO =
   'Entri yang diaktifkan tampil di profil publikmu dan bisa dibuka lewat tautan. Entri yang tidak diaktifkan tetap privat.'
 
 export default function PublicLogbookSettings() {
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, role } = useAuth()
   const location = useLocation()
 
   if (!isLoggedIn) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  // logbook akun Admin tidak bisa dipublikkan
+  if (role === 'admin') return <Navigate to="/settings" replace />
 
   return (
     <>

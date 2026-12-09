@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight, Map as MapIcon } from 'lucide-react'
 import TopBar from '../../components/layout/TopBar'
+import AdminShortcut from '../../components/layout/AdminShortcut'
 import HeroCarousel, { HeroSkeleton } from '../../components/home/HeroCarousel'
 import MountainSection from '../../components/mountain/MountainSection'
 import NotificationBell from '../../components/notifications/NotificationBell'
@@ -22,6 +23,7 @@ export default function Home() {
       <TopBar
         right={
           <div className="flex items-center gap-2">
+            <AdminShortcut compact />
             <Link to="/saved-maps" className={mobileIcon} aria-label="Peta Tersimpan">
               <MapIcon size={16} />
             </Link>
@@ -36,7 +38,7 @@ export default function Home() {
       </TopBar>
 
       {slides.loading && <HeroSkeleton />}
-      {slides.data && <HeroCarousel slides={slides.data} />}
+      {slides.data?.length > 0 && <HeroCarousel slides={slides.data} />}
 
       <div className="px-5 md:px-0">
         <MountainSection title="Gunung Populer" state={popular} />
@@ -55,8 +57,12 @@ export default function Home() {
           <ChevronRight size={18} className="text-mute" />
         </Link>
 
-        <MountainSection title="Direkomendasikan Untukmu" state={recommended} fitTag />
-        <MountainSection title="Baru Ditambahkan" state={newest} markNew />
+        <div className="reveal">
+          <MountainSection title="Direkomendasikan Untukmu" state={recommended} fitTag />
+        </div>
+        <div className="reveal">
+          <MountainSection title="Baru Ditambahkan" state={newest} markNew />
+        </div>
       </div>
     </>
   )

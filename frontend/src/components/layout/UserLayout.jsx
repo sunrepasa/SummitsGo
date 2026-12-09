@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import DesktopNav from './DesktopNav'
 import BottomNav from './BottomNav'
+import PageView from '../ui/PageView'
 import { useAuth } from '../../context/AuthContext'
 
 // Halaman utama (tab di nav bawah). Halaman lain, seperti detail atau pengaturan, punya tombol kembali
@@ -25,8 +26,10 @@ export default function UserLayout() {
   return (
     <div className="min-h-screen bg-stone">
       <DesktopNav />
-      <main className={`page-container md:pb-12 ${isMainPage ? 'pb-[74px]' : ''}`}>
-        <Outlet />
+      <main className={`page-container md:pb-12 ${isMainPage ? 'pb-[96px]' : ''}`}>
+        <PageView>
+          <Outlet />
+        </PageView>
       </main>
       {isMainPage && <BottomNav />}
     </div>

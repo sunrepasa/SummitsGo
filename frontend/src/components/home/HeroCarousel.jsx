@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import HeroSlide from './HeroSlide'
 
 const INTERVAL_MS = 3500
 const frame =
@@ -22,45 +21,29 @@ export default function HeroCarousel({ slides }) {
         <div
           key={s.id}
           aria-hidden={i !== index}
-          className={`absolute inset-0 px-[22px] py-[26px] text-[#F3F1EA] transition-opacity duration-500 md:px-12 md:py-[42px] ${
+          className={`absolute inset-0 transition-opacity duration-500 ${
             i === index ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
-          style={{ background: `linear-gradient(160deg, ${s.bg[0]} 0%, ${s.bg[1]} 78%)` }}
         >
-          <div
-            className="absolute -bottom-10 -right-[30px] size-[150px] rounded-full opacity-35 blur-[6px] md:-bottom-[60px] md:-right-10 md:size-[300px] md:blur-lg"
-            style={{ background: 'conic-gradient(from 210deg, #7FB069, transparent 40%)' }}
-          />
-          <div className="relative">
-            <p className="mb-2.5 text-[12.5px] text-[#B9CDC1] md:mb-3 md:text-[13px]">{s.eyebrow}</p>
-            <h1 className="max-w-[230px] font-heading text-[23px] font-bold leading-[1.28] md:max-w-[520px] md:text-[34px] md:leading-[1.2]">
-              {s.title}
-            </h1>
-            <Link
-              to={s.to}
-              tabIndex={i === index ? 0 : -1}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-leaf px-4 py-[9px] text-[13.5px] font-semibold text-[#12210F] md:mt-6 md:px-[22px] md:py-[11px] md:text-sm"
-            >
-              {s.cta}
-              <ArrowRight size={15} />
-            </Link>
-          </div>
+          <HeroSlide slide={s} active={i === index} />
         </div>
       ))}
 
-      <div className="absolute bottom-3 left-[22px] z-10 flex gap-[5px] md:bottom-[18px] md:left-12 md:gap-1.5">
-        {slides.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-label={`Slide ${i + 1}`}
-            onClick={() => setIndex(i)}
-            className={`h-[5px] rounded-full transition-all md:h-1.5 ${
-              i === index ? 'w-3.5 bg-white md:w-[18px]' : 'w-[5px] bg-white/35 md:w-1.5'
-            }`}
-          />
-        ))}
-      </div>
+      {slides.length > 1 && (
+        <div className="absolute bottom-3 left-[22px] z-10 flex gap-[5px] md:bottom-[18px] md:left-12 md:gap-1.5">
+          {slides.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-label={`Slide ${i + 1}`}
+              onClick={() => setIndex(i)}
+              className={`h-[5px] rounded-full transition-all md:h-1.5 ${
+                i === index ? 'w-3.5 bg-white md:w-[18px]' : 'w-[5px] bg-white/35 md:w-1.5'
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

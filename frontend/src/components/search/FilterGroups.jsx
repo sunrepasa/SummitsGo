@@ -1,3 +1,4 @@
+import Select from '../ui/Select'
 import Checkbox from '../ui/Checkbox'
 import RangeSlider from '../ui/RangeSlider'
 import { ELEVATION_MAX, ELEVATION_MIN, useSearchFilters } from '../../hooks/useSearchFilters'
@@ -7,11 +8,11 @@ export function LocationGroup({ provinces }) {
   const { filters, setValue } = useSearchFilters()
 
   return (
-    <select
+    <Select
       aria-label="Lokasi"
       value={filters.location}
       onChange={(e) => setValue('location', e.target.value)}
-      className="w-full rounded-[11px] border border-line bg-paper px-3 py-2.5 text-[12.5px]"
+      className="px-3 py-2.5"
     >
       <option value="">Semua Lokasi</option>
       {provinces.map((p) => (
@@ -19,7 +20,7 @@ export function LocationGroup({ provinces }) {
           {p}
         </option>
       ))}
-    </select>
+    </Select>
   )
 }
 

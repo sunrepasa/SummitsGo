@@ -4,10 +4,18 @@ import {
   Bell,
   BellRing,
   CalendarClock,
+  EyeOff,
   Heart,
   MailPlus,
+  Megaphone,
+  MessageSquareCheck,
+  MessageSquareX,
+  Mountain,
+  ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Trash2,
+  UserCheck,
   UserPlus,
   X,
 } from 'lucide-react'
@@ -36,6 +44,18 @@ const kinds = {
   trip_verified: { icon: ShieldCheck, tone: 'bg-[#E6F1E4] text-ok' },
   entry_liked: { icon: Heart, tone: 'bg-warnbg text-warn' },
   plan_reminder: { icon: CalendarClock, tone: 'bg-stone text-mute' },
+  // dari tindakan Admin
+  review_approved: { icon: MessageSquareCheck, tone: 'bg-[#E6F1E4] text-ok' },
+  review_rejected: { icon: MessageSquareX, tone: 'bg-warnbg text-warn' },
+  account_warning: { icon: ShieldAlert, tone: 'bg-warnbg text-warn' },
+  account_restored: { icon: UserCheck, tone: 'bg-[#E6F1E4] text-ok' },
+  entry_hidden: { icon: EyeOff, tone: 'bg-warnbg text-warn' },
+  profile_hidden: { icon: EyeOff, tone: 'bg-warnbg text-warn' },
+  mountain_status: { icon: Mountain, tone: 'bg-[#E3EEE6] text-leaf-deep' },
+  announcement: { icon: Megaphone, tone: 'bg-[#E3EEE6] text-leaf-deep' },
+  // paket Pro
+  pro_activated: { icon: Sparkles, tone: 'bg-[#F3EBD3] text-[#7A5A1E]' },
+  pro_expiring: { icon: Sparkles, tone: 'bg-[#F3EBD3] text-[#7A5A1E]' },
 }
 
 function Row({ item, onOpen, onDelete }) {
@@ -90,7 +110,7 @@ function SkeletonRow() {
 }
 
 const PAGE_SIZE = 10
-const grid = 'grid gap-2.5 md:grid-cols-2 md:gap-3.5'
+const grid = 'stagger grid gap-2.5 md:grid-cols-2 md:gap-3.5'
 
 function NotificationsLoggedIn() {
   const navigate = useNavigate()

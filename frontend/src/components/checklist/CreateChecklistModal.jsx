@@ -3,9 +3,10 @@ import BottomSheet from '../ui/BottomSheet'
 import { Field, Input, Select } from '../ui/FormControls'
 import { getMountainRoutes, getMountains } from '../../api/mountain'
 import { createChecklist, getChecklistTemplates } from '../../api/checklist'
-import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { todayIso } from '../../utils/date'
+import ErrorNote from '../ui/ErrorNote'
+import { describeError } from '../../utils/errors'
 
 const FORM_ID = 'create-checklist-form'
 const EMPTY = { mountainId: '', route: '', plannedDate: '', source: 'empty', templateId: '' }
@@ -94,7 +95,6 @@ function TemplateChips({ loading, failed, items, selectedId, onSelect, emptyText
 }
 
 export default function CreateChecklistModal({ onClose, onSaved, initialMountainId = '' }) {
-  const { user } = useAuth()
   const [form, setForm] = useState(() => ({ ...EMPTY, mountainId: initialMountainId }))
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -140,11 +140,10 @@ export default function CreateChecklistModal({ onClose, onSaved, initialMountain
         route: form.route,
         plannedDate: form.plannedDate,
         templateId: form.source === 'empty' ? '' : selectedId,
-        leaderName: user.name,
       })
       onSaved()
-    } catch {
-      setSubmitError('Gagal membuat checklist. Coba lagi.')
+    } catch (err) {
+      setSubmitError(describeError(err, 'Gagal membuat checklist. Coba lagi.'))
       setSaving(false)
     }
   }
@@ -260,7 +259,7 @@ export default function CreateChecklistModal({ onClose, onSaved, initialMountain
           </SourceOption>
         ))}
 
-        {submitError && <p className="mb-2 text-xs font-semibold text-warn">{submitError}</p>}
+        <ErrorNote note={submitError} />
       </form>
     </BottomSheet>
   )
