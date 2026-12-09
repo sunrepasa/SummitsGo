@@ -1,5 +1,9 @@
 const SAVED_MAPS_KEY = 'summitsgo_saved_maps'
 
+// Batas peta offline paket Free (sama dengan LIMITS.free.offlineMaps di backend). Peta disimpan di perangkat,
+// jadi diperiksa di frontend. Saat Pro berakhir peta yang sudah ada tetap bisa dipakai; hanya unduhan baru yang ditahan.
+export const FREE_OFFLINE_MAPS = 3
+
 // Catatan peta yang sudah diunduh. Gambar tile-nya ada di Cache API (lihat offlineMaps.js);
 // di sini hanya metadata kecil agar daftar "Peta Tersimpan" bisa tampil tanpa membuka cache.
 // Satu catatan per jalur: { id: 'merbabu:Selo', mountainId, mountainName, route, bounds, zMin, zMax, tileCount, bytes, savedAt }

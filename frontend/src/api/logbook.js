@@ -64,3 +64,10 @@ export async function setLogbookPublic(id, isPublic) {
   const { data } = await client.patch(`/logbooks/${id}/visibility`, { isPublic })
   return data
 }
+
+// Pendakian yang terekam di halaman peta dan sudah sampai puncak → draf logbook (menunggu konfirmasi pemilik).
+// Aman dikirim ulang: pendakian yang sama mengembalikan draf yang sudah ada. → { id, status: 'draft' | 'confirmed' }
+export async function createTripDraft({ mountainId, route, startDate, endDate }) {
+  const { data } = await client.post('/logbooks/drafts', { mountainId, route, startDate, endDate })
+  return data
+}

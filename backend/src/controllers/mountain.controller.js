@@ -158,5 +158,10 @@ export async function getRouteMap(req, res) {
     route: route.name,
     path: route.path,
     checkpoints,
+    // kontak basecamp untuk tombol darurat di peta; null bila belum diisi Admin
+    contact:
+      route.basecamp && (route.basecamp.phone || route.basecamp.whatsapp)
+        ? { name: route.basecamp.name ?? null, phone: route.basecamp.phone ?? null, whatsapp: route.basecamp.whatsapp ?? null }
+        : null,
   })
 }

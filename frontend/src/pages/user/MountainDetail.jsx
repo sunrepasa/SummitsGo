@@ -96,11 +96,12 @@ function DetailContent({ mountain: m }) {
 
   const map = (className) => (
     <MapCard
+      mountainId={m.id}
       routes={m.routes}
       activeRoute={activeRoute}
       onSelectRoute={setSelectedRoute}
       onDownload={openMap('&download=1')}
-      onLive={openMap('&live=1')}
+      onOpen={openMap('')}
       className={className}
     />
   )

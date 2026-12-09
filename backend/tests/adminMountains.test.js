@@ -213,6 +213,8 @@ describe('jalur', () => {
       ['post', 'Pos 1'],
       ['summit', 'Puncak Rinjani'],
     ])
+    // kontak basecamp ikut dikirim untuk tombol darurat di peta
+    expect(map.body.contact).toEqual({ name: 'Basecamp Sembalun', phone: null, whatsapp: '628123456780' })
 
     const list = await request(app).get(`${api}/admin/mountains?q=rinjani`).set(as(admin))
     expect(list.body.items[0].routes[0].id).toBe(res.body.id)

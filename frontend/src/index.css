@@ -288,7 +288,45 @@ html[data-nav='back']::view-transition-new(root) { animation: vt-in-left .34s va
   border-radius: 50%;
   background: #2E6FE0;
   border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgba(46, 111, 224, .25);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+}
+/* denyut halus supaya posisi mudah ditemukan di peta yang ramai */
+.sg-me-pulse {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: rgba(46, 111, 224, .28);
+  animation: sg-pulse 2.2s ease-out infinite;
+  z-index: -1;
+}
+/* panah arah jalan; diputar searah --sg-bearing (derajat dari utara), disembunyikan bila arah belum diketahui */
+.sg-me-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin: -27px 0 0 -8px;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 13px solid #2E6FE0;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff);
+  transform-origin: 8px 27px;
+  transform: rotate(var(--sg-bearing, 0deg));
+  opacity: var(--sg-arrow, 0);
+  transition: transform .6s ease, opacity .3s ease;
+}
+@keyframes sg-pulse {
+  0% { transform: scale(.6); opacity: .9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+/* mode Arah jalan (peta diputar dan dimiringkan) */
+.sg-map { transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+.sg-tilted .leaflet-control-container { display: none; }
+.sg-tilted .sg-label { transform: rotate(var(--sg-bearing, 0deg)); transform-origin: 0 50%; transition: transform .8s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .sg-me-pulse { animation: none; }
+  .sg-map, .sg-me-arrow, .sg-tilted .sg-label { transition: none; }
 }
 .leaflet-container { font-family: var(--font-body); }
 .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.5; }

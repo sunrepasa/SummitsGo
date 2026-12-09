@@ -164,6 +164,14 @@ export const logbookCreateSchema = z.strictObject({
   note: noteSchema.optional().default(''),
 })
 
+// pendakian yang terekam di halaman peta (tombol Mulai/Selesai) dan sudah sampai puncak menurut GPS
+export const logbookTripSchema = z.strictObject({
+  mountainId: z.string('Pilih gunung').trim().toLowerCase().min(1, 'Pilih gunung').max(60),
+  route: z.string('Pilih jalur').trim().min(1, 'Pilih jalur').max(100, 'Nama jalur terlalu panjang'),
+  startDate: z.string('Tanggal wajib diisi').regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD'),
+  endDate: z.string('Tanggal wajib diisi').regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD'),
+})
+
 export const logbookNoteSchema = z.strictObject({ note: noteSchema })
 
 export const logbookVisibilitySchema = z.strictObject({

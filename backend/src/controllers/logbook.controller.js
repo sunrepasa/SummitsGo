@@ -42,6 +42,38 @@ export async function listDrafts(req, res) {
   )
 }
 
+// POST /logbooks/drafts — pendakian terekam di halaman peta (sampai puncak menurut GPS) menjadi draf.
+// Dikirim otomatis saat pendaki mencapai puncak, jadi tetap tercatat walau lupa menekan Selesai.
+// Pengiriman ulang untuk pendakian yang sama (gunung, jalur, tanggal mulai) mengembalikan draf yang sudah ada.
+export async function createTripDraft(req, res) {
+  const { mountainId, route, startDate, endDate } = req.valid.body
+  const start = parseDay(startDate)
+  const end = parseDay(endDate)
+  if (!start || !end) throw new AppError('Tanggal tidak valid', 'VALIDATION_ERROR', 400)
+  if (endDate > latestTodayInIndonesia()) {
+    throw new AppError('Tanggal tidak boleh di masa depan', 'VALIDATION_ERROR', 400)
+  }
+  const nights = Math.round((end - start) / 86400000)
+  if (nights < 0 || nights > 29) {
+    throw new AppError('Tanggal selesai harus 0 sampai 29 hari setelah tanggal mulai', 'VALIDATION_ERROR', 400)
+  }
+
+  const mountain = await findMountain(mountainId)
+  if (!(await Route.exists({ mountain_id: mountain._id, name: route }))) {
+    throw new AppError('Jalur tidak ditemukan di gunung ini', 'VALIDATION_ERROR', 400)
+  }
+
+  const same = { user_id: req.user.id, mountain_id: mountain._id, route, startDate: start }
+  const existing = await Logbook.findOne({ ...same, $or: [{ isDraft: true }, { verified: true }] }).lean()
+  if (existing) {
+    const status = existing.isDraft ? 'draft' : 'confirmed'
+    return res.json({ id: String(existing._id), status })
+  }
+
+  const doc = await Logbook.create({ ...same, endDate: end, nights, verified: false, isDraft: true })
+  res.status(201).json({ id: String(doc._id), status: 'draft' })
+}
+
 // POST /logbooks/drafts/:id/confirm — draf menjadi entri terverifikasi (SRS 3.2 catatan 3)
 export async function confirmDraft(req, res) {
   const updated = await Logbook.findOneAndUpdate(

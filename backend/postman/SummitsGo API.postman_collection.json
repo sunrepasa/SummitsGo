@@ -7995,6 +7995,335 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "K. Peta Pendakian (Des 2026)",
+			"description": "Endpoint untuk halaman peta yang dirombak: kontak basecamp di data peta dan draf logbook dari pendakian yang terekam GPS. Membuat data: entri logbook Batur via Pura Jati tanggal 20–21 Nov 2026 milik akun {{token}}.",
+			"item": [
+				{
+					"name": "#154 Peta Jalur dengan Kontak Basecamp",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Ada field contact (objek atau null)', () => pm.expect(pm.response.json()).to.have.property('contact'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/public/mountains/uji-postman/routes/Jalur Uji/map",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"public",
+								"mountains",
+								"uji-postman",
+								"routes",
+								"Jalur Uji",
+								"map"
+							]
+						},
+						"description": "Data peta jalur kini membawa contact { name, phone, whatsapp } dari basecamp untuk tombol SOS di halaman peta. null bila Admin belum mengisi nomor telepon/WhatsApp basecamp. Jalankan setelah #54 (jalur uji sudah punya peta).",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#155 Kirim Draf Pendakian",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 (baru) atau 200 (sudah ada)', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]))",
+									"pm.collectionVariables.set('tripDraftId', pm.response.json().id)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						},
+						"description": "Dikirim otomatis oleh halaman peta saat GPS mencatat pendaki sampai di puncak. Hasilnya draf (isDraft: true) yang muncul di GET /logbooks/drafts. Jawaban: { id, status: 'draft' | 'confirmed' }. Bila sudah pernah dijalankan, hasilnya 200 dengan id yang sama.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\",\n  \"startDate\": \"2026-11-20\",\n  \"endDate\": \"2026-11-21\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#156 Kirim Ulang Draf yang Sama",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Id sama, tidak menggandakan', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('tripDraftId')))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						},
+						"description": "Pendakian yang sama (gunung, jalur, tanggal mulai) tidak membuat draf baru. Penting karena HP bisa mengirim ulang saat sinyal putus-sambung.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\",\n  \"startDate\": \"2026-11-20\",\n  \"endDate\": \"2026-11-21\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#157 Draf Tanggal Terbalik",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Kode VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						},
+						"description": "Tanggal selesai sebelum tanggal mulai ditolak. Tanggal di masa depan dan jalur yang tidak ada di gunung itu juga 400.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\",\n  \"startDate\": \"2026-11-20\",\n  \"endDate\": \"2026-11-19\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#158 Konfirmasi Draf Pendakian",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 (atau 404 bila sudah dikonfirmasi sebelumnya)', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]))",
+									"if (pm.response.code === 200) pm.test('Terverifikasi', () => pm.expect(pm.response.json().verified).to.eql(true))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts/{{tripDraftId}}/confirm",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts",
+								"{{tripDraftId}}",
+								"confirm"
+							]
+						},
+						"description": "Sama dengan tombol Simpan ke Logbook di layar Pendakian selesai: draf menjadi entri logbook terverifikasi.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#159 Kirim Draf Setelah Dikonfirmasi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Status confirmed', () => pm.expect(pm.response.json().status).to.eql('confirmed'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						},
+						"description": "Pendakian yang sudah jadi entri terverifikasi tidak dibuat ulang sebagai draf.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\",\n  \"startDate\": \"2026-11-20\",\n  \"endDate\": \"2026-11-21\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#160 Kirim Draf Tanpa Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 401', () => pm.response.to.have.status(401))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/logbooks/drafts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logbooks",
+								"drafts"
+							]
+						},
+						"description": "Tamu bisa memakai peta dan tombol Mulai, tetapi draf logbook hanya untuk pengguna yang login.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mountainId\": \"batur\",\n  \"route\": \"Pura Jati\",\n  \"startDate\": \"2026-11-20\",\n  \"endDate\": \"2026-11-21\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [
@@ -8180,6 +8509,10 @@
 		},
 		{
 			"key": "paymentIdCore",
+			"value": ""
+		},
+		{
+			"key": "tripDraftId",
 			"value": ""
 		}
 	]

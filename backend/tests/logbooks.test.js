@@ -24,6 +24,7 @@ describe('logbook wajib login', () => {
   test.each([
     ['get', '/api/v1/logbooks/me'],
     ['get', '/api/v1/logbooks/drafts'],
+    ['post', '/api/v1/logbooks/drafts'],
     ['post', '/api/v1/logbooks'],
     ['get', '/api/v1/logbooks/6500a1b2c3d4e5f678906001'],
     ['patch', '/api/v1/logbooks/6500a1b2c3d4e5f678906001/visibility'],
@@ -91,6 +92,39 @@ describe('draf pendakian', () => {
     for (const id of [other._id, normal._id, draft._id]) {
       const res = await request(app).post(`/api/v1/logbooks/drafts/${id}/confirm`).set('Authorization', auth)
       expect(res.status).toBe(404)
+    }
+  })
+})
+
+describe('POST /logbooks/drafts (pendakian terekam di peta)', () => {
+  const body = { mountainId: 'batur', route: 'Pura Jati', startDate: '2026-09-12', endDate: '2026-09-13' }
+  const send = (auth, data = body) => request(app).post('/api/v1/logbooks/drafts').set('Authorization', auth).send(data)
+
+  test('membuat draf; kirim ulang pendakian yang sama tidak menggandakan', async () => {
+    const { sayz, auth } = await setup()
+    const res = await send(auth)
+    expect([res.status, res.body.status]).toEqual([201, 'draft'])
+    const stored = await Logbook.findById(res.body.id).lean()
+    expect([stored.isDraft, stored.verified, stored.nights, String(stored.user_id)]).toEqual([true, false, 1, String(sayz.user._id)])
+
+    const again = await send(auth)
+    expect([again.status, again.body]).toEqual([200, { id: res.body.id, status: 'draft' }])
+    await request(app).post(`/api/v1/logbooks/drafts/${res.body.id}/confirm`).set('Authorization', auth)
+    const afterConfirm = await send(auth)
+    expect(afterConfirm.body).toEqual({ id: res.body.id, status: 'confirmed' })
+    expect(await Logbook.countDocuments({})).toBe(1)
+  })
+
+  test('tanggal terbalik, masa depan, atau jalur salah → 400', async () => {
+    const { auth } = await setup()
+    for (const data of [
+      { ...body, endDate: '2026-09-11' },
+      { ...body, startDate: '2099-01-01', endDate: '2099-01-02' },
+      { ...body, route: 'Jalur Lain' },
+      { ...body, extra: true },
+    ]) {
+      const res = await send(auth, data)
+      expect([res.status, res.body.code]).toEqual([400, 'VALIDATION_ERROR'])
     }
   })
 })

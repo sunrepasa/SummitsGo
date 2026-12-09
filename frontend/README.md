@@ -48,5 +48,7 @@ frontend/
 
 - Foto dikecilkan di browser sebelum diunggah (`utils/compressImage.js`, sisi terpanjang 2048 px) karena batas body Vercel 4,5 MB.
 - Peta offline disimpan di perangkat; batas Free 3 peta diperiksa di `MapPage.jsx`.
+- Sesi pendakian (Mulai/Selesai, jejak, jam putar balik) disimpan di `localStorage` lewat `utils/hike.js` dan `hooks/useHikeSession.js`, jadi tetap jalan tanpa sinyal. Saat GPS mencatat puncak, draf dikirim ke `POST /logbooks/drafts`; bila offline diantre lalu dikirim saat online. Saat `npm run dev`, panel peta punya Mode demo untuk menggeser posisi palsu di sepanjang jalur.
+- Mode hemat baterai di peta (`sg:batterySaver`): `useLiveLocation({ saver: true })` mengambil posisi dengan `getCurrentPosition` tiap 45 detik alih-alih `watchPosition`, layar boleh mati, dan tampilan 3D dimatikan. Ditawarkan lewat pemberitahuan saat baterai ≤ 20%.
 - Lencana dihitung dari `src/data/badgeCatalog.js` (termasuk lencana Pro); tidak ada halaman Admin untuk lencana.
 - Bagian `<!-- meta:start -->` sampai `<!-- meta:end -->` di `index.html` diganti oleh `api/share.js`; jangan dihapus.

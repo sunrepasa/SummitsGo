@@ -71,12 +71,12 @@ Cek server hidup: buka `http://localhost:3000/api/v1/health`, harus muncul `"dat
 npm test
 ```
 
-- 329 uji di 24 file, semua lulus.
+- 332 uji di 24 file, semua lulus.
 - Memakai **MongoDB di memori** (`mongodb-memory-server`), jadi **tidak menyentuh database Atlas**.
 - Midtrans, BMKG, dan wilayah.id dipalsukan (mock), jadi uji tidak butuh internet setelah unduhan pertama.
 - Pembuat data uji ada di `tests/helpers/factory.js`.
 
-Uji manual: koleksi Postman `postman/SummitsGo API.postman_collection.json` (request #1 sampai #153, folder A sampai J).
+Uji manual: koleksi Postman `postman/SummitsGo API.postman_collection.json` (request #1 sampai #160, folder A sampai K).
 
 ## Struktur folder
 
@@ -121,7 +121,7 @@ bagian Revisi.
 | GET | `/mountains/:id`, `/mountains/:id/routes` | tidak | |
 | GET | `/mountains/:id/weather` | tidak | Prakiraan BMKG; `available: false` bila desa belum dipilih |
 | GET / POST | `/mountains/:id/reviews` | tidak / User | Ulasan baru menunggu moderasi |
-| GET | `/public/mountains/:id/routes/:routeName/map` | tidak | Data peta jalur |
+| GET | `/public/mountains/:id/routes/:routeName/map` | tidak | Data peta jalur, termasuk `contact` basecamp untuk tombol SOS (`null` bila belum diisi) |
 | GET | `/promotions` | tidak | Slide beranda yang tayang |
 | POST | `/promotions/:id/click` | tidak | Hitung klik slide → 204 |
 | GET | `/affiliate-links` | tidak | Tautan toko mitra (masih contoh) |
@@ -132,6 +132,7 @@ bagian Revisi.
 | Method | Path | Token | Keterangan |
 | --- | --- | --- | --- |
 | GET | `/logbooks/me`, `/logbooks/drafts` | User | |
+| POST | `/logbooks/drafts` (`mountainId`, `route`, `startDate`, `endDate`) | User | Pendakian terekam di peta yang sampai puncak → draf. Kirim ulang pendakian yang sama mengembalikan id yang sama (`status: draft/confirmed`) |
 | POST / DELETE | `/logbooks/drafts/:id/confirm`, `/logbooks/drafts/:id` | User | |
 | POST | `/logbooks` (multipart, field `photo`) | User | |
 | GET / PUT / DELETE | `/logbooks/:id` | User | |

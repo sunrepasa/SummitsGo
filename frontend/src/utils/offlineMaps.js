@@ -9,7 +9,13 @@ export const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.opens
 export const TILE_ATTRIBUTION = import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; OpenStreetMap'
 
 export const MAP_MIN_ZOOM = 11
+// zoom tertinggi yang diunduh untuk peta offline (lebih dari ini ukurannya membengkak)
 export const MAP_MAX_ZOOM = 16
+// zoom tertinggi yang bisa dilihat. Saat offline, tile zoom 16 diperbesar (overzoom) sampai level ini,
+// jadi pendaki tetap bisa memperbesar peta walau gambarnya sedikit buram.
+export const MAP_VIEW_MAX_ZOOM = 19
+// zoom tertinggi yang disediakan server tile (OpenStreetMap: 19)
+export const TILE_NATIVE_MAX_ZOOM = 19
 
 const CACHE_NAME = 'summitsgo-tiles-v1'
 const DOWNLOAD_MIN_ZOOM = 12

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import {
   addPhoto,
   confirmDraft,
+  createTripDraft,
   createLogbook,
   deleteLogbook,
   dismissDraft,
@@ -15,7 +16,7 @@ import {
 import { auth } from '../middleware/auth.js'
 import { uploadPhoto } from '../middleware/upload.js'
 import { validate } from '../middleware/validate.js'
-import { logbookCreateSchema, logbookNoteSchema, logbookVisibilitySchema } from '../utils/schemas.js'
+import { logbookCreateSchema, logbookTripSchema, logbookNoteSchema, logbookVisibilitySchema } from '../utils/schemas.js'
 
 const router = Router()
 
@@ -26,6 +27,7 @@ router.use(auth)
 // path tetap (/me, /drafts) harus di atas /:id supaya kata "me" tidak dianggap id entri
 router.get('/me', listMyLogbooks)
 router.get('/drafts', listDrafts)
+router.post('/drafts', validate(logbookTripSchema), createTripDraft)
 router.post('/drafts/:id/confirm', confirmDraft)
 router.delete('/drafts/:id', dismissDraft)
 
