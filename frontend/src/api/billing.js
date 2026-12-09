@@ -28,3 +28,22 @@ export async function getMyPayments() {
   const { data } = await client.get('/billing/payments')
   return data
 }
+
+// POST /billing/checkout dengan metode Core API (qris, bca_va, ...) → { paymentId, orderId, redirectUrl: null, payment }.
+// Instruksi bayar ditampilkan di halaman bayar SummitsGo (/pay/:id), bukan halaman Midtrans.
+export async function startPayment(plan, method) {
+  const { data } = await client.post('/billing/checkout', { plan, method })
+  return data
+}
+
+// GET /billing/payments/:id — detail + instruksi bayar selama masih menunggu; server ikut mencocokkan status ke Midtrans
+export async function getMyPayment(id) {
+  const { data } = await client.get(`/billing/payments/${id}`)
+  return data
+}
+
+// POST /billing/payments/:id/cancel — batalkan tagihan yang belum dibayar (409 NOT_PENDING bila sudah tidak menunggu)
+export async function cancelMyPayment(id) {
+  const { data } = await client.post(`/billing/payments/${id}/cancel`)
+  return data
+}

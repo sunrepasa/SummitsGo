@@ -33,7 +33,7 @@ import {
   setPromotionPublished,
   updatePromotion,
 } from '../controllers/adminPromotion.controller.js'
-import { listAdminPayments, setUserPro } from '../controllers/adminPayment.controller.js'
+import { listAdminPayments, setUserPro, syncAdminPayment } from '../controllers/adminPayment.controller.js'
 import { getMountainReport, getStats } from '../controllers/adminStats.controller.js'
 import { listAdminReviews, moderateReview } from '../controllers/adminReview.controller.js'
 import { disableUser, enableUser, getAdminUser, listAdminUsers, warnUser } from '../controllers/adminUser.controller.js'
@@ -125,6 +125,7 @@ router.get('/reports/mountains', validate(adminReportQuerySchema, 'query'), getM
 
 // H9. Pembayaran (Fase 9)
 router.get('/payments', validate(adminPaymentListQuerySchema, 'query'), listAdminPayments)
+router.post('/payments/:id/sync', syncAdminPayment)
 router.post('/users/:id/pro', validate(adminProSchema), setUserPro)
 
 export default router

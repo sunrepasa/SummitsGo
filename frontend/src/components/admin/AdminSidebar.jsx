@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { CaretLeftIcon, GlobeIcon, KeyIcon, SignOutIcon } from '@phosphor-icons/react'
+import { GlobeIcon, KeyIcon, SidebarSimpleIcon, SignOutIcon } from '@phosphor-icons/react'
 import { ADMIN_NAV, activeGroup, formatBadge } from './adminNav'
 import { useDismiss } from '../../hooks/useDismiss'
 import { initialsOf } from '../../utils/initials'
@@ -9,11 +9,13 @@ import Logo from '../ui/Logo'
 const EASE = 'ease-[cubic-bezier(.22,1,.36,1)]'
 
 // Sidebar admin desktop (lg ke atas): rail ikon gelap + panel menu yang bisa diciutkan.
-// Saat diciutkan, isi grup muncul sebagai flyout ketika ikon disorot.
+// Saat diciutkan, isi grup muncul sebagai flyout selama kursor ada di ikon atau flyout-nya, lalu menutup
+// sendiri sesaat setelah kursor pergi (juga setelah item diklik). Fokus keyboard (Tab) ikut membukanya,
+// tapi klik mouse tidak, supaya flyout tidak "nyangkut" terbuka karena fokus tertinggal di tautan.
 function Flyout({ group, pending }) {
   return (
-    <div className="absolute left-[58px] top-0 z-30 hidden pl-2 group-hover/ri:block group-focus-within/ri:block">
-      <div className="min-w-[200px] origin-left animate-pop-in rounded-xl bg-pine p-2 shadow-xl">
+    <div className="invisible absolute left-[58px] top-0 z-30 -translate-x-1 pl-2 opacity-0 transition-[opacity,translate,visibility] delay-100 duration-150 group-hover/ri:visible group-hover/ri:translate-x-0 group-hover/ri:opacity-100 group-hover/ri:delay-0 group-has-[:focus-visible]/ri:visible group-has-[:focus-visible]/ri:translate-x-0 group-has-[:focus-visible]/ri:opacity-100">
+      <div className="min-w-[200px] rounded-xl bg-pine p-2 shadow-xl">
         <b className="block px-2.5 pb-1.5 pt-1 text-[11px] uppercase tracking-[.06em] text-[#9DB7A6]">{group.label}</b>
         {group.items.map((it) => (
           <NavLink
@@ -66,10 +68,18 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
   const profileRef = useRef(null)
   useDismiss(profileRef, profileOpen, () => setProfileOpen(false))
 
+  // klik dua kali di area kosong sidebar: ciutkan / lebarkan (tidak berlaku di tautan dan tombol)
+  const onDoubleClick = (e) => {
+    if (e.target.closest('a, button, input, [role="menu"]')) return
+    window.getSelection?.()?.removeAllRanges()
+    onToggle()
+  }
+
   return (
     <nav
       aria-label="Menu admin"
-      className={`group/side sticky top-0 z-25 hidden h-screen shrink-0 bg-stone py-3.5 pl-3.5 transition-[width] duration-300 lg:flex ${EASE}`}
+      onDoubleClick={onDoubleClick}
+      className={`group/side sticky top-0 z-25 hidden h-screen shrink-0 select-none bg-stone py-3.5 pl-3.5 transition-[width] duration-300 lg:flex ${EASE}`}
       style={{ width: collapsed ? 96 : 316 }}
     >
       <div ref={profileRef} className="relative z-2 flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-[26px] bg-pine-deep pb-4 pt-[18px] shadow-[0_10px_26px_rgba(20,40,34,.22)]">
@@ -104,6 +114,20 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
           )
         })}
         <div className="flex-1" />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={collapsed ? 'Lebarkan navigasi' : 'Ciutkan navigasi'}
+          title={`${collapsed ? 'Lebarkan' : 'Ciutkan'} navigasi · bisa juga klik dua kali area kosong`}
+          aria-expanded={!collapsed}
+          className="group/tg flex size-11 items-center justify-center rounded-xl text-[#8FA898] transition-colors hover:bg-white/8 hover:text-white"
+        >
+          <SidebarSimpleIcon
+            size={22}
+            weight={collapsed ? 'duotone' : 'fill'}
+            className={`transition-transform duration-300 ${EASE} group-hover/tg:scale-110 ${collapsed ? 'rotate-180' : ''}`}
+          />
+        </button>
         <Link
           to="/"
           aria-label="Lihat situs pengunjung"
@@ -177,18 +201,6 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
           Pengunjung tidak melihat halaman ini.
         </p>
       </div>
-
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={collapsed ? 'Lebarkan navigasi' : 'Ciutkan navigasi'}
-        title={collapsed ? 'Lebarkan navigasi' : 'Ciutkan navigasi'}
-        className={`absolute right-[-9px] top-1/2 z-5 -mt-[22px] flex h-11 w-[18px] items-center justify-center rounded-r-[10px] opacity-0 transition-all duration-200 focus-visible:opacity-100 group-hover/side:opacity-100 ${
-          collapsed ? 'bg-pine-deep text-[#8FA898] hover:text-white' : 'bg-[#DCE9D4] text-[#6E8476] hover:text-pine-deep'
-        }`}
-      >
-        <CaretLeftIcon size={13} weight="bold" className={`transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`} />
-      </button>
     </nav>
   )
 }

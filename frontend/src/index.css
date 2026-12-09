@@ -29,6 +29,8 @@
   --animate-expand: expand .24s var(--ease-out-soft) backwards;
   --animate-toast-in: toast-in .28s var(--ease-out-soft) backwards;
   --animate-shine: shine 2.6s ease-in-out infinite;
+  --animate-scan: scan 2.4s ease-in-out infinite;
+  --animate-ripple: ripple 1.8s ease-out infinite;
 }
 
 body {
@@ -82,6 +84,43 @@ body {
   0%, 60% { transform: translateX(-120%) skewX(-18deg); }
   100% { transform: translateX(220%) skewX(-18deg); }
 }
+
+@keyframes scan {
+  0%, 100% { transform: translateY(-40px); }
+  50% { transform: translateY(232px); }
+}
+@keyframes ripple {
+  from { transform: scale(1); opacity: .7; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+
+/* ---------- pindah halaman (TransitionRouter + PageView) ----------
+   Halaman lama memudar sambil bergeser sedikit, halaman baru masuk dari arah navigasi.
+   Keduanya terlihat bersamaan sesaat, jadi tidak ada layar kosong yang berkedip.
+   Navigasi (sidebar, bottom nav, header) berada di luar .page-view sehingga tetap diam. */
+.page-view { view-transition-name: page; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(page) { animation-duration: .34s; animation-timing-function: var(--ease-out-soft); }
+::view-transition-old(page) { animation: vt-fade-out .16s ease-in both; }
+::view-transition-new(page) { animation: vt-fade-in .3s var(--ease-out-soft) both; }
+
+html[data-nav='forward']::view-transition-old(page) { animation: vt-out-left .2s ease-in both; }
+html[data-nav='forward']::view-transition-new(page) { animation: vt-in-right .34s var(--ease-out-soft) both; }
+html[data-nav='back']::view-transition-old(page) { animation: vt-out-right .2s ease-in both; }
+html[data-nav='back']::view-transition-new(page) { animation: vt-in-left .34s var(--ease-out-soft) both; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-out-left { to { opacity: 0; transform: translateX(calc(var(--vt-shift) * -.5)); } }
+@keyframes vt-in-right { from { opacity: 0; transform: translateX(var(--vt-shift)); } }
+@keyframes vt-out-right { to { opacity: 0; transform: translateX(calc(var(--vt-shift) * .5)); } }
+@keyframes vt-in-left { from { opacity: 0; transform: translateX(calc(var(--vt-shift) * -1)); } }
+
+/* jarak geser: lebih terasa di HP, lebih halus di layar lebar */
+:root { --vt-shift: 56px; }
+@media (min-width: 1024px) { :root { --vt-shift: 32px; } }
 
 /* isi daftar muncul berurutan; dipasang di wadah daftar (kartu, baris tabel) */
 .stagger > * { animation: fade-up .36s var(--ease-out-soft) backwards; }

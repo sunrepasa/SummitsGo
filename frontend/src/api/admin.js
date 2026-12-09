@@ -303,3 +303,10 @@ export async function setUserPro(userId, body) {
   const { data } = await client.post(`/admin/users/${userId}/pro`, body)
   return data
 }
+
+// POST /admin/payments/:id/sync — cocokkan pembayaran pending ke Midtrans (untuk pembayaran yang nyangkut)
+// → item pembayaran admin + { previousStatus, changed }
+export async function syncAdminPayment(id) {
+  const { data } = await client.post(`/admin/payments/${id}/sync`)
+  return data
+}

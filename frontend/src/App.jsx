@@ -18,6 +18,7 @@ import SavedMaps from './pages/user/SavedMaps'
 import Dashboard from './pages/user/Dashboard'
 import JoinChecklist from './pages/user/JoinChecklist'
 import Notifications from './pages/user/Notifications'
+import PaymentPage from './pages/user/PaymentPage'
 import UpgradePro from './pages/user/UpgradePro'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/pro" element={<UpgradePro />} />
+        <Route path="/pay/:id" element={<PaymentPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/public-logbook" element={<PublicLogbookSettings />} />
         <Route path="/settings/:section" element={<Settings />} />

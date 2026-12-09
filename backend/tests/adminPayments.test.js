@@ -3,6 +3,7 @@ import app from '../src/app.js'
 import Notification from '../src/models/Notification.js'
 import Payment from '../src/models/Payment.js'
 import User from '../src/models/User.js'
+import { midtrans } from '../src/utils/midtrans.js'
 import { createAdmin, createUser } from './helpers/factory.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
@@ -159,5 +160,48 @@ describe('GET /admin/stats (tambahan Fase 9)', () => {
     const res = await request(app).get(`${api}/admin/stats`).set(as(admin))
     expect(res.body.summary.revenue).toEqual({ current: 19000, previous: 149000, change: -130000 })
     expect(res.body.summary.proUsers).toEqual({ active: 1 })
+  })
+})
+
+describe('POST /admin/payments/:id/sync', () => {
+  const originalGetStatus = midtrans.getStatus
+  afterEach(() => {
+    midtrans.getStatus = originalGetStatus
+  })
+  const sync = (p, by) => request(app).post(`${api}/admin/payments/${p._id}/sync`).set(as(by))
+
+  test('pending yang ternyata lunas di Midtrans → paid, Pro aktif, changed true', async () => {
+    const { admin, sayz } = await setup()
+    const p = await payment(sayz, { status: 'pending', paidAt: null })
+    midtrans.getStatus = async () => ({ transaction_status: 'settlement', fraud_status: 'accept', gross_amount: '19000.00' })
+    const res = await sync(p, admin)
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ status: 'paid', previousStatus: 'pending', changed: true, user: { username: 'sayz' }, checkedAt: expect.any(String) })
+    expect((await User.findById(sayz.user._id).lean()).proUntil.getTime()).toBeGreaterThan(Date.now() + 29.9 * DAY)
+    expect(await Notification.countDocuments({ type: 'pro_activated' })).toBe(1)
+  })
+
+  test('masih pending di Midtrans → tidak berubah; Midtrans gagal dihubungi → 502', async () => {
+    const { admin, sayz } = await setup()
+    const p = await payment(sayz, { status: 'pending', paidAt: null })
+    midtrans.getStatus = async () => ({ transaction_status: 'pending', gross_amount: '19000.00' })
+    expect((await sync(p, admin)).body).toMatchObject({ status: 'pending', changed: false })
+    midtrans.getStatus = async () => {
+      throw new Error('jaringan putus')
+    }
+    const failed = await sync(p, admin)
+    expect(failed.status).toBe(502)
+    expect(failed.body.code).toBe('PAYMENT_FAILED')
+  })
+
+  test('pembayaran yang tidak pending dikembalikan apa adanya tanpa menanyakan Midtrans; id asal 404; bukan admin 403', async () => {
+    const { admin, sayz } = await setup()
+    const p = await payment(sayz)
+    midtrans.getStatus = async () => {
+      throw new Error('tidak boleh dipanggil')
+    }
+    expect((await sync(p, admin)).body).toMatchObject({ status: 'paid', changed: false })
+    expect((await request(app).post(`${api}/admin/payments/asal/sync`).set(as(admin))).status).toBe(404)
+    expect((await sync(p, sayz)).status).toBe(403)
   })
 })
