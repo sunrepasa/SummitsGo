@@ -1,10 +1,11 @@
 import { badgeCatalog } from '../data/badgeCatalog'
 
 // mengembalikan hanya lencana yang sudah didapat, masing-masing di tingkat tertingginya.
+// ctx: status akun pemilik lencana ({ isPro }) untuk lencana yang tidak berasal dari pendakian.
 // Lencana yang tingkatnya belum punya gambar dilewati: belum ada tampilan yang layak untuknya.
-export function getEarnedBadges(stats) {
+export function getEarnedBadges(stats, ctx = {}) {
   return badgeCatalog.flatMap((badge) => {
-    const value = badge.metric(stats)
+    const value = badge.metric(stats, ctx)
     const reached = badge.tiers.filter((t) => value >= t.min)
     if (reached.length === 0) return []
 

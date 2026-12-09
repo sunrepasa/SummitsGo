@@ -143,7 +143,7 @@ export default function EditProfileModal({ onClose, stats }) {
     setSocials((s) => ({ ...s, [key]: transform(e.target.value) }))
   const setShow = (key) => (on) => setDisplay((d) => ({ ...d, [key]: on }))
 
-  const earned = stats ? getEarnedBadges(stats) : null
+  const earned = stats ? getEarnedBadges(stats, { isPro: Boolean(user.isPro) }) : null
   // lencana yang sedang dipilih (atau otomatis lima pertama bila belum pernah memilih)
   const shownBadges = earned ? selectDisplayedBadges(earned, display.shownBadges) : []
   const shownIds = shownBadges.map((b) => b.id)

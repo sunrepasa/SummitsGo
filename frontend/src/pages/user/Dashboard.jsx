@@ -113,7 +113,8 @@ function RecentLogbooks({ state }) {
 }
 
 function BadgesCard({ stats }) {
-  const badges = stats ? getEarnedBadges(stats) : []
+  const { isPro } = useAuth()
+  const badges = stats ? getEarnedBadges(stats, { isPro }) : []
   if (badges.length === 0) return null
   return (
     <Card title="Lencana Saya" action={seeAll('/profile')}>

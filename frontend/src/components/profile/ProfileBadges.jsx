@@ -4,11 +4,11 @@ import BadgePopover from './BadgePopover'
 import { getEarnedBadges, selectDisplayedBadges } from '../../utils/badges'
 import { popoverPosition } from '../../utils/popoverPosition'
 
-export default function ProfileBadges({ stats, shown = null }) {
+export default function ProfileBadges({ stats, shown = null, isPro = false }) {
   const [active, setActive] = useState(null)
   if (!stats) return null
 
-  const badges = selectDisplayedBadges(getEarnedBadges(stats), shown)
+  const badges = selectDisplayedBadges(getEarnedBadges(stats, { isPro }), shown)
   if (badges.length === 0) return null
 
   const toggle = (badge) => (e) => {

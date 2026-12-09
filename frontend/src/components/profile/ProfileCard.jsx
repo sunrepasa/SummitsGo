@@ -84,7 +84,7 @@ export default function ProfileCard({ user, stats, onEdit, onShare }) {
 
       <ProfileLinks profile={profile} />
 
-      <ProfileBadges stats={stats} shown={display.shownBadges} />
+      <ProfileBadges stats={stats} shown={display.shownBadges} isPro={Boolean(user.isPro)} />
 
       {joined && (
         <p className="mt-3 flex items-center justify-center gap-1 text-[11px] text-mute">

@@ -4,7 +4,8 @@ const fmt = (n) => n.toLocaleString('id-ID')
 
 // Untuk menambah lencana, tambahkan satu objek di bawah.
 // tiers harus urut dari terendah ke tertinggi, karena tingkat berikutnya dibaca dari urutan ini.
-// metric membaca statistik dari getLogbookStats; hanya pendakian terverifikasi yang dihitung.
+// metric(stats, ctx) membaca statistik dari getLogbookStats (hanya pendakian terverifikasi yang dihitung);
+// ctx berisi status akun ({ isPro }) untuk lencana yang tidak berasal dari pendakian.
 // image: file gambar tingkat itu di public/badges. Lencana yang tingkatnya belum punya gambar belum ditampilkan
 // (tidak muncul di profil maupun galeri pilihan) walau syaratnya sudah terpenuhi.
 // Untuk memasang gambar baru: taruh file di public/badges lalu isi IMAGES di bawah.
@@ -19,6 +20,7 @@ const categoryTiers = (slug) =>
 
 // gambar yang sudah tersedia
 const IMAGES = {
+  pro: '/badges/pro.webp',
   rookie: '/badges/rookie.webp',
   'beginner-1': '/badges/beginner-1.webp',
   'beginner-2': '/badges/beginner-2.webp',
@@ -40,6 +42,15 @@ const trips = (value) => `${value} pendakian`
 const mountainsCount = (value) => `${value} gunung`
 
 export const badgeCatalog = [
+  {
+    // selama paket Pro aktif; hilang lagi saat Pro berakhir (lencana tidak disimpan, selalu dihitung ulang)
+    id: 'pro',
+    name: 'Pro',
+    metric: (_stats, ctx) => (ctx.isPro ? 1 : 0),
+    describe: () => 'berlangganan SummitsGo Pro dan ikut mendukung pengembangan aplikasi',
+    format: () => 'Pro aktif',
+    tiers: [{ min: 1, tierName: '', image: IMAGES.pro }],
+  },
   {
     id: 'rookie',
     name: 'Rookie',
