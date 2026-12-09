@@ -122,8 +122,13 @@ body {
    Navigasi (sidebar, bottom nav, header) berada di luar .page-view sehingga tetap diam. */
 .page-view { view-transition-name: page; }
 
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; }
+/* bagian di luar isi halaman (navigasi, header) tidak dianimasikan: potret lamanya disembunyikan dan
+   yang baru tampil apa adanya. Tanpa ini browser menumpuk keduanya dengan mix-blend-mode plus-lighter
+   sehingga navigasi tampak berkedip terang. */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(page),
+::view-transition-new(page) { mix-blend-mode: normal; }
 ::view-transition-group(page) { animation-duration: .34s; animation-timing-function: var(--ease-out-soft); }
 ::view-transition-old(page) { animation: vt-fade-out .16s ease-in both; }
 ::view-transition-new(page) { animation: vt-fade-in .3s var(--ease-out-soft) both; }
