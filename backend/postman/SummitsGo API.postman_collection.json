@@ -6905,6 +6905,1096 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "J. Cuaca, Foto & Tambahan Des 2026",
+			"description": "Tambahan setelah Fase 9: cuaca BMKG, pemilih wilayah, foto GridFS + unggah sampul gunung, tarik peringatan, pembayaran Core API (detail, batal, sinkron), dan batasan akun Admin. Jalankan H9 #114 dulu (mengisi userIdAdmin) dan login Admin (tokenAdmin) + sayz (token).",
+			"item": [
+				{
+					"name": "#130 Cuaca Gunung Batur",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const r = pm.response.json()",
+									"pm.test('Sumber BMKG', () => pm.expect(r.source).to.eql('BMKG'))",
+									"pm.test('days dan alerts berupa daftar', () => { pm.expect(r.days).to.be.an('array'); pm.expect(r.alerts).to.be.an('array') })",
+									"console.log(r.available ? `Cuaca ${r.place}: ${r.days.length} hari` : 'Lokasi cuaca belum diatur Admin (available: false)')"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/batur/weather",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"batur",
+								"weather"
+							]
+						},
+						"description": "Tamu boleh. available false bila Admin belum memilih desa BMKG untuk gunung ini; 502 WEATHER_UNAVAILABLE bila BMKG sedang tidak bisa dihubungi.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#131 Cuaca Gunung Tidak Ada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/mountains/tidak-ada/weather",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"mountains",
+								"tidak-ada",
+								"weather"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#132 Daftar Provinsi (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const list = pm.response.json()",
+									"pm.test('Ada provinsi', () => pm.expect(list.length).to.be.above(30))",
+									"const bali = list.find((p) => p.name.toLowerCase().includes('bali'))",
+									"pm.test('Bali ada', () => pm.expect(bali).to.be.ok)",
+									"if (bali) pm.collectionVariables.set('regionProvince', bali.code)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/regions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"regions"
+							]
+						},
+						"description": "Data wilayah dari wilayah.id (kode Kemendagri, sama dengan BMKG), disimpan di memori 24 jam.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#133 Kabupaten di Provinsi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const list = pm.response.json()",
+									"pm.test('Ada kabupaten', () => pm.expect(list.length).to.be.above(0))",
+									"pm.collectionVariables.set('regionRegency', list[0].code)",
+									"console.log('Dipakai:', list[0].name)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/regions?parent={{regionProvince}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"regions"
+							],
+							"query": [
+								{
+									"key": "parent",
+									"value": "{{regionProvince}}"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#134 Kecamatan di Kabupaten",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const list = pm.response.json()",
+									"pm.collectionVariables.set('regionDistrict', list[0].code)",
+									"console.log('Dipakai:', list[0].name)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/regions?parent={{regionRegency}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"regions"
+							],
+							"query": [
+								{
+									"key": "parent",
+									"value": "{{regionRegency}}"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#135 Desa di Kecamatan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const list = pm.response.json()",
+									"pm.test('Kode desa 4 bagian', () => pm.expect(list[0].code).to.match(/^\\d{2}\\.\\d{2}\\.\\d{2}\\.\\d{4}$/))",
+									"pm.collectionVariables.set('regionVillage', list[0].code)",
+									"console.log('Dipakai:', list[0].name, list[0].code)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/regions?parent={{regionDistrict}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"regions"
+							],
+							"query": [
+								{
+									"key": "parent",
+									"value": "{{regionDistrict}}"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#136 Kode Wilayah Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Kode VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/regions?parent=abc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"regions"
+							],
+							"query": [
+								{
+									"key": "parent",
+									"value": "abc"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#137 Pratinjau Cuaca Desa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 atau 404', () => pm.expect([200, 404]).to.include(pm.response.code))",
+									"if (pm.response.code === 200) pm.test('Ada prakiraan', () => pm.expect(pm.response.json().days.length).to.be.above(0))",
+									"else console.log('BMKG belum punya prakiraan untuk desa ini; di Kelola Gunung pilih desa lain')"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/weather/preview?adm4={{regionVillage}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"weather",
+								"preview"
+							],
+							"query": [
+								{
+									"key": "adm4",
+									"value": "{{regionVillage}}"
+								}
+							]
+						},
+						"description": "Dipakai pemilih lokasi di Kelola Gunung untuk memastikan desa dikenal BMKG sebelum disimpan. Menyimpannya ke gunung lewat Edit Gunung (field weather: { adm4, place }).",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#138 Pratinjau Kode Format Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/weather/preview?adm4=51.06",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"weather",
+								"preview"
+							],
+							"query": [
+								{
+									"key": "adm4",
+									"value": "51.06"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#139 Unggah Foto Sampul Gunung",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const r = pm.response.json()",
+									"pm.test('URL foto GridFS', () => pm.expect(r.url).to.match(/\\/api\\/v1\\/photos\\/[0-9a-f]{24}\\.(jpg|png|webp)$/))",
+									"pm.collectionVariables.set('coverUrl', r.url)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/mountains/cover",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"mountains",
+								"cover"
+							]
+						},
+						"description": "Body form-data: key photo (File), pilih gambar JPG/PNG/WEBP maks 5 MB. Foto baru dipakai setelah Edit Gunung disimpan dengan cover = url ini; foto lama yang diganti ikut dihapus.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "photo",
+									"type": "file",
+									"src": []
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#140 Buka Foto",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Berupa gambar', () => pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\\//))",
+									"pm.test('Cache 1 tahun', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('immutable'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{coverUrl}}",
+							"host": [
+								"{{coverUrl}}"
+							]
+						},
+						"description": "Semua foto (logbook, sampul gunung, slide promosi) disimpan di MongoDB GridFS dan dilayani lewat GET /photos/:file.",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#141 Unggah Sampul Tanpa Berkas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))",
+									"pm.test('Kode VALIDATION_ERROR', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/mountains/cover",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"mountains",
+								"cover"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#142 Unggah Sampul Pakai Token Biasa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 403', () => pm.response.to.have.status(403))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/mountains/cover",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"mountains",
+								"cover"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#143 Foto Tidak Ada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/photos/000000000000000000000000.png",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"photos",
+								"000000000000000000000000.png"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#144 Beri Peringatan Uji ke sayz",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const w = pm.response.json().warnings",
+									"pm.collectionVariables.set('warningAt', w[w.length - 1].createdAt)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							]
+						},
+						"description": "userIdAdmin diisi #114. Peringatan ini langsung ditarik di #145.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"other\",\n  \"note\": \"Uji tarik peringatan dari Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#145 Tarik Peringatan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const at = pm.collectionVariables.get('warningAt')",
+									"pm.test('Peringatan hilang dari riwayat', () => pm.expect(pm.response.json().warnings.map((w) => w.createdAt)).to.not.include(at))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings?at={{warningAt}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							],
+							"query": [
+								{
+									"key": "at",
+									"value": "{{warningAt}}"
+								}
+							]
+						},
+						"description": "Peringatan dikenali dari createdAt-nya. Pengguna menerima notifikasi account_warning_revoked.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#146 Tarik Peringatan Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 404', () => pm.response.to.have.status(404))",
+									"pm.test('Kode WARNING_NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('WARNING_NOT_FOUND'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings?at={{warningAt}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							],
+							"query": [
+								{
+									"key": "at",
+									"value": "{{warningAt}}"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#147 Tarik Peringatan Waktu Salah",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 400', () => pm.response.to.have.status(400))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/users/{{userIdAdmin}}/warnings?at=kemarin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"users",
+								"{{userIdAdmin}}",
+								"warnings"
+							],
+							"query": [
+								{
+									"key": "at",
+									"value": "kemarin"
+								}
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#148 Checkout Pro QRIS",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201', () => pm.response.to.have.status(201))",
+									"const r = pm.response.json()",
+									"pm.collectionVariables.set('paymentIdCore', r.paymentId)",
+									"console.log(r.payment ? 'Core API: ' + r.payment.instructions.type : 'Cadangan Snap: ' + r.redirectUrl)"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/checkout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"checkout"
+							]
+						},
+						"description": "method: qris | bca_va | bni_va | bri_va | permata_va | mandiri_bill. Tanpa method = halaman Snap. Bila kunci Midtrans tidak boleh memakai Core API, backend otomatis memakai Snap (redirectUrl terisi, payment kosong).",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_30\",\n  \"method\": \"qris\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#149 Detail Pembayaran",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Masih menunggu', () => pm.expect(pm.response.json().status).to.eql('pending'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/payments/{{paymentIdCore}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"payments",
+								"{{paymentIdCore}}"
+							]
+						},
+						"description": "Sekaligus mencocokkan status ke Midtrans (paling sering sekali per 8 detik), karena webhook tidak bisa menjangkau localhost.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#150 Sinkron Status (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"const r = pm.response.json()",
+									"pm.test('Ada previousStatus dan changed', () => { pm.expect(r.previousStatus).to.be.a('string'); pm.expect(r.changed).to.be.a('boolean') })"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/payments/{{paymentIdCore}}/sync",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"payments",
+								"{{paymentIdCore}}",
+								"sync"
+							]
+						},
+						"description": "Untuk pembayaran nyangkut. 502 PAYMENT_FAILED bila Midtrans tidak bisa dihubungi.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#151 Batalkan Pembayaran",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200', () => pm.response.to.have.status(200))",
+									"pm.test('Status bukan pending lagi', () => pm.expect(pm.response.json().status).to.not.eql('pending'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/payments/{{paymentIdCore}}/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"payments",
+								"{{paymentIdCore}}",
+								"cancel"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#152 Batalkan Pembayaran Lagi",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409', () => pm.response.to.have.status(409))",
+									"pm.test('Kode NOT_PENDING', () => pm.expect(pm.response.json().code).to.eql('NOT_PENDING'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/payments/{{paymentIdCore}}/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"payments",
+								"{{paymentIdCore}}",
+								"cancel"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "#153 Checkout Pakai Token Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 403', () => pm.response.to.have.status(403))",
+									"pm.test('Kode FORBIDDEN', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN'))"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/billing/checkout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"billing",
+								"checkout"
+							]
+						},
+						"description": "Akun Admin tidak bisa membeli Pro, mempublikkan profil/logbook, atau menghapus akunnya sendiri (semua 403).",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"plan\": \"pro_30\",\n  \"method\": \"qris\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [
@@ -7062,6 +8152,34 @@
 		},
 		{
 			"key": "promoIdClick",
+			"value": ""
+		},
+		{
+			"key": "regionProvince",
+			"value": ""
+		},
+		{
+			"key": "regionRegency",
+			"value": ""
+		},
+		{
+			"key": "regionDistrict",
+			"value": ""
+		},
+		{
+			"key": "regionVillage",
+			"value": ""
+		},
+		{
+			"key": "coverUrl",
+			"value": ""
+		},
+		{
+			"key": "warningAt",
+			"value": ""
+		},
+		{
+			"key": "paymentIdCore",
 			"value": ""
 		}
 	]
