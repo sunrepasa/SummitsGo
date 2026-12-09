@@ -67,6 +67,19 @@ Database tetap **MongoDB Atlas**. Foto (logbook, promosi) juga disimpan di Mongo
 
 ## 5. Midtrans
 
+Kunci Server Midtrans punya izin per produk. Backend memanggil Snap (buat transaksi), Core API
+`/charge` dan `/status`, serta `/cancel`, jadi kunci yang dipakai harus punya izin:
+
+| Izin | Pilihan |
+|---|---|
+| Snap Checkout | Tulis |
+| API Inti | Tulis |
+| Batalkan transaksi | Tulis |
+| Lainnya (Tautan Pembayaran, Penagihan, Langganan, Kedaluwarsa, Pengembalian dana, Saldo) | Tidak ada |
+
+Kunci tanpa izin API Inti membuat `/charge` dibalas 403 `Access denied` (pembayaran jatuh ke Snap).
+Client Key tidak dipakai SummitsGo.
+
 - Webhook kini bisa sampai karena backend punya alamat publik. `MIDTRANS_NOTIFICATION_URL`
   dikirim di setiap transaksi, jadi **Payment Notification URL** di dashboard Midtrans boleh
   dikosongkan atau diisi alamat yang sama.
