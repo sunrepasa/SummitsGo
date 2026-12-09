@@ -79,7 +79,7 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
     <nav
       aria-label="Menu admin"
       onDoubleClick={onDoubleClick}
-      className={`group/side sticky top-0 z-25 hidden h-screen shrink-0 select-none bg-stone py-3.5 pl-3.5 transition-[width] duration-300 lg:flex ${EASE}`}
+      className={`vt-nav-side group/side sticky top-0 z-25 hidden h-screen shrink-0 select-none bg-stone py-3.5 pl-3.5 transition-[width] duration-300 lg:flex ${EASE}`}
       style={{ width: collapsed ? 96 : 316 }}
     >
       <div ref={profileRef} className="relative z-2 flex w-[72px] shrink-0 flex-col items-center gap-1.5 rounded-[26px] bg-pine-deep pb-4 pt-[18px] shadow-[0_10px_26px_rgba(20,40,34,.22)]">
@@ -163,7 +163,7 @@ export default function AdminSidebar({ user, pending, collapsed, onToggle, onPas
           Admin
           <span className="rounded-full border border-[#CFE0CC] bg-white/70 px-2 py-0.5 text-[10px] font-semibold text-pine-deep">SummitsGo</span>
         </h2>
-        <div className="-mr-[18px] min-h-0 flex-1 overflow-y-auto pr-[18px] [scrollbar-width:thin]">
+        <div className="-mr-[18px] min-h-0 flex-1 overflow-y-auto pr-[18px]">
           {ADMIN_NAV.map((g) => {
             const Icon = g.icon
             const on = g.key === current

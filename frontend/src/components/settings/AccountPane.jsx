@@ -9,7 +9,7 @@ import { useSignOut } from '../../hooks/useSignOut'
 import { formatDateRange } from '../../utils/date'
 
 export default function AccountPane() {
-  const { user } = useAuth()
+  const { user, role } = useAuth()
   const signOut = useSignOut()
   const toast = useToast()
   const [deleting, setDeleting] = useState(false)
@@ -50,6 +50,12 @@ export default function AccountPane() {
         </SettingRow>
       </SettingsCard>
 
+      {role === 'admin' ? (
+        <p className="mt-3 rounded-[14px] border border-line bg-paper px-4 py-3 text-[12px] leading-relaxed text-mute">
+          Akun Admin tidak bisa dihapus dari sini, supaya panel Admin tidak terkunci. Paket Pro dan pengaturan
+          privasi juga hanya berlaku untuk akun pengguna.
+        </p>
+      ) : (
       <SettingsCard title="Zona Berbahaya" danger>
         <SettingRow title="Hapus Akun" desc="Seluruh data akunmu akan dihapus dan tidak bisa dikembalikan.">
           <button
@@ -61,6 +67,7 @@ export default function AccountPane() {
           </button>
         </SettingRow>
       </SettingsCard>
+      )}
 
       {deleting && (
         <DeleteAccountDialog

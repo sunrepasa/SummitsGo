@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Toggle from '../ui/Toggle'
 import { APP_VERSION } from './AboutPane'
 import { useProfileVisibility } from '../../hooks/useProfileVisibility'
+import { useAuth } from '../../context/AuthContext'
 
 function Group({ label, children }) {
   return (
@@ -30,15 +31,19 @@ function LinkRow({ to, title, sub }) {
 // daftar pengaturan khusus mobile; di desktop diganti SettingsSidebar
 export default function SettingsMenu({ onLogout }) {
   const { isPublic, saving, change } = useProfileVisibility()
+  const { role } = useAuth()
+  // Paket Pro dan Privasi hanya untuk akun pengguna
+  const userOnly = role !== 'admin'
 
   return (
     <div className="md:hidden">
       <Group label="Akun">
         <LinkRow to="/settings/account" title="Informasi Akun" sub="Email, username, tanggal bergabung" />
         <LinkRow to="/settings/security" title="Keamanan" sub="Kata sandi" />
-        <LinkRow to="/settings/plan" title="Paket Pro" sub="Status paket, upgrade, riwayat pembayaran" />
+        {userOnly && <LinkRow to="/settings/plan" title="Paket Pro" sub="Status paket, upgrade, riwayat pembayaran" />}
       </Group>
 
+      {userOnly && (
       <Group label="Privasi">
         <div className={rowClass}>
           <div>
@@ -53,6 +58,7 @@ export default function SettingsMenu({ onLogout }) {
           sub="Pilih entri yang muncul di profil publik"
         />
       </Group>
+      )}
 
       <Group label="Lainnya">
         <LinkRow to="/settings/help" title="Bantuan & Dukungan" />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, ClipboardList, Clock, Images, LayoutTemplate, Map as MapIcon, QrCode, Sparkles, Users } from 'lucide-react'
 import BackTopBar from '../../components/layout/BackTopBar'
 import ErrorNote from '../../components/ui/ErrorNote'
@@ -53,7 +53,14 @@ function Faq() {
 
 // Halaman Upgrade ke Pro: keuntungan, pilihan paket, dan pembayaran lewat Midtrans.
 // Status Pro, pemakaian, dan riwayat pembayaran tetap di Pengaturan › Paket Pro.
+// Paket Pro hanya untuk akun pengguna; Admin diarahkan ke Pengaturan
 export default function UpgradePro() {
+  const { role } = useAuth()
+  if (role === 'admin') return <Navigate to="/settings" replace />
+  return <UpgradeProPage />
+}
+
+function UpgradeProPage() {
   const { isLoggedIn, isPro, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

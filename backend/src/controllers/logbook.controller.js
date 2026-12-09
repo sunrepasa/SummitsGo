@@ -166,6 +166,8 @@ const photoLimit = () => new AppError(`Maksimal ${MAX_PHOTOS} foto per entri`, '
 // PATCH /logbooks/:id/visibility — publik/privat. Slug dibuat sekali saat pertama dipublikkan.
 export async function setVisibility(req, res) {
   const { isPublic } = req.valid.body
+  // sama dengan profil: logbook Admin tidak ikut moderasi Entri Publik
+  if (isPublic && req.user.role === 'admin') throw new AppError('Logbook akun Admin tidak bisa dipublikkan', 'FORBIDDEN', 403)
   const doc = await findOwnEntry(req.params.id, req.user.id)
 
   // entri yang disembunyikan Admin tetap boleh diprivatkan, tetapi hanya Admin yang bisa menampilkannya lagi

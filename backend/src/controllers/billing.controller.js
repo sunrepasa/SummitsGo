@@ -35,6 +35,8 @@ const newOrderId = () => `SG-${Date.now().toString(36)}-${crypto.randomBytes(4).
 // Tanpa method: halaman bayar Midtrans Snap (redirectUrl). Dengan method (qris, bca_va, ...): tagihan Core API
 // yang ditampilkan di halaman bayar SummitsGo sendiri (redirectUrl null, instruksi di payment).
 export async function checkout(req, res) {
+  // Paket Pro hanya untuk akun pengguna; pembelian dari akun Admin akan tercampur di laporan pendapatan
+  if (req.user.role === 'admin') throw new AppError('Paket Pro hanya bisa dibeli akun pengguna', 'FORBIDDEN', 403)
   const { plan, method } = req.valid.body
   const { price, label } = PLANS[plan]
   const user = await User.findById(req.user.id).select('name email').lean()

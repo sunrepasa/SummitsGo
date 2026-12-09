@@ -24,7 +24,7 @@ export default function TopProgress() {
   )
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px]">
+    <div aria-hidden="true" className="vt-progress pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px]">
       <div
         key={phase === 'loading' ? 'run' : 'rest'}
         className={`h-full origin-left bg-linear-to-r from-leaf to-[#A6DC8A] shadow-[0_0_10px_rgba(127,176,105,.7)] ${

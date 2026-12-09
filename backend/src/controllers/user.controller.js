@@ -25,6 +25,10 @@ export async function usernameAvailable(req, res) {
 // PATCH /users/me — ubah profil atau privasi. Hanya field yang dikirim yang diubah.
 export async function updateMe(req, res) {
   const body = req.valid.body
+  // profil Admin tidak ikut moderasi Entri Publik, jadi tidak boleh dipublikkan (memprivatkan tetap boleh)
+  if (req.user.role === 'admin' && body.isProfilePublic === true) {
+    throw new AppError('Profil akun Admin tidak bisa dipublikkan', 'FORBIDDEN', 403)
+  }
   const user = await User.findById(req.user.id).lean()
 
   const set = {}
@@ -80,6 +84,8 @@ export async function changePassword(req, res) {
 // dengan penulis "Pengguna SummitsGo" karena tetap berguna bagi pendaki lain.
 export async function deleteMe(req, res) {
   const userId = req.user.id
+  // akun Admin tidak bisa menghapus dirinya sendiri: bila itu Admin satu-satunya, panel Admin terkunci
+  if (req.user.role === 'admin') throw new AppError('Akun Admin tidak bisa dihapus dari pengaturan', 'FORBIDDEN', 403)
 
   // akun dihapus lebih dulu: bila langkah bersih-bersih di bawah gagal di tengah jalan, pengguna
   // tetap tidak bisa masuk lagi, dan sisa data (yang tidak lagi tertaut ke akun) tidak tampil di mana pun

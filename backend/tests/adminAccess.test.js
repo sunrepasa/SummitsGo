@@ -4,7 +4,7 @@ import Notification from '../src/models/Notification.js'
 import User from '../src/models/User.js'
 import { detectFlags } from '../src/utils/moderation.js'
 import { notify } from '../src/utils/notify.js'
-import { createAdmin, createUser } from './helpers/factory.js'
+import { createAdmin, createLogbook, createMountain, createUser } from './helpers/factory.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
 beforeAll(startDb)
@@ -89,5 +89,30 @@ describe('penanda "Perlu dicek"', () => {
     ['Open trip murah tiap minggu', ['promo']],
   ])('%s → %j', (text, flags) => {
     expect(detectFlags(text)).toEqual(flags)
+  })
+})
+
+describe('fitur pengaturan yang tidak berlaku untuk Admin', () => {
+  test('Admin tidak bisa membeli Pro, mempublikkan profil/logbook, atau menghapus akunnya', async () => {
+    const admin = await createAdmin()
+    const auth = { Authorization: `Bearer ${admin.token}` }
+    const mountain = await createMountain()
+    const entry = await createLogbook(admin.user, mountain)
+
+    const buy = await request(app).post('/api/v1/billing/checkout').set(auth).send({ plan: 'pro_30' })
+    expect([buy.status, buy.body.code]).toEqual([403, 'FORBIDDEN'])
+
+    const pub = await request(app).patch('/api/v1/users/me').set(auth).send({ isProfilePublic: true })
+    expect([pub.status, pub.body.code]).toEqual([403, 'FORBIDDEN'])
+    // memprivatkan tetap boleh
+    const priv = await request(app).patch('/api/v1/users/me').set(auth).send({ isProfilePublic: false })
+    expect(priv.status).toBe(200)
+
+    const log = await request(app).patch(`/api/v1/logbooks/${entry._id}/visibility`).set(auth).send({ isPublic: true })
+    expect([log.status, log.body.code]).toEqual([403, 'FORBIDDEN'])
+
+    const del = await request(app).delete('/api/v1/users/me').set(auth)
+    expect([del.status, del.body.code]).toEqual([403, 'FORBIDDEN'])
+    expect(await User.exists({ _id: admin.user._id })).toBeTruthy()
   })
 })
