@@ -1,12 +1,19 @@
+import qrisLogo from '../assets/payments/qris.svg'
+import bcaLogo from '../assets/payments/bca.svg'
+import bniLogo from '../assets/payments/bni.svg'
+import briLogo from '../assets/payments/bri.svg'
+import mandiriLogo from '../assets/payments/mandiri.svg'
+import permataLogo from '../assets/payments/permata.svg'
+
 // Metode bayar Core API yang didukung backend (POST /billing/checkout { method }).
-// color = warna penanda bank (hanya hiasan; nama bank selalu ditulis).
+// logo = logo resmi (SVG domain publik dari Wikimedia Commons); color = cadangan bila logo gagal dimuat.
 export const PAYMENT_METHODS = [
-  { id: 'qris', label: 'QRIS', short: 'QRIS', desc: 'GoPay, OVO, DANA, ShopeePay, m-banking', color: '#1F3A2E' },
-  { id: 'bca_va', label: 'BCA Virtual Account', short: 'BCA', color: '#0060AF' },
-  { id: 'bni_va', label: 'BNI Virtual Account', short: 'BNI', color: '#F15A23' },
-  { id: 'bri_va', label: 'BRI Virtual Account', short: 'BRI', color: '#00529C' },
-  { id: 'mandiri_bill', label: 'Mandiri Bill Payment', short: 'Mandiri', color: '#003D79' },
-  { id: 'permata_va', label: 'Permata Virtual Account', short: 'Permata', color: '#2E8B57' },
+  { id: 'qris', label: 'QRIS', short: 'QRIS', desc: 'GoPay, OVO, DANA, ShopeePay, m-banking', color: '#1F3A2E', logo: qrisLogo },
+  { id: 'bca_va', label: 'BCA Virtual Account', short: 'BCA', color: '#0060AF', logo: bcaLogo },
+  { id: 'bni_va', label: 'BNI Virtual Account', short: 'BNI', color: '#F15A23', logo: bniLogo },
+  { id: 'bri_va', label: 'BRI Virtual Account', short: 'BRI', color: '#00529C', logo: briLogo },
+  { id: 'mandiri_bill', label: 'Mandiri Bill Payment', short: 'Mandiri', color: '#003D79', logo: mandiriLogo },
+  { id: 'permata_va', label: 'Permata Virtual Account', short: 'Permata', color: '#2E8B57', logo: permataLogo },
 ]
 
 export const methodOf = (id) => PAYMENT_METHODS.find((m) => m.id === id) ?? null

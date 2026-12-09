@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { describeError } from '../../utils/errors'
 import { formatPrice } from '../../utils/mountainDetail'
+import PaymentLogo from '../../components/ui/PaymentLogo'
 import { methodLabel, methodOf, paymentSteps } from '../../utils/paymentMethods'
 
 const POLL_MS = 5000
@@ -59,17 +60,7 @@ function CopyButton({ value, label }) {
   )
 }
 
-function BankMark({ method }) {
-  const m = methodOf(method)
-  return (
-    <span
-      className="flex h-9 min-w-[58px] items-center justify-center rounded-lg px-2.5 font-heading text-[13px] font-bold text-white"
-      style={{ background: m?.color ?? '#1F3A2E' }}
-    >
-      {m?.short ?? 'Bank'}
-    </span>
-  )
-}
+const BankMark = ({ method }) => <PaymentLogo method={method} className="h-9 w-[70px]" />
 
 function QrBlock({ instructions, orderId }) {
   const canvasRef = useRef(null)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BadgeCheck, Check, ChevronDown, ClipboardList, Clock, Images, LayoutTemplate, Map as MapIcon, QrCode, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Check, ChevronDown, ClipboardList, Clock, Images, LayoutTemplate, Map as MapIcon, Sparkles, Users } from 'lucide-react'
 import BackTopBar from '../../components/layout/BackTopBar'
 import ErrorNote from '../../components/ui/ErrorNote'
 import { getMyPayments, getPlans, startPayment } from '../../api/billing'
@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { describeError } from '../../utils/errors'
 import { formatPrice } from '../../utils/mountainDetail'
+import PaymentLogo from '../../components/ui/PaymentLogo'
 import { PAYMENT_METHODS, methodLabel } from '../../utils/paymentMethods'
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
@@ -272,9 +273,7 @@ function UpgradeProPage() {
                       method === m.id ? 'border-pine bg-[#F3F8F0]' : 'border-line hover:border-[#BFD3B5]'
                     }`}
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-pine text-white">
-                      <QrCode size={18} />
-                    </span>
+                    <PaymentLogo method="qris" className="h-9 w-[64px] rounded-xl" />
                     <span className="min-w-0 flex-1">
                       <b className="block text-[13px]">QRIS</b>
                       <span className="text-[11px] text-mute">{m.desc}</span>
@@ -296,9 +295,10 @@ function UpgradeProPage() {
                         method === m.id ? 'border-pine bg-[#F3F8F0]' : 'border-line hover:border-[#BFD3B5]'
                       }`}
                     >
-                      <span className="h-1.5 w-6 rounded-full" style={{ background: m.color }} />
-                      <b className="text-[12px]">{m.short}</b>
-                      <span className="text-[9.5px] text-mute">{m.id === 'mandiri_bill' ? 'Bill' : 'VA'}</span>
+                      <PaymentLogo method={m.id} className="h-7 w-full border-0 bg-transparent" imgClassName="max-h-[70%]" />
+                      <span className="text-[10px] text-mute">
+                        {m.short} {m.id === 'mandiri_bill' ? 'Bill' : 'VA'}
+                      </span>
                     </button>
                   ))}
                 </div>
