@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
-import { Field, Input, PrefixInput } from '../ui/FormControls'
+import { Field, Input, PasswordInput, PrefixInput } from '../ui/FormControls'
+import PasswordStrength, { MatchHint } from '../ui/PasswordStrength'
 import { FormError, SubmitButton, SwitchPrompt } from './AuthParts'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -8,7 +9,7 @@ import { registerRequest } from '../../api/auth'
 import { requestErrorMessage } from '../../utils/accountReasons'
 import { useUsernameCheck } from '../../hooks/useUsernameCheck'
 import { normalizeUsername, validateUsername } from '../../utils/username'
-import { PASSWORD_MIN } from '../../utils/auth'
+import { newPasswordProblem } from '../../utils/passwordStrength'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NAME_MAX = 50
@@ -47,7 +48,7 @@ function UsernameFeedback({ feedback, onRetry }) {
 export default function RegisterForm({ onSwitch }) {
   const { login } = useAuth()
   const toast = useToast()
-  const [form, setForm] = useState({ name: '', username: '', email: '', password: '' })
+  const [form, setForm] = useState({ name: '', username: '', email: '', password: '', confirm: '' })
   const [showErrors, setShowErrors] = useState(false)
   // nilai yang ditolak server saat mendaftar (misalnya baru saja diambil orang lain)
   const [rejected, setRejected] = useState({ username: '', email: '' })
@@ -73,13 +74,15 @@ export default function RegisterForm({ onSwitch }) {
         : emailRejected
           ? 'Email sudah terdaftar'
           : '',
-    password: !form.password
-      ? 'Kata sandi wajib diisi'
-      : form.password.length < PASSWORD_MIN
-        ? `Minimal ${PASSWORD_MIN} karakter`
-        : '',
+    password: newPasswordProblem(form.password),
+    confirm: !form.confirm ? 'Ulangi kata sandi' : form.confirm !== form.password ? 'Kata sandi tidak sama' : '',
   }
   const errors = showErrors || emailRejected ? problems : {}
+  // konfirmasi diperiksa langsung begitu panjangnya menyamai kata sandi, tanpa menunggu tombol Daftar
+  const confirmError =
+    errors.confirm ||
+    (form.confirm && form.confirm.length >= form.password.length && form.confirm !== form.password ? 'Kata sandi tidak sama' : '')
+  const confirmOk = Boolean(form.confirm) && form.confirm === form.password
   const hasProblems = Object.values(problems).some(Boolean)
 
   let feedback
@@ -165,14 +168,31 @@ export default function RegisterForm({ onSwitch }) {
       </Field>
 
       <Field label="Kata Sandi" htmlFor="reg-password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="reg-password"
-          type="password"
           value={form.password}
           onChange={set('password')}
-          placeholder={`Minimal ${PASSWORD_MIN} karakter`}
+          placeholder="Buat kata sandi"
           autoComplete="new-password"
+          aria-describedby="reg-password-strength"
           aria-invalid={Boolean(errors.password)}
+        />
+        <PasswordStrength id="reg-password-strength" value={form.password} />
+      </Field>
+
+      <Field
+        label="Ulangi Kata Sandi"
+        htmlFor="reg-confirm"
+        error={confirmError}
+        hint={confirmOk ? <MatchHint /> : ''}
+      >
+        <PasswordInput
+          id="reg-confirm"
+          value={form.confirm}
+          onChange={set('confirm')}
+          placeholder="Ketik ulang kata sandi"
+          autoComplete="new-password"
+          aria-invalid={Boolean(confirmError)}
         />
       </Field>
 

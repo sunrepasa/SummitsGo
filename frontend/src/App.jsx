@@ -36,8 +36,11 @@ import AdminPayments from './pages/admin/AdminPayments'
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+      {/* satu rute induk: AuthPage tetap terpasang saat pindah Masuk ↔ Daftar, jadi formnya bisa beranimasi */}
+      <Route element={<AuthPage />}>
+        <Route path="/login" element={null} />
+        <Route path="/register" element={null} />
+      </Route>
       {/* peta layar penuh tanpa navigasi, dan terbuka untuk guest */}
       <Route path="/mountain/:id/map" element={<MapPage />} />
 

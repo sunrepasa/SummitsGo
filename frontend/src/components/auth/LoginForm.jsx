@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Field, Input } from '../ui/FormControls'
+import { Field, Input, PasswordInput } from '../ui/FormControls'
 import { FormError, SubmitButton, SwitchPrompt } from './AuthParts'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -68,9 +68,8 @@ export default function LoginForm({ onSwitch }) {
       </Field>
 
       <Field label="Kata Sandi" htmlFor="login-password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="login-password"
-          type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"

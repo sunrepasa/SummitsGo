@@ -51,7 +51,10 @@ function toPublicUser(user) {
 export async function getPublicProfile(req, res) {
   const user = await User.findOne({ username: String(req.params.username).toLowerCase() }).lean()
   // akun nonaktif menyembunyikan profil dan entri publiknya otomatis (Revisi SRS 3.2)
-  if (!user || !user.isProfilePublic || closedByAdmin(user)) throw new AppError('Profil tidak ditemukan', 'NOT_FOUND', 404)
+  // akun Admin tidak punya profil publik (tidak ikut moderasi Entri Publik), walau datanya masih isProfilePublic
+  if (!user || user.role === 'admin' || !user.isProfilePublic || closedByAdmin(user)) {
+    throw new AppError('Profil tidak ditemukan', 'NOT_FOUND', 404)
+  }
 
   const docs = await Logbook.find({ user_id: user._id, ...PUBLIC_ENTRY }).sort({ startDate: -1, createdAt: -1 }).lean()
   const mountains = await mountainMap(docs)

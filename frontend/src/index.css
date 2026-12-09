@@ -128,7 +128,6 @@ body {
 .vt-nav-top { view-transition-name: nav-top; }
 .vt-nav-side { view-transition-name: nav-side; }
 .vt-nav-bottom { view-transition-name: nav-bottom; }
-.vt-nav-strip { view-transition-name: nav-strip; }
 .vt-progress { view-transition-name: top-progress; }
 
 ::view-transition-old(root),
@@ -141,12 +140,11 @@ html[data-nav='back']::view-transition-old(root) { animation: vt-out-right .2s e
 html[data-nav='back']::view-transition-new(root) { animation: vt-in-left .34s var(--ease-out-soft) both; }
 
 /* navigasi: tanpa animasi, potret lama disembunyikan, yang baru tampil langsung */
-::view-transition-group(nav-top), ::view-transition-group(nav-side), ::view-transition-group(nav-bottom),
-::view-transition-group(nav-strip), ::view-transition-group(top-progress) { animation: none; }
+::view-transition-group(nav-top), ::view-transition-group(nav-side), ::view-transition-group(nav-bottom), ::view-transition-group(top-progress) { animation: none; }
 ::view-transition-old(nav-top), ::view-transition-old(nav-side), ::view-transition-old(nav-bottom),
-::view-transition-old(nav-strip), ::view-transition-old(top-progress) { display: none; }
+::view-transition-old(top-progress) { display: none; }
 ::view-transition-new(nav-top), ::view-transition-new(nav-side), ::view-transition-new(nav-bottom),
-::view-transition-new(nav-strip), ::view-transition-new(top-progress) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(top-progress) { animation: none; mix-blend-mode: normal; }
 
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; transform: translateY(8px); } }
