@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, BadgeCheck, Check, ChevronDown, ClipboardList, Images, LayoutTemplate, Map as MapIcon, Sparkles, Users } from 'lucide-react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, BadgeCheck, Check, ChevronDown, ClipboardList, Clock, Images, LayoutTemplate, Map as MapIcon, QrCode, Sparkles, Users } from 'lucide-react'
 import BackTopBar from '../../components/layout/BackTopBar'
 import ErrorNote from '../../components/ui/ErrorNote'
-import { getPlans, startCheckout } from '../../api/billing'
+import { getMyPayments, getPlans, startPayment } from '../../api/billing'
 import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { describeError } from '../../utils/errors'
 import { formatPrice } from '../../utils/mountainDetail'
+import { PAYMENT_METHODS, methodLabel } from '../../utils/paymentMethods'
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
 
@@ -24,8 +25,8 @@ const amount = (v, unit) => (v == null ? 'Tanpa batas' : `${v} ${unit}`)
 const FAQ = [
   ['Apakah Pro diperpanjang otomatis?', 'Tidak. Pro adalah pass sekali bayar. Saat masa aktifnya habis, akunmu kembali ke paket Free sampai kamu membeli lagi.'],
   ['Kalau aku sudah Pro lalu membeli lagi?', 'Masa baru ditambahkan setelah tanggal berakhir Pro-mu sekarang, jadi tidak ada hari yang hilang.'],
-  ['Bagaimana cara bayarnya?', 'Setelah memilih paket, kamu diarahkan ke halaman pembayaran Midtrans. Selesai membayar, kamu dikembalikan ke SummitsGo.'],
-  ['Kapan Pro mulai aktif?', 'Otomatis setelah Midtrans mengonfirmasi pembayaran. Statusnya bisa dicek di Pengaturan › Paket Pro.'],
+  ['Bagaimana cara bayarnya?', 'Pilih QRIS (semua e-wallet dan m-banking) atau Virtual Account bank. Kode bayarnya tampil di SummitsGo dan bisa dibuka lagi dari Pengaturan › Paket Pro selama belum kedaluwarsa.'],
+  ['Kapan Pro mulai aktif?', 'Otomatis beberapa detik setelah pembayaran diterima, tanpa perlu mengirim bukti transfer.'],
 ]
 
 function Faq() {
@@ -57,8 +58,15 @@ export default function UpgradePro() {
   const navigate = useNavigate()
   const location = useLocation()
   const { data, error, loading, reload } = useAsync(getPlans, [])
-  const [picked, setPicked] = useState(null)
+  const [params] = useSearchParams()
+  const [picked, setPicked] = useState(() => params.get('plan'))
+  const [method, setMethod] = useState('qris')
   const [busy, setBusy] = useState(false)
+  // pembayaran yang belum selesai (mis. halaman bayar tertutup): ditawarkan untuk dilanjutkan
+  const history = useAsync(() => (isLoggedIn ? getMyPayments() : Promise.resolve([])), [isLoggedIn])
+  const unfinished = (history.data ?? []).find(
+    (p) => p.status === 'pending' && p.source === 'gateway' && (!p.expiresAt || new Date(p.expiresAt) > new Date()),
+  )
   const [buyError, setBuyError] = useState(null)
 
   const plans = data?.plans ?? []
@@ -77,8 +85,8 @@ export default function UpgradePro() {
     setBusy(true)
     setBuyError(null)
     try {
-      const { redirectUrl } = await startCheckout(selected.id)
-      window.location.assign(redirectUrl)
+      const { paymentId } = await startPayment(selected.id, method)
+      navigate(`/pay/${paymentId}`)
     } catch (err) {
       setBuyError(describeError(err, 'Pembayaran belum bisa dibuat. Coba lagi beberapa saat lagi.'))
       setBusy(false)
@@ -93,7 +101,7 @@ export default function UpgradePro() {
       className="relative w-full overflow-hidden rounded-2xl bg-pine px-5 py-3.5 font-heading text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(31,58,46,.25)] disabled:opacity-70"
     >
       <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-white/25 to-transparent" />
-      {busy ? 'Membuka pembayaran...' : `${isPro ? 'Perpanjang' : 'Upgrade'} · ${formatPrice(selected.price)}`}
+      {busy ? 'Membuat kode bayar...' : `${isPro ? 'Perpanjang' : 'Upgrade'} · ${formatPrice(selected.price)}`}
     </button>
   )
 
@@ -109,6 +117,24 @@ export default function UpgradePro() {
           <ArrowLeft size={15} />
           Kembali
         </button>
+
+        {unfinished && (
+          <Link
+            to={`/pay/${unfinished.id}`}
+            className="lift mb-4 flex animate-fade-up items-center gap-3 rounded-2xl border border-[#E9D9A8] bg-[#FBF5E4] px-4 py-3"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F3EBD3] text-[#7A5A1E]">
+              <Clock size={18} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-[13px]">Ada pembayaran yang belum selesai</b>
+              <span className="text-[11.5px] text-mute">
+                {unfinished.label} · {methodLabel(unfinished.method)} · {formatPrice(unfinished.amount)}
+              </span>
+            </span>
+            <span className="text-[12.5px] font-semibold text-[#7A5A1E]">Lanjutkan →</span>
+          </Link>
+        )}
 
         {/* hero */}
         <section className="relative animate-fade-up overflow-hidden rounded-[26px] bg-linear-to-br from-pine via-[#24473A] to-pine-deep px-5 py-7 text-white md:px-10 md:py-11">
@@ -213,6 +239,50 @@ export default function UpgradePro() {
                     </button>
                   )
                 })}
+              </div>
+              <h3 className="mb-2 mt-5 text-[13px] font-semibold">Metode bayar</h3>
+              <div role="radiogroup" aria-label="Metode bayar" className="space-y-2">
+                {PAYMENT_METHODS.filter((m) => m.id === 'qris').map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={method === m.id}
+                    onClick={() => setMethod(m.id)}
+                    className={`flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left ${
+                      method === m.id ? 'border-pine bg-[#F3F8F0]' : 'border-line hover:border-[#BFD3B5]'
+                    }`}
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-pine text-white">
+                      <QrCode size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block text-[13px]">QRIS</b>
+                      <span className="text-[11px] text-mute">{m.desc}</span>
+                    </span>
+                    <span className="rounded-full bg-leaf/25 px-2 py-0.5 text-[10px] font-bold text-pine-deep">Instan</span>
+                  </button>
+                ))}
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_METHODS.filter((m) => m.id !== 'qris').map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={method === m.id}
+                      aria-label={m.label}
+                      title={m.label}
+                      onClick={() => setMethod(m.id)}
+                      className={`flex flex-col items-center gap-1 rounded-xl border-2 px-1 py-2 ${
+                        method === m.id ? 'border-pine bg-[#F3F8F0]' : 'border-line hover:border-[#BFD3B5]'
+                      }`}
+                    >
+                      <span className="h-1.5 w-6 rounded-full" style={{ background: m.color }} />
+                      <b className="text-[12px]">{m.short}</b>
+                      <span className="text-[9.5px] text-mute">{m.id === 'mandiri_bill' ? 'Bill' : 'VA'}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="mt-4 hidden md:block">{cta}</div>
               <ErrorNote note={buyError} className="mt-3" />

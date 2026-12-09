@@ -18,19 +18,38 @@ afterAll(stopDb)
 const api = '/api/v1'
 const DAY = 24 * 60 * 60 * 1000
 const SERVER_KEY = 'SB-Mid-server-TIRUAN-UNTUK-TES'
-const originalCreate = midtrans.createTransaction
+const original = { ...midtrans }
 let snapCalls
+let chargeCalls
+let cancelCalls
+// status yang "dilaporkan" Midtrans tiruan per orderId; tidak ada = Midtrans belum mengenal order itu
+let gatewayStatus
 
 beforeEach(() => {
   env.midtrans.serverKey = SERVER_KEY
   snapCalls = []
+  chargeCalls = []
+  cancelCalls = []
+  gatewayStatus = {}
   midtrans.createTransaction = async (input) => {
     snapCalls.push(input)
     return { token: 'tok-tiruan', redirectUrl: `https://app.sandbox.midtrans.com/snap/v4/redirection/${input.orderId}` }
   }
+  midtrans.charge = async (input) => {
+    chargeCalls.push(input)
+    const instructions =
+      input.method === 'qris'
+        ? { type: 'qris', qrString: '00020101021226', qrUrl: 'https://api.sandbox.midtrans.com/v2/qris/x/qr-code' }
+        : { type: 'va', bank: 'bca', vaNumber: '12345678901' }
+    return { instructions, expiresAt: new Date(Date.now() + 30 * 60 * 1000) }
+  }
+  midtrans.getStatus = async (orderId) => gatewayStatus[orderId] ?? null
+  midtrans.cancel = async (orderId) => {
+    cancelCalls.push(orderId)
+  }
 })
 afterAll(() => {
-  midtrans.createTransaction = originalCreate
+  Object.assign(midtrans, original)
   env.midtrans.serverKey = ''
 })
 
@@ -48,6 +67,7 @@ function notification(payment, overrides = {}) {
   }
   return { ...body, signature_key: overrides.signature_key ?? signatureOf(body, SERVER_KEY) }
 }
+const settled = (payment) => ({ transaction_status: 'settlement', fraud_status: 'accept', gross_amount: `${payment.amount}.00` })
 const sendWebhook = (body) => request(app).post(`${api}/billing/webhook`).send(body)
 
 async function checkout(who, body = { plan: 'pro_30' }) {
@@ -61,6 +81,7 @@ describe('POST /billing/checkout', () => {
     const { res, payment } = await checkout(sayz, { plan: 'pro_365', amount: 1 })
     expect(res.status).toBe(201)
     expect(res.body).toEqual({ paymentId: expect.any(String), orderId: expect.stringMatching(/^SG-/), redirectUrl: expect.stringContaining('midtrans.com') })
+    expect(payment.redirectUrl).toBe(res.body.redirectUrl)
     expect(payment).toMatchObject({ plan: 'pro_365', amount: 149000, source: 'gateway', status: 'pending' })
     expect(snapCalls[0]).toMatchObject({ orderId: res.body.orderId, amount: 149000, customer: { name: 'Sayz', email: 'sayz@email.com' } })
   })
@@ -188,5 +209,86 @@ describe('Pengingat pro_expiring', () => {
     await User.updateOne({ _id: sayz.user._id }, { $set: { proUntil: new Date(Date.now() - DAY) } })
     await request(app).get(`${api}/notifications`).set(as(sayz))
     expect(await Notification.countDocuments({ type: 'pro_expiring' })).toBe(0)
+  })
+})
+
+describe('Halaman bayar SummitsGo (Core API)', () => {
+  test('checkout dengan method: tagihan QRIS dibuat, instruksi dan batas waktu disimpan', async () => {
+    const sayz = await createUser()
+    const { res, payment } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({
+      redirectUrl: null,
+      payment: { id: res.body.paymentId, method: 'qris', status: 'pending', amount: 19000, expiresAt: expect.any(String), instructions: { type: 'qris', qrString: expect.any(String) } },
+    })
+    expect(snapCalls).toHaveLength(0)
+    expect(chargeCalls[0]).toMatchObject({ method: 'qris', amount: 19000, orderId: payment.orderId })
+    expect(payment).toMatchObject({ method: 'qris', instructions: { type: 'qris' } })
+  })
+
+  test('method tidak dikenal 400', async () => {
+    const sayz = await createUser()
+    const { res } = await checkout(sayz, { plan: 'pro_30', method: 'ovo' })
+    expect(res.status).toBe(400)
+    expect(res.body.message).toBe('Metode bayar tidak dikenal')
+  })
+
+  test('GET /billing/payments/:id: bisa dibuka ulang; lunas di Midtrans → paid dan Pro aktif walau webhook tidak sampai', async () => {
+    const sayz = await createUser()
+    const { res: created, payment } = await checkout(sayz, { plan: 'pro_30', method: 'bca_va' })
+    const url = `${api}/billing/payments/${created.body.paymentId}`
+
+    const first = await request(app).get(url).set(as(sayz))
+    expect(first.status).toBe(200)
+    expect(first.body).toMatchObject({ status: 'pending', instructions: { type: 'va', vaNumber: '12345678901' } })
+
+    gatewayStatus[payment.orderId] = settled(payment)
+    // pengecekan berulang dalam 8 detik tidak menanyakan Midtrans lagi
+    expect((await request(app).get(url).set(as(sayz))).body.status).toBe('pending')
+    await Payment.updateOne({ _id: payment._id }, { $set: { checkedAt: new Date(Date.now() - 60000) } })
+    const paid = await request(app).get(url).set(as(sayz))
+    expect(paid.body).toMatchObject({ status: 'paid', instructions: null, periodEnd: expect.any(String) })
+    expect((await User.findById(sayz.user._id).lean()).proUntil.getTime()).toBeGreaterThan(Date.now() + 29.9 * DAY)
+  })
+
+  test('Snap: tautan bisa dibuka ulang; order yang tak pernah dibayar lewat 24 jam → expired', async () => {
+    const sayz = await createUser()
+    const { res: created, payment } = await checkout(sayz)
+    const url = `${api}/billing/payments/${created.body.paymentId}`
+    expect((await request(app).get(url).set(as(sayz))).body.instructions).toEqual({ type: 'snap', redirectUrl: created.body.redirectUrl })
+
+    await Payment.collection.updateOne({ _id: payment._id }, { $set: { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000), checkedAt: null } })
+    expect((await request(app).get(url).set(as(sayz))).body).toMatchObject({ status: 'expired', instructions: null })
+  })
+
+  test('pembayaran orang lain atau id asal 404', async () => {
+    const sayz = await createUser()
+    const rani = await createUser({ name: 'Rani', username: 'rani', email: 'rani@email.com' })
+    const { res } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    expect((await request(app).get(`${api}/billing/payments/${res.body.paymentId}`).set(as(rani))).status).toBe(404)
+    expect((await request(app).get(`${api}/billing/payments/asal`).set(as(sayz))).status).toBe(404)
+  })
+
+  test('cancel: tagihan dibatalkan di Midtrans dan ditandai failed; kedua kali 409', async () => {
+    const sayz = await createUser()
+    const { res: created, payment } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    const url = `${api}/billing/payments/${created.body.paymentId}/cancel`
+    const res = await request(app).post(url).set(as(sayz))
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ status: 'failed', reason: 'Dibatalkan pengguna', instructions: null })
+    expect(cancelCalls).toEqual([payment.orderId])
+    expect((await request(app).post(url).set(as(sayz))).body.code).toBe('NOT_PENDING')
+  })
+
+  test('cancel ditolak Midtrans karena ternyata sudah lunas → paid, 409 NOT_PENDING', async () => {
+    const sayz = await createUser()
+    const { res: created, payment } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    gatewayStatus[payment.orderId] = settled(payment)
+    midtrans.cancel = async () => {
+      throw new Error('Midtrans 412')
+    }
+    const res = await request(app).post(`${api}/billing/payments/${created.body.paymentId}/cancel`).set(as(sayz))
+    expect(res.status).toBe(409)
+    expect((await Payment.findById(payment._id).lean()).status).toBe('paid')
   })
 })

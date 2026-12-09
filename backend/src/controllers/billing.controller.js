@@ -1,12 +1,13 @@
 import crypto from 'node:crypto'
+import mongoose from 'mongoose'
 import { env } from '../config/env.js'
 import { LIMITS, PERKS, PLANS } from '../config/plans.js'
 import Payment from '../models/Payment.js'
 import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
-import { isValidSignature, midtrans, paymentStatusOf } from '../utils/midtrans.js'
-import { notifyProActivated } from '../utils/notify.js'
-import { extendPro, isPro, usageOf } from '../utils/plan.js'
+import { isValidSignature, midtrans } from '../utils/midtrans.js'
+import { applyGatewayStatus, syncPayment } from '../utils/paymentSync.js'
+import { isPro, usageOf } from '../utils/plan.js'
 
 // I. Langganan & Sponsor
 
@@ -30,27 +31,50 @@ export async function myBilling(req, res) {
 // "SG-<waktu>-<acak>": unik, pendek (batas Midtrans 50 karakter), dan tidak memuat data pengguna
 const newOrderId = () => `SG-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`.toUpperCase()
 
-// POST /billing/checkout — buat pembayaran pending lalu minta halaman bayar ke Midtrans Snap
+// POST /billing/checkout — buat pembayaran pending.
+// Tanpa method: halaman bayar Midtrans Snap (redirectUrl). Dengan method (qris, bca_va, ...): tagihan Core API
+// yang ditampilkan di halaman bayar SummitsGo sendiri (redirectUrl null, instruksi di payment).
 export async function checkout(req, res) {
-  const { plan } = req.valid.body
+  const { plan, method } = req.valid.body
   const { price, label } = PLANS[plan]
   const user = await User.findById(req.user.id).select('name email').lean()
-  const payment = await Payment.create({ user_id: user._id, plan, amount: price, source: 'gateway', orderId: newOrderId() })
+  const payment = await Payment.create({
+    user_id: user._id,
+    plan,
+    amount: price,
+    source: 'gateway',
+    orderId: newOrderId(),
+    method: method ?? null,
+  })
+  const input = {
+    orderId: payment.orderId,
+    amount: price,
+    item: { id: plan, name: `SummitsGo ${label}` },
+    customer: { name: user.name, email: user.email },
+  }
 
-  let snap
+  let set
   try {
-    snap = await midtrans.createTransaction({
-      orderId: payment.orderId,
-      amount: price,
-      item: { id: plan, name: `SummitsGo ${label}` },
-      customer: { name: user.name, email: user.email },
-    })
+    if (method) {
+      const { instructions, expiresAt } = await midtrans.charge({ ...input, method })
+      set = { instructions, expiresAt }
+    } else {
+      const snap = await midtrans.createTransaction(input)
+      set = { redirectUrl: snap.redirectUrl }
+    }
   } catch (err) {
     if (!env.isTest) console.error('[midtrans] gagal membuat transaksi:', err.message)
     await Payment.updateOne({ _id: payment._id }, { $set: { status: 'failed' } })
     throw new AppError('Pembayaran belum bisa dibuat. Coba lagi beberapa saat lagi.', 'PAYMENT_FAILED', 502)
   }
-  res.status(201).json({ paymentId: String(payment._id), orderId: payment.orderId, redirectUrl: snap.redirectUrl })
+  await Payment.updateOne({ _id: payment._id }, { $set: set })
+  const saved = await Payment.findById(payment._id).lean()
+  res.status(201).json({
+    paymentId: String(payment._id),
+    orderId: payment.orderId,
+    redirectUrl: saved.redirectUrl,
+    ...(method && { payment: toPaymentDetail(saved) }),
+  })
 }
 
 // POST /billing/webhook — notifikasi status dari Midtrans (tanpa login; keasliannya dari signature).
@@ -63,24 +87,7 @@ export async function webhook(req, res) {
   if (!payment) return res.json({ received: true })
   if (Number(body.gross_amount) !== payment.amount) throw new AppError('Jumlah pembayaran tidak cocok', 'VALIDATION_ERROR', 400)
 
-  const status = paymentStatusOf(body)
-  if (status === 'paid') {
-    // ditandai lunas dengan syarat "belum lunas" di perintah yang sama: webhook paid yang datang dua kali
-    // (atau bersamaan) hanya memperpanjang Pro sekali
-    const claimed = await Payment.findOneAndUpdate(
-      { _id: payment._id, status: { $in: ['pending', 'failed', 'expired'] } },
-      { $set: { status: 'paid', paidAt: new Date() } },
-      { returnDocument: 'after' },
-    )
-    if (claimed) {
-      const period = await extendPro(payment.user_id, PLANS[payment.plan].days)
-      await Payment.updateOne({ _id: payment._id }, { $set: period })
-      await notifyProActivated(payment.user_id, period.periodEnd)
-    }
-  } else if (status && status !== 'pending') {
-    // gagal/kedaluwarsa hanya mengubah pembayaran yang masih menunggu; yang sudah lunas tidak diturunkan
-    await Payment.updateOne({ _id: payment._id, status: 'pending' }, { $set: { status } })
-  }
+  await applyGatewayStatus(payment, body)
   res.json({ received: true })
 }
 
@@ -96,10 +103,54 @@ export const toPayment = (p) => ({
   periodStart: iso(p.periodStart),
   periodEnd: iso(p.periodEnd),
   createdAt: iso(p.createdAt),
+  method: p.method ?? null,
+  expiresAt: iso(p.expiresAt),
+})
+
+// Detail untuk halaman bayar: instruksi (kode QR, nomor VA, atau tautan Snap) hanya selama masih menunggu
+export const toPaymentDetail = (p) => ({
+  ...toPayment(p),
+  reason: p.reason ?? null,
+  instructions: p.status !== 'pending' ? null : p.method ? (p.instructions ?? null) : p.redirectUrl ? { type: 'snap', redirectUrl: p.redirectUrl } : null,
 })
 
 // GET /billing/payments — riwayat pembayaran milik sendiri, terbaru di atas
 export async function myPayments(req, res) {
   const payments = await Payment.find({ user_id: req.user.id }).sort({ createdAt: -1, _id: -1 }).lean()
   res.json(payments.map(toPayment))
+}
+
+const paymentNotFound = () => new AppError('Pembayaran tidak ditemukan', 'NOT_FOUND', 404)
+
+async function findOwnPayment(req) {
+  if (!mongoose.isValidObjectId(req.params.id)) throw paymentNotFound()
+  const payment = await Payment.findOne({ _id: req.params.id, user_id: req.user.id, source: 'gateway' }).lean()
+  if (!payment) throw paymentNotFound()
+  return payment
+}
+
+// GET /billing/payments/:id — detail pembayaran sendiri untuk halaman bayar. Selagi pending, statusnya
+// dicocokkan ke Midtrans (paling sering sekali per 8 detik), jadi halaman yang menanyakan berkala tetap
+// tahu saat pembayaran lunas walaupun webhook terlambat atau tidak sampai.
+export async function getMyPayment(req, res) {
+  const payment = await syncPayment(await findOwnPayment(req), { minGapMs: 8000 })
+  res.json(toPaymentDetail(payment))
+}
+
+// POST /billing/payments/:id/cancel — batalkan tagihan yang belum dibayar (misalnya ingin ganti metode).
+// Bila ternyata sudah dibayar, status lunasnya yang dipakai dan pembatalan ditolak 409.
+export async function cancelMyPayment(req, res) {
+  let payment = await findOwnPayment(req)
+  if (payment.status !== 'pending') throw new AppError('Pembayaran ini sudah tidak menunggu', 'NOT_PENDING', 409)
+
+  try {
+    await midtrans.cancel(payment.orderId)
+  } catch (err) {
+    payment = await syncPayment(payment)
+    if (payment.status !== 'pending') throw new AppError('Pembayaran ini sudah tidak menunggu', 'NOT_PENDING', 409)
+    if (!env.isTest) console.error('[midtrans] gagal membatalkan:', err.message)
+    throw new AppError('Pembayaran belum bisa dibatalkan. Coba lagi beberapa saat lagi.', 'PAYMENT_FAILED', 502)
+  }
+  await Payment.updateOne({ _id: payment._id, status: 'pending' }, { $set: { status: 'failed', reason: 'Dibatalkan pengguna' } })
+  res.json(toPaymentDetail(await Payment.findById(payment._id).lean()))
 }

@@ -8,14 +8,11 @@ import ChangePasswordModal from '../settings/ChangePasswordModal'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { getPendingReviewCount } from '../../api/admin'
-import PageFade from '../ui/PageFade'
-import { useIsDesktop } from '../../hooks/useMediaQuery'
+import PageView from '../ui/PageView'
 
 // halaman dengan nav bawah di mobile; halaman lain punya tombol kembali sendiri
 const MAIN_PATHS = new Set(['/admin', '/admin/mountains', '/admin/reviews', '/admin/reviews/history', '/admin/account'])
 const NAV_KEY = 'summitsgo:admin-nav-collapsed'
-// halaman dengan tampilan split (daftar kiri, panel kanan) di desktop
-const SPLIT = /^\/admin\/(templates|announcements|promotions|public)/
 
 export default function AdminLayout() {
   const { user, role, isLoggedIn, logout } = useAuth()
@@ -26,7 +23,6 @@ export default function AdminLayout() {
   const [pending, setPending] = useState(0)
   const [dialog, setDialog] = useState(null) // 'signout' | 'password'
   const isAdmin = isLoggedIn && role === 'admin'
-  const desktop = useIsDesktop()
 
   // lencana review menunggu: dibaca ulang setiap pindah halaman, dan bisa dipanggil halaman Moderasi
   const refreshPending = useCallback(() => {
@@ -67,9 +63,9 @@ export default function AdminLayout() {
         onSignOut={context.openSignOut}
       />
       <main className={`min-w-0 flex-1 lg:pb-10 ${isMain ? 'pb-[92px]' : 'pb-6'}`}>
-        <PageFade fadeKey={desktop ? (SPLIT.exec(pathname)?.[0] ?? pathname) : pathname}>
+        <PageView>
           <Outlet context={context} />
-        </PageFade>
+        </PageView>
       </main>
       {isMain && <AdminBottomNav pending={pending} />}
 

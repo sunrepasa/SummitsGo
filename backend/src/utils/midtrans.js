@@ -1,11 +1,59 @@
 import crypto from 'node:crypto'
 import { env } from '../config/env.js'
 
-// Klien kecil Midtrans Snap tanpa SDK: cukup dua hal, membuat transaksi dan memeriksa signature webhook.
-// Dibungkus satu objek supaya tes bisa mengganti createTransaction dengan tiruan (tidak memanggil layanan luar).
+// Klien kecil Midtrans tanpa SDK: Snap (halaman bayar Midtrans), Core API (QRIS dan Virtual Account yang
+// ditampilkan di halaman bayar SummitsGo sendiri), cek status, batal, dan pemeriksaan signature webhook.
+// Dibungkus satu objek supaya tes bisa mengganti setiap fungsi dengan tiruan (tidak memanggil layanan luar).
 
 const SNAP_URL = () =>
   env.midtrans.isProduction ? 'https://app.midtrans.com/snap/v1/transactions' : 'https://app.sandbox.midtrans.com/snap/v1/transactions'
+const API_URL = () => (env.midtrans.isProduction ? 'https://api.midtrans.com/v2' : 'https://api.sandbox.midtrans.com/v2')
+
+const headers = () => ({
+  Accept: 'application/json',
+  'Content-Type': 'application/json',
+  Authorization: `Basic ${Buffer.from(`${env.midtrans.serverKey}:`).toString('base64')}`,
+})
+
+async function callApi(path, body) {
+  if (!env.midtrans.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diisi')
+  const response = await fetch(`${API_URL()}${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: headers(),
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15000),
+  })
+  const data = await response.json().catch(() => ({}))
+  return { ok: response.ok, httpStatus: response.status, data }
+}
+
+// metode bayar Core API yang didukung → isi permintaan charge
+export const PAYMENT_METHODS = {
+  qris: { payment_type: 'qris', qris: { acquirer: 'gopay' } },
+  bca_va: { payment_type: 'bank_transfer', bank_transfer: { bank: 'bca' } },
+  bni_va: { payment_type: 'bank_transfer', bank_transfer: { bank: 'bni' } },
+  bri_va: { payment_type: 'bank_transfer', bank_transfer: { bank: 'bri' } },
+  permata_va: { payment_type: 'bank_transfer', bank_transfer: { bank: 'permata' } },
+  mandiri_bill: { payment_type: 'echannel', echannel: { bill_info1: 'Pembayaran', bill_info2: 'SummitsGo Pro' } },
+}
+
+// batas waktu bayar: QRIS pendek (kode QR dinamis), Virtual Account satu hari
+export const EXPIRY_MINUTES = { qris: 30, default: 24 * 60 }
+
+// "2026-12-09 10:00:00" (WIB, dari Midtrans) → Date
+const fromMidtransTime = (text) => (text ? new Date(`${String(text).replace(' ', 'T')}+07:00`) : null)
+
+// Respons charge → instruksi bayar yang disimpan di payments dan ditampilkan ulang kapan pun
+export function instructionsOf(method, data) {
+  if (method === 'qris') {
+    const qrUrl = (data.actions ?? []).find((a) => a.name === 'generate-qr-code')?.url ?? null
+    return { type: 'qris', qrString: data.qr_string ?? null, qrUrl }
+  }
+  if (method === 'mandiri_bill') return { type: 'bill', bank: 'mandiri', billerCode: data.biller_code ?? null, billKey: data.bill_key ?? null }
+  const bank = method.replace('_va', '')
+  const vaNumber = bank === 'permata' ? data.permata_va_number : data.va_numbers?.[0]?.va_number
+  return { type: 'va', bank, vaNumber: vaNumber ?? null }
+}
 
 export const midtrans = {
   // Membuat transaksi Snap → { token, redirectUrl }. Gagal (key kosong, jaringan, ditolak Midtrans) → throw Error.
@@ -13,11 +61,7 @@ export const midtrans = {
     if (!env.midtrans.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diisi')
     const response = await fetch(SNAP_URL(), {
       method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        Authorization: `Basic ${Buffer.from(`${env.midtrans.serverKey}:`).toString('base64')}`,
-      },
+      headers: headers(),
       body: JSON.stringify({
         transaction_details: { order_id: orderId, gross_amount: amount },
         item_details: [{ id: item.id, price: amount, quantity: 1, name: item.name }],
@@ -33,6 +77,43 @@ export const midtrans = {
       throw new Error(`Midtrans ${response.status}: ${(data.error_messages ?? []).join(', ') || 'tanpa keterangan'}`)
     }
     return { token: data.token, redirectUrl: data.redirect_url }
+  },
+
+  // Core API: membuat tagihan QRIS/VA → { instructions, expiresAt }. Ditolak Midtrans → throw Error.
+  async charge({ orderId, amount, item, customer, method }) {
+    const minutes = EXPIRY_MINUTES[method] ?? EXPIRY_MINUTES.default
+    const { ok, httpStatus, data } = await callApi('/charge', {
+      ...PAYMENT_METHODS[method],
+      transaction_details: { order_id: orderId, gross_amount: amount },
+      item_details: [{ id: item.id, price: amount, quantity: 1, name: item.name }],
+      customer_details: { first_name: customer.name, email: customer.email },
+      custom_expiry: { expiry_duration: minutes, unit: 'minute' },
+    })
+    // Core API membalas HTTP 200 dengan status_code di badan; tagihan baru = 201
+    if (!ok || String(data.status_code) !== '201') {
+      throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+    }
+    return {
+      instructions: instructionsOf(method, data),
+      expiresAt: fromMidtransTime(data.expiry_time) ?? new Date(Date.now() + minutes * 60 * 1000),
+    }
+  },
+
+  // Status transaksi → badan respons Midtrans (transaction_status, fraud_status, gross_amount, ...).
+  // null bila Midtrans belum mengenal order ini (misalnya halaman Snap dibuka tapi metode belum dipilih).
+  async getStatus(orderId) {
+    const { ok, httpStatus, data } = await callApi(`/${encodeURIComponent(orderId)}/status`)
+    if (String(data.status_code) === '404' || httpStatus === 404) return null
+    if (!ok || !data.transaction_status) throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+    return data
+  },
+
+  // Membatalkan tagihan yang belum dibayar. Gagal (misalnya sudah lunas) → throw Error.
+  async cancel(orderId) {
+    const { ok, httpStatus, data } = await callApi(`/${encodeURIComponent(orderId)}/cancel`, {})
+    if (!ok || !['200', '404'].includes(String(data.status_code))) {
+      throw new Error(`Midtrans ${data.status_code ?? httpStatus}: ${data.status_message ?? 'tanpa keterangan'}`)
+    }
   },
 }
 

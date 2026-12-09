@@ -565,6 +565,10 @@ export const adminReportQuerySchema = z.strictObject({
 // Bukan strictObject: field lain dari klien (misalnya amount) diabaikan, harga selalu dari server.
 export const checkoutSchema = z.object({
   plan: z.enum(['pro_30', 'pro_365'], 'Paket hanya boleh pro_30 atau pro_365'),
+  // tanpa method = halaman Snap Midtrans; dengan method = QRIS/VA di halaman bayar SummitsGo
+  method: z
+    .enum(['qris', 'bca_va', 'bni_va', 'bri_va', 'permata_va', 'mandiri_bill'], 'Metode bayar tidak dikenal')
+    .optional(),
 })
 
 // ---- admin: pembayaran (H9) ----

@@ -6,6 +6,7 @@ import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { notifyProActivated } from '../utils/notify.js'
 import { escapeRegex } from '../utils/pagination.js'
+import { syncPayment } from '../utils/paymentSync.js'
 import { extendPro, isPro } from '../utils/plan.js'
 import { toPayment } from './billing.controller.js'
 import { period, revenueBetween } from './adminStats.controller.js'
@@ -22,6 +23,7 @@ const newAdminOrderId = () => `ADM-${Date.now().toString(36)}-${crypto.randomByt
 const toAdminPayment = (p) => ({
   ...toPayment(p),
   reason: p.reason ?? null,
+  checkedAt: iso(p.checkedAt),
   user: p.user_id ? { id: String(p.user_id._id), name: p.user_id.name, username: p.user_id.username, email: p.user_id.email } : null,
 })
 
@@ -123,4 +125,24 @@ export async function setUserPro(req, res) {
 
   const payment = revoke ? await revokePro(user._id, reason) : await grantPro(user._id, plan, reason)
   res.status(revoke ? 200 : 201).json({ ...(await proState(user._id)), payment: toPayment(payment.toObject()) })
+}
+
+// ---- POST /admin/payments/:id/sync ----
+
+// Pembayaran "nyangkut" (pengguna sudah bayar tapi status masih menunggu, biasanya karena webhook gagal
+// sampai): statusnya ditanyakan langsung ke Midtrans lalu diterapkan seperti webhook. Lunas → Pro aktif.
+// Hanya pembayaran gateway yang masih pending yang dicek; selain itu dikembalikan apa adanya.
+export async function syncAdminPayment(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new AppError('Pembayaran tidak ditemukan', 'NOT_FOUND', 404)
+  const payment = await Payment.findById(req.params.id).lean()
+  if (!payment) throw new AppError('Pembayaran tidak ditemukan', 'NOT_FOUND', 404)
+
+  const before = payment.status
+  try {
+    await syncPayment(payment, { strict: true })
+  } catch {
+    throw new AppError('Midtrans tidak bisa dihubungi. Coba lagi beberapa saat lagi.', 'PAYMENT_FAILED', 502)
+  }
+  const fresh = await Payment.findById(payment._id).populate('user_id', 'name username email').lean()
+  res.json({ ...toAdminPayment(fresh), previousStatus: before, changed: fresh.status !== before })
 }

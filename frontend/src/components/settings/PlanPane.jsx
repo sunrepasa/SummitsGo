@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Check, Info, Sparkles } from 'lucide-react'
+import { Check, Clock, Info, Sparkles } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Badge from '../ui/Badge'
-import ErrorNote from '../ui/ErrorNote'
 import { SettingRow, SettingsCard } from './SettingsParts'
-import { getMyPayments, getPlans, startCheckout } from '../../api/billing'
+import { getMyPayments, getPlans } from '../../api/billing'
 import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
-import { describeError } from '../../utils/errors'
 import { formatPrice } from '../../utils/mountainDetail'
+import { methodLabel } from '../../utils/paymentMethods'
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
+const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 const formatDate = (iso) => (iso ? longDate.format(new Date(iso)) : '–')
 
 // baris tabel Free vs Pro; angka diambil dari GET /billing/plans (null = tanpa batas)
@@ -94,29 +94,13 @@ function CompareCard({ limits }) {
 }
 
 function BuyCard({ plans, isPro }) {
-  const [busy, setBusy] = useState(null)
-  const [error, setError] = useState(null)
-
-  const buy = async (id) => {
-    setBusy(id)
-    setError(null)
-    try {
-      const { redirectUrl } = await startCheckout(id)
-      // halaman bayar Midtrans; setelah selesai Midtrans mengembalikan pengguna ke halaman ini
-      window.location.assign(redirectUrl)
-    } catch (err) {
-      setError(describeError(err, 'Pembayaran belum bisa dibuat. Coba lagi beberapa saat lagi.'))
-      setBusy(null)
-    }
-  }
-
   return (
     <SettingsCard
       title={isPro ? 'Perpanjang Pro' : 'Upgrade ke Pro'}
       desc={
         isPro
           ? 'Sekali bayar, tanpa perpanjangan otomatis. Masa baru ditambahkan setelah tanggal berakhir Pro-mu sekarang.'
-          : 'Sekali bayar, tanpa perpanjangan otomatis. Pembayaran lewat Midtrans.'
+          : 'Sekali bayar lewat QRIS atau Virtual Account, tanpa perpanjangan otomatis.'
       }
     >
       <div className="mt-3 grid gap-2.5 md:grid-cols-2">
@@ -128,18 +112,12 @@ function BuyCard({ plans, isPro }) {
             </span>
             <b className="mt-1 font-heading text-lg md:text-xl">{formatPrice(p.price)}</b>
             <span className="text-[11px] text-mute">{p.days} hari</span>
-            <button
-              type="button"
-              onClick={() => buy(p.id)}
-              disabled={busy !== null}
-              className="mt-3 rounded-xl bg-pine py-2.5 text-[12.5px] font-semibold text-white disabled:opacity-60"
-            >
-              {busy === p.id ? 'Membuka pembayaran...' : isPro ? 'Perpanjang' : 'Pilih'}
-            </button>
+            <Link to={`/pro?plan=${p.id}`} className="mt-3 rounded-xl bg-pine py-2.5 text-center text-[12.5px] font-semibold text-white">
+              {isPro ? 'Perpanjang' : 'Pilih'}
+            </Link>
           </div>
         ))}
       </div>
-      <ErrorNote note={error} className="mt-3" />
     </SettingsCard>
   )
 }
@@ -155,22 +133,42 @@ function HistoryCard({ payments }) {
             const status = PAYMENT_STATUS[p.status] ?? { label: p.status, variant: 'muted' }
             const fromAdmin = p.source === 'admin'
             return (
-              <li key={p.id} className="flex items-start justify-between gap-3 border-t border-line py-3 first:border-t-0">
-                <div className="min-w-0">
-                  <div className="text-[13px] font-semibold">
-                    {p.status === 'revoked' ? 'Pro dicabut' : p.label}
-                    {fromAdmin && p.status !== 'revoked' && ' · dari Admin'}
+              <li key={p.id} className="border-t border-line py-3 first:border-t-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold">
+                      {p.status === 'revoked' ? 'Pro dicabut' : p.label}
+                      {fromAdmin && p.status !== 'revoked' && ' · dari Admin'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-mute">
+                      {formatDate(p.createdAt)}
+                      {!fromAdmin && ` · ${methodLabel(p.method)}`}
+                      {p.status === 'paid' && p.periodEnd && ` · berlaku sampai ${formatDate(p.periodEnd)}`}
+                    </div>
+                    <div className="mt-0.5 text-[10.5px] text-mute">{p.orderId}</div>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-mute">
-                    {formatDate(p.createdAt)}
-                    {p.status === 'paid' && p.periodEnd && ` · berlaku sampai ${formatDate(p.periodEnd)}`}
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="text-[12.5px] font-semibold">{fromAdmin ? '–' : formatPrice(p.amount)}</span>
+                    <Badge variant={status.variant}>{status.label}</Badge>
                   </div>
-                  <div className="mt-0.5 text-[10.5px] text-mute">{p.orderId}</div>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[12.5px] font-semibold">{fromAdmin ? '–' : formatPrice(p.amount)}</span>
-                  <Badge variant={status.variant}>{status.label}</Badge>
-                </div>
+                {p.status === 'pending' && !fromAdmin && (
+                  <Link
+                    to={`/pay/${p.id}`}
+                    className="mt-2.5 flex items-center justify-between rounded-xl bg-[#FBF5E4] px-3 py-2 text-[12px] font-semibold text-[#7A5A1E] hover:bg-[#F6EDD2]"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Clock size={14} />
+                      {p.expiresAt ? `Bayar sebelum ${dateTime.format(new Date(p.expiresAt))}` : 'Belum dibayar'}
+                    </span>
+                    Lanjutkan bayar →
+                  </Link>
+                )}
+                {p.status === 'paid' && !fromAdmin && p.method && (
+                  <Link to={`/pay/${p.id}`} className="mt-1 inline-block text-[11.5px] font-semibold text-leaf-deep">
+                    Lihat detail
+                  </Link>
+                )}
               </li>
             )
           })}

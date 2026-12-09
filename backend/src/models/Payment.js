@@ -25,6 +25,15 @@ const paymentSchema = new Schema(
     paidAt: { type: Date, default: null },
     periodStart: { type: Date, default: null },
     periodEnd: { type: Date, default: null },
+    // metode Core API (qris, bca_va, ...); null = halaman Snap Midtrans atau catatan Admin
+    method: { type: String, default: null },
+    // instruksi bayar dari Midtrans (kode QR, nomor VA) supaya halaman bayar bisa dibuka ulang
+    instructions: { type: Schema.Types.Mixed, default: null },
+    // halaman Snap; bisa dibuka ulang selama transaksi belum kedaluwarsa
+    redirectUrl: { type: String, default: null },
+    expiresAt: { type: Date, default: null },
+    // terakhir kali status dicocokkan ke Midtrans (membatasi pengecekan berulang)
+    checkedAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'payments' },
 )

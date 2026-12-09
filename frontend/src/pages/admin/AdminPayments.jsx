@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleAlert, ReceiptText, Search, ShieldCheck, Wallet } from 'lucide-react'
+import { ChevronRight, CircleAlert, Clock, ReceiptText, RefreshCw, Search, ShieldCheck, Wallet } from 'lucide-react'
 import AdminTopBar from '../../components/admin/AdminTopBar'
 import LoadMore from '../../components/admin/LoadMore'
 import StateCard, { ResetButton, RetryButton } from '../../components/admin/StateCard'
+import PaymentSheet from '../../components/admin/payments/PaymentSheet'
 import { Input } from '../../components/ui/FormControls'
 import { useToast } from '../../context/ToastContext'
 import { useDebounce } from '../../hooks/useDebounce'
@@ -11,6 +12,7 @@ import { useIsDesktop } from '../../hooks/useMediaQuery'
 import { getAdminPayments } from '../../api/admin'
 import { dayLabel, formatNumber, formatRupiah } from '../../utils/adminStats'
 import { errorText } from '../../utils/errors'
+import { methodLabel } from '../../utils/paymentMethods'
 
 const LIMIT = 20
 const PERIODS = [7, 30, 90]
@@ -37,6 +39,7 @@ function StatusChip({ status }) {
 
 const what = (p) => (p.status === 'revoked' ? 'Pro dicabut' : (p.label ?? '–'))
 const amountText = (p) => (p.source === 'admin' ? 'Rp0 · Admin' : formatRupiah(p.amount))
+const sourceText = (p) => (p.source === 'admin' ? 'Admin' : methodLabel(p.method))
 
 function UserCell({ user }) {
   if (!user) return <span className="text-mute">Pengguna dihapus</span>
@@ -60,6 +63,10 @@ export default function AdminPayments() {
   const [result, setResult] = useState({ key: null, items: [], total: 0, revenue: null, error: false })
   const [page, setPage] = useState(1)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [openId, setOpenId] = useState(null)
+  const opened = result.items.find((p) => p.id === openId) ?? null
+  // hasil "Cek status": baris diganti tanpa memuat ulang daftar
+  const replaceItem = (next) => setResult((r) => ({ ...r, items: r.items.map((p) => (p.id === next.id ? { ...p, ...next } : p)) }))
 
   const key = `${days}|${status}|${query}|${reloadKey}`
   const state = result.key !== key ? 'loading' : result.error ? 'error' : 'ready'
@@ -148,6 +155,15 @@ export default function AdminPayments() {
             ))}
           </div>
         </div>
+        {status === 'pending' && state === 'ready' && items.length > 0 && (
+          <p className="mb-3 flex gap-2 rounded-2xl border border-[#EBDDB0] bg-[#FBF5E4] px-3.5 py-3 text-[12.5px] leading-normal text-[#6B5320]">
+            <Clock size={15} className="mt-0.5 shrink-0" />
+            <span>
+              Menunggu = kode bayar sudah dibuat tapi belum lunas. Bila ada yang nyangkut (pengguna sudah bayar), buka transaksinya lalu tekan{' '}
+              <b>Cek status ke Midtrans</b>. Yang tidak dibayar otomatis menjadi Kedaluwarsa.
+            </span>
+          </p>
+        )}
         {state === 'ready' && result.total > 0 && <p className="mb-2 text-[12px] text-mute">{formatNumber(result.total)} transaksi dalam {days} hari terakhir</p>}
 
         {state === 'loading' && (
@@ -184,7 +200,14 @@ export default function AdminPayments() {
         {items.length > 0 && !desktop && (
           <div className="stagger space-y-2.5">
             {items.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-line bg-paper p-3.5">
+              <div
+                key={p.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => setOpenId(p.id)}
+                onKeyDown={(e) => e.key === 'Enter' && setOpenId(p.id)}
+                className="lift cursor-pointer rounded-2xl border border-line bg-paper p-3.5"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <UserCell user={p.user} />
                   <StatusChip status={p.status} />
@@ -193,7 +216,7 @@ export default function AdminPayments() {
                   <div className="min-w-0 text-[12px]">
                     <b className="font-semibold">{what(p)}</b>
                     <span className="block truncate text-[11px] text-mute">
-                      {dayLabel(p.createdAt)} · {p.orderId}
+                      {dayLabel(p.createdAt)} · {sourceText(p)} · {p.orderId}
                     </span>
                     {p.reason && <span className="block text-[11px] text-mute">Alasan: {p.reason}</span>}
                   </div>
@@ -215,12 +238,13 @@ export default function AdminPayments() {
                   <th className="px-3 py-3">Status</th>
                   <th className="px-3 py-3">Tanggal</th>
                   <th className="px-3 py-3">Berlaku sampai</th>
-                  <th className="px-4 py-3">Order ID / alasan</th>
+                  <th className="px-3 py-3">Order ID / alasan</th>
+                  <th className="w-10 px-3 py-3" aria-label="Aksi" />
                 </tr>
               </thead>
               <tbody className="stagger">
                 {items.map((p) => (
-                  <tr key={p.id} className="border-t border-line first:border-t-0 hover:bg-[#F7F9F5]">
+                  <tr key={p.id} onClick={() => setOpenId(p.id)} className="cursor-pointer border-t border-line first:border-t-0 hover:bg-[#F7F9F5]">
                     <td className="max-w-[220px] px-4 py-3">
                       <UserCell user={p.user} />
                     </td>
@@ -233,6 +257,7 @@ export default function AdminPayments() {
                       ) : (
                         what(p)
                       )}
+                      <span className="block text-[11px] text-mute">{sourceText(p)}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 font-semibold">{amountText(p)}</td>
                     <td className="px-3 py-3">
@@ -240,9 +265,16 @@ export default function AdminPayments() {
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px]">{dayLabel(p.createdAt)}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px]">{p.status === 'paid' ? dayLabel(p.periodEnd) : '–'}</td>
-                    <td className="max-w-[260px] px-4 py-3 text-[11.5px] text-mute">
+                    <td className="max-w-[260px] px-3 py-3 text-[11.5px] text-mute">
                       <span className="block truncate">{p.orderId}</span>
                       {p.reason && <span className="block truncate text-[#4A5850]">{p.reason}</span>}
+                    </td>
+                    <td className="px-3 py-3 text-mute">
+                      {p.status === 'pending' && p.source !== 'admin' ? (
+                        <RefreshCw size={15} className="text-amber" aria-label="Bisa dicek ke Midtrans" />
+                      ) : (
+                        <ChevronRight size={16} />
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -250,6 +282,8 @@ export default function AdminPayments() {
             </table>
           </div>
         )}
+
+        {opened && <PaymentSheet payment={opened} onClose={() => setOpenId(null)} onSynced={replaceItem} />}
 
         {items.length > 0 && <LoadMore shown={items.length} total={result.total} step={LIMIT} loading={loadingMore} onMore={loadMore} noun="transaksi" />}
       </div>
