@@ -6,6 +6,7 @@ import App from './App.jsx'
 import TransitionRouter from './components/TransitionRouter.jsx'
 import TopProgress from './components/ui/TopProgress.jsx'
 import { startReveal } from './utils/reveal.js'
+import { startWheelScroll } from './utils/wheelScroll.js'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 
@@ -25,6 +26,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 startReveal()
+startWheelScroll()
 
 // Service Worker hanya di build produksi: di mode dev ia akan menyimpan modul lama dan membingungkan hot reload.
 // Untuk mencobanya: npm run build lalu npm run preview.

@@ -111,6 +111,11 @@ describe('fitur pengaturan yang tidak berlaku untuk Admin', () => {
     const log = await request(app).patch(`/api/v1/logbooks/${entry._id}/visibility`).set(auth).send({ isPublic: true })
     expect([log.status, log.body.code]).toEqual([403, 'FORBIDDEN'])
 
+    // profil publik akun Admin selalu 404, termasuk data lama yang masih isProfilePublic: true
+    await User.updateOne({ _id: admin.user._id }, { $set: { isProfilePublic: true } })
+    const page = await request(app).get(`/api/v1/public/users/${admin.user.username}`)
+    expect(page.status).toBe(404)
+
     const del = await request(app).delete('/api/v1/users/me').set(auth)
     expect([del.status, del.body.code]).toEqual([403, 'FORBIDDEN'])
     expect(await User.exists({ _id: admin.user._id })).toBeTruthy()

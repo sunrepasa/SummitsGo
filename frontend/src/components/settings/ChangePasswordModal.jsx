@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import BottomSheet from '../ui/BottomSheet'
-import { Field, Input } from '../ui/FormControls'
+import { Field, PasswordInput } from '../ui/FormControls'
+import PasswordStrength, { MatchHint } from '../ui/PasswordStrength'
 import { changePassword } from '../../api/user'
-import { PASSWORD_MIN } from '../../utils/auth'
+import { newPasswordProblem } from '../../utils/passwordStrength'
 import BusyLabel from '../ui/BusyLabel'
 
 const FORM_ID = 'change-password-form'
@@ -10,8 +11,8 @@ const FORM_ID = 'change-password-form'
 function validate({ current, next, confirm }) {
   const errors = {}
   if (!current) errors.current = 'Isi kata sandi saat ini'
-  if (!next) errors.next = 'Isi kata sandi baru'
-  else if (next.length < PASSWORD_MIN) errors.next = `Minimal ${PASSWORD_MIN} karakter`
+  const problem = newPasswordProblem(next)
+  if (problem) errors.next = next ? problem : 'Isi kata sandi baru'
   else if (next === current) errors.next = 'Kata sandi baru harus berbeda dari yang lama'
   if (!confirm) errors.confirm = 'Ulangi kata sandi baru'
   else if (confirm !== next) errors.confirm = 'Kata sandi tidak sama'
@@ -77,9 +78,8 @@ export default function ChangePasswordModal({ onClose, onSaved }) {
     >
       <form id={FORM_ID} onSubmit={submit} noValidate>
         <Field label="Kata sandi saat ini" htmlFor="pw-current" error={errors.current}>
-          <Input
+          <PasswordInput
             id="pw-current"
-            type="password"
             autoComplete="current-password"
             value={form.current}
             onChange={set('current')}
@@ -90,21 +90,25 @@ export default function ChangePasswordModal({ onClose, onSaved }) {
           label="Kata sandi baru"
           htmlFor="pw-new"
           error={errors.next}
-          hint={`Minimal ${PASSWORD_MIN} karakter`}
         >
-          <Input
+          <PasswordInput
             id="pw-new"
-            type="password"
+            aria-describedby="pw-new-strength"
             autoComplete="new-password"
             value={form.next}
             onChange={set('next')}
             aria-invalid={Boolean(errors.next)}
           />
+          <PasswordStrength id="pw-new-strength" value={form.next} />
         </Field>
-        <Field label="Ulangi kata sandi baru" htmlFor="pw-confirm" error={errors.confirm}>
-          <Input
+        <Field
+          label="Ulangi kata sandi baru"
+          htmlFor="pw-confirm"
+          error={errors.confirm || (form.confirm && form.confirm.length >= form.next.length && form.confirm !== form.next ? 'Kata sandi tidak sama' : '')}
+          hint={form.confirm && form.confirm === form.next ? <MatchHint /> : ''}
+        >
+          <PasswordInput
             id="pw-confirm"
-            type="password"
             autoComplete="new-password"
             value={form.confirm}
             onChange={set('confirm')}
