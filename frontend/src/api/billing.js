@@ -37,8 +37,9 @@ export async function startPayment(plan, method) {
 }
 
 // GET /billing/payments/:id — detail + instruksi bayar selama masih menunggu; server ikut mencocokkan status ke Midtrans
-export async function getMyPayment(id) {
-  const { data } = await client.get(`/billing/payments/${id}`)
+// silent: tanpa progress bar (dipakai saat menanyakan status berkala)
+export async function getMyPayment(id, { silent = false } = {}) {
+  const { data } = await client.get(`/billing/payments/${id}`, { silent })
   return data
 }
 

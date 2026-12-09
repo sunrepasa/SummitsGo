@@ -3,6 +3,7 @@ import BottomSheet from '../ui/BottomSheet'
 import { Field, Input } from '../ui/FormControls'
 import { changePassword } from '../../api/user'
 import { PASSWORD_MIN } from '../../utils/auth'
+import BusyLabel from '../ui/BusyLabel'
 
 const FORM_ID = 'change-password-form'
 
@@ -69,7 +70,7 @@ export default function ChangePasswordModal({ onClose, onSaved }) {
             disabled={saving}
             className="flex-1 rounded-xl bg-pine py-3 text-[13.5px] font-semibold text-white disabled:opacity-60"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Kata Sandi'}
+            <BusyLabel busy={saving}>Simpan Kata Sandi</BusyLabel>
           </button>
         </div>
       }

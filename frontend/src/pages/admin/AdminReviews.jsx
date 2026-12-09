@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { ChevronDown, CircleAlert, History, Inbox, LoaderCircle, Search } from 'lucide-react'
 import AdminTopBar from '../../components/admin/AdminTopBar'
@@ -336,17 +337,27 @@ export default function AdminReviews({ mode }) {
                 Tidak ada review yang menunggu persetujuan. Review baru dari pendaki akan muncul di sini.
               </StateCard>
             ))}
-          {status === 'ready' &&
-            items.map((r) => (
-              <AdminReviewCard
-                key={r.id}
-                review={r}
-                busy={busyId === r.id}
-                onApprove={() => decide(r, { status: 'approved' })}
-                onReject={() => askReject(r)}
-                onChange={() => askChange(r)}
-              />
-            ))}
+          {/* kartu yang diputuskan meluncur keluar, kartu di bawahnya naik halus mengisi tempatnya */}
+          <AnimatePresence initial={false}>
+            {status === 'ready' &&
+              items.map((r) => (
+                <motion.div
+                  key={r.id}
+                  layout="position"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: 48, scale: 0.97, transition: { duration: 0.2, ease: [0.55, 0, 1, 0.45] } }}
+                >
+                  <AdminReviewCard
+                    review={r}
+                    busy={busyId === r.id}
+                    onApprove={() => decide(r, { status: 'approved' })}
+                    onReject={() => askReject(r)}
+                    onChange={() => askChange(r)}
+                  />
+                </motion.div>
+              ))}
+          </AnimatePresence>
           {status === 'ready' && items.length > 0 && (
             <div className="flex flex-col items-center gap-2 pb-2 pt-1 lg:col-span-2">
               {total > items.length ? (

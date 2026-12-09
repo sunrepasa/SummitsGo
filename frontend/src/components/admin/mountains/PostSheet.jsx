@@ -5,6 +5,7 @@ import { Field, Input } from '../../ui/FormControls'
 import { btn } from '../buttonStyles'
 import { CoordFields } from './MountainBits'
 import { FACILITIES, postFormOut, toPostForm, validatePost } from './mountainFormat'
+import BusyLabel from '../../ui/BusyLabel'
 
 // Sheet Tambah/Ubah Pos pada satu jalur. onSave(post) menyimpan seluruh jalur dan melempar error bila gagal.
 export default function PostSheet({ post, routeName, otherNames, onSave, onClose }) {
@@ -42,7 +43,7 @@ export default function PostSheet({ post, routeName, otherNames, onSave, onClose
             Batal
           </button>
           <button type="button" onClick={submit} disabled={saving} className={`${btn.base} ${btn.primary}`}>
-            {saving ? 'Menyimpan...' : 'Simpan Pos'}
+            <BusyLabel busy={saving}>Simpan Pos</BusyLabel>
           </button>
         </div>
       }

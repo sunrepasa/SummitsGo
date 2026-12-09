@@ -9,7 +9,10 @@ export function Field({ label, htmlFor, hint, error, children }) {
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-[11px] font-semibold text-warn">{error}</p>
+        // key = isi error: tiap pesan baru bergetar sekali
+        <p key={String(error)} role="alert" className="mt-1.5 animate-shake text-[11px] font-semibold text-warn">
+          {error}
+        </p>
       ) : (
         hint && <p className="mt-1.5 text-[11px] text-mute">{hint}</p>
       )}

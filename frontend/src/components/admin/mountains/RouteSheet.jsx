@@ -4,6 +4,7 @@ import { Field, Input, PrefixInput, Textarea } from '../../ui/FormControls'
 import { btn } from '../buttonStyles'
 import { ChipPicker, CoordFields } from './MountainBits'
 import { DIFFICULTIES, routeFormBody, toRouteForm, validateRoute } from './mountainFormat'
+import BusyLabel from '../../ui/BusyLabel'
 
 const Sub = ({ children }) => <h3 className="mb-2 mt-1 border-t border-line pt-3 text-[12.5px] font-bold first:border-t-0 first:pt-0">{children}</h3>
 
@@ -47,7 +48,7 @@ export default function RouteSheet({ route, otherNames, onSave, onClose }) {
             Batal
           </button>
           <button type="button" onClick={submit} disabled={saving} className={`${btn.base} ${btn.primary}`}>
-            {saving ? 'Menyimpan...' : 'Simpan Jalur'}
+            <BusyLabel busy={saving}>Simpan Jalur</BusyLabel>
           </button>
         </div>
       }

@@ -55,8 +55,12 @@ export default function Home() {
           <ChevronRight size={18} className="text-mute" />
         </Link>
 
-        <MountainSection title="Direkomendasikan Untukmu" state={recommended} fitTag />
-        <MountainSection title="Baru Ditambahkan" state={newest} markNew />
+        <div className="reveal">
+          <MountainSection title="Direkomendasikan Untukmu" state={recommended} fitTag />
+        </div>
+        <div className="reveal">
+          <MountainSection title="Baru Ditambahkan" state={newest} markNew />
+        </div>
       </div>
     </>
   )

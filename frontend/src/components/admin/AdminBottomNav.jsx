@@ -1,4 +1,6 @@
 import { NavLink } from 'react-router-dom'
+import { motion } from 'motion/react'
+import { haptic } from '../../utils/haptic'
 import { ChatsCircleIcon, MountainsIcon, SquaresFourIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { formatBadge } from './adminNav'
 
@@ -18,16 +20,19 @@ export default function AdminBottomNav({ pending }) {
           key={to}
           to={to}
           end={end}
+          onClick={() => haptic()}
           className={({ isActive }) =>
-            `relative flex min-w-[68px] flex-col items-center gap-1 text-[11px] transition-colors ${
+            `relative flex min-h-11 min-w-[68px] flex-col items-center gap-1 text-[11px] transition-colors ${
               isActive ? 'font-semibold text-pine' : 'font-medium text-mute'
             }`
           }
         >
           {({ isActive }) => (
             <>
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-all duration-300 ${isActive ? 'bg-[#E3EEDC]' : ''}`}>
-                <Icon size={22} weight={isActive ? 'fill' : 'regular'} className={isActive ? 'animate-pop-in' : ''} />
+              <span className="relative flex h-7 w-12 items-center justify-center">
+                {/* indikator yang bergeser ke tab aktif */}
+                {isActive && <motion.span layoutId="admin-tab-pill" className="absolute inset-0 rounded-full bg-[#E3EEDC]" />}
+                <Icon size={22} weight={isActive ? 'fill' : 'regular'} className={`relative ${isActive ? 'animate-pop-in' : ''}`} />
               </span>
               {badge && pending > 0 && (
                 <span className="absolute -top-1 left-[calc(50%+6px)] rounded-full border-2 border-paper bg-warn px-[5px] text-[9.5px] font-bold leading-[15px] text-white">

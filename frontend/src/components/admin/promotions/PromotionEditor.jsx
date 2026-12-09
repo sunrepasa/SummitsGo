@@ -11,6 +11,8 @@ import { dayLabel } from '../../../utils/adminStats'
 import { errorText } from '../../../utils/errors'
 import { SLIDE_PALETTE, mobileTitleSize } from '../../../utils/heroSlides'
 import { IMAGE_LIMITS, MAX_ACTIVE, PAGES, TYPES, slideStatus, todayWib } from './promoFormat'
+import { useFlag } from '../../../hooks/useFlag'
+import BusyLabel from '../../ui/BusyLabel'
 
 const SPONSOR_URL = /^https:\/\/[^\s/]+\.[^\s]+$/
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -133,6 +135,7 @@ export default function PromotionEditor({ slide, slides, mountains, variant, dir
   const [fits, setFits] = useState(true)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [saved, flashSaved] = useFlag()
   const objectUrls = useRef([])
 
   const snapshot = (form, imgs) => JSON.stringify([form, Object.values(imgs).map((x) => x?.url ?? null)])
@@ -250,6 +253,7 @@ export default function PromotionEditor({ slide, slides, mountains, variant, dir
       const saved = isNew ? await createPromotion(body) : await updatePromotion(slide.id, body)
       setInitial(snapshot(f, images))
       dirtyRef.current = false
+      flashSaved()
       toast.success(isNew ? `Slide ditambahkan${saved.published ? '' : ' sebagai draf'}` : 'Slide diperbarui')
       onSaved(saved, isNew)
     } catch (err) {
@@ -267,7 +271,7 @@ export default function PromotionEditor({ slide, slides, mountains, variant, dir
         {page ? 'Batal' : 'Tutup'}
       </button>
       <button type="button" onClick={save} disabled={saving} className={`${btn.base} ${btn.primary}`}>
-        {saving ? 'Menyimpan...' : isNew ? 'Tambah Slide' : 'Simpan'}
+        <BusyLabel busy={saving} done={saved}>{isNew ? 'Tambah Slide' : 'Simpan'}</BusyLabel>
       </button>
     </>
   )

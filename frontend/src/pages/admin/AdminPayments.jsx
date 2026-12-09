@@ -4,6 +4,7 @@ import { ChevronRight, CircleAlert, Clock, ReceiptText, RefreshCw, Search, Shiel
 import AdminTopBar from '../../components/admin/AdminTopBar'
 import LoadMore from '../../components/admin/LoadMore'
 import StateCard, { ResetButton, RetryButton } from '../../components/admin/StateCard'
+import CountUp from '../../components/ui/CountUp'
 import PaymentSheet from '../../components/admin/payments/PaymentSheet'
 import { Input } from '../../components/ui/FormControls'
 import { useToast } from '../../context/ToastContext'
@@ -130,14 +131,14 @@ export default function AdminPayments() {
             <span className="mb-2 flex size-9 items-center justify-center rounded-xl bg-[#E7F0E1] text-pine">
               <Wallet size={17} />
             </span>
-            <b className="block font-heading text-lg lg:text-xl">{rev ? formatRupiah(rev.amount) : '–'}</b>
+            <b className="block font-heading text-lg lg:text-xl">{rev ? <CountUp value={rev.amount} format={formatRupiah} /> : '–'}</b>
             <small className="text-[11.5px] text-mute">Pendapatan {days} hari</small>
           </div>
           <div className="rounded-2xl border border-line bg-paper p-3.5">
             <span className="mb-2 flex size-9 items-center justify-center rounded-xl bg-[#F3EBD3] text-[#7A5A1E]">
               <ReceiptText size={17} />
             </span>
-            <b className="block font-heading text-lg lg:text-xl">{rev ? formatNumber(rev.count) : '–'}</b>
+            <b className="block font-heading text-lg lg:text-xl">{rev ? <CountUp value={rev.count} format={formatNumber} /> : '–'}</b>
             <small className="text-[11.5px] text-mute">Pembayaran lunas</small>
           </div>
         </div>

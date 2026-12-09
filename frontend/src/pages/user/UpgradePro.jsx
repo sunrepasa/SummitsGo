@@ -137,7 +137,16 @@ export default function UpgradePro() {
         )}
 
         {/* hero */}
-        <section className="relative animate-fade-up overflow-hidden rounded-[26px] bg-linear-to-br from-pine via-[#24473A] to-pine-deep px-5 py-7 text-white md:px-10 md:py-11">
+        <section
+          onPointerMove={(e) => {
+            // cahaya lembut mengikuti kursor (desktop); posisi lewat CSS variable, tanpa render ulang
+            const r = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--gx', `${e.clientX - r.left}px`)
+            e.currentTarget.style.setProperty('--gy', `${e.clientY - r.top}px`)
+          }}
+          className="group/hero relative animate-fade-up overflow-hidden rounded-[26px] bg-linear-to-br from-pine via-[#24473A] to-pine-deep px-5 py-7 text-white md:px-10 md:py-11"
+        >
+          <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(420px_circle_at_var(--gx,50%)_var(--gy,50%),rgba(166,220,138,.22),transparent_60%)] [@media(hover:hover)]:group-hover/hero:opacity-100" />
           <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-leaf/25 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-10 size-56 rounded-full bg-[#E9C46A]/15 blur-3xl" />
           <span className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-[#F3EBD3] px-3 py-1 text-[11.5px] font-bold text-[#7A5A1E]">
@@ -196,7 +205,7 @@ export default function UpgradePro() {
               )}
             </section>
 
-            <section>
+            <section className="reveal">
               <h2 className="mb-3 font-heading text-lg font-bold md:text-xl">Pertanyaan umum</h2>
               <Faq />
             </section>

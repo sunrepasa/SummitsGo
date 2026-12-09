@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { QRCodeCanvas } from 'qrcode.react'
+import confetti from 'canvas-confetti'
 import { ArrowLeft, Check, ChevronDown, Clock, Copy, Download, ExternalLink, RefreshCw, ShieldCheck, Sparkles, X, XCircle } from 'lucide-react'
 import BackTopBar from '../../components/layout/BackTopBar'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
@@ -251,7 +252,18 @@ function PendingView({ payment, onCheck, checking, onCancel }) {
   )
 }
 
-function PaidView({ payment }) {
+// confetti kecil, hanya saat pembayaran baru saja lunas (bukan saat membuka ulang pembayaran lama)
+function celebrate() {
+  const base = { disableForReducedMotion: true, colors: ['#7FB069', '#A6DC8A', '#F3D98B', '#1F3A2E', '#FFFFFF'], ticks: 180, scalar: 0.9 }
+  confetti({ ...base, particleCount: 70, spread: 75, startVelocity: 38, origin: { x: 0.5, y: 0.35 } })
+  setTimeout(() => confetti({ ...base, particleCount: 40, angle: 60, spread: 55, origin: { x: 0, y: 0.6 } }), 180)
+  setTimeout(() => confetti({ ...base, particleCount: 40, angle: 120, spread: 55, origin: { x: 1, y: 0.6 } }), 180)
+}
+
+function PaidView({ payment, fresh }) {
+  useEffect(() => {
+    if (fresh) celebrate()
+  }, [fresh])
   return (
     <div className="flex flex-col items-center py-4 text-center">
       <span className="relative flex size-20 items-center justify-center">
@@ -318,10 +330,15 @@ export default function PaymentPage() {
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState(null)
   const wasPending = useRef(false)
+  // status terakhir yang dimuat; berubah pending → paid saat halaman terbuka = baru saja lunas (confetti)
+  const lastStatus = useRef(null)
+  const [justPaid, setJustPaid] = useState(false)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     try {
-      const next = await getMyPayment(id)
+      const next = await getMyPayment(id, { silent })
+      if (lastStatus.current === 'pending' && next.status === 'paid') setJustPaid(true)
+      lastStatus.current = next.status
       setPayment(next)
       setError(null)
       return next
@@ -337,7 +354,9 @@ export default function PaymentPage() {
     let cancelled = false
     getMyPayment(id)
       .then((next) => {
-        if (!cancelled) setPayment(next)
+        if (cancelled) return
+        lastStatus.current = next.status
+        setPayment(next)
       })
       .catch((err) => {
         if (!cancelled) setError(describeError(err, 'Pembayaran tidak bisa dimuat.'))
@@ -353,7 +372,7 @@ export default function PaymentPage() {
   useEffect(() => {
     if (!pending) return undefined
     const t = setInterval(() => {
-      if (document.visibilityState === 'visible') load()
+      if (document.visibilityState === 'visible') load({ silent: true })
     }, POLL_MS)
     return () => clearInterval(t)
   }, [pending, load])
@@ -423,7 +442,7 @@ export default function PaymentPage() {
 
             <div className="px-5 py-5 md:px-6">
               {pending && <PendingView payment={payment} onCheck={check} checking={checking} onCancel={() => setConfirmCancel(true)} />}
-              {payment.status === 'paid' && <PaidView payment={payment} />}
+              {payment.status === 'paid' && <PaidView payment={payment} fresh={justPaid} />}
               {!pending && payment.status !== 'paid' && <EndedView payment={payment} />}
             </div>
           </div>
