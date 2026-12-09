@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutDashboard, Menu, Settings, Sparkles } from 'lucide-react'
+import { LayoutDashboard, Menu, Settings, ShieldCheck, Sparkles } from 'lucide-react'
 import { useDismiss } from '../../hooks/useDismiss'
 import { useAuth } from '../../context/AuthContext'
 
@@ -14,7 +14,10 @@ export default function ProfileMenu() {
   const [open, setOpen] = useState(false)
   const { role } = useAuth()
   // Paket Pro tidak berlaku untuk akun Admin
-  const shown = role === 'admin' ? items.filter((it) => it.to !== '/settings/plan') : items
+  const shown =
+    role === 'admin'
+      ? [{ to: '/admin', label: 'Kembali ke Panel Admin', icon: ShieldCheck }, ...items.filter((it) => it.to !== '/settings/plan')]
+      : items
   const ref = useRef(null)
   useDismiss(ref, open, () => setOpen(false))
 

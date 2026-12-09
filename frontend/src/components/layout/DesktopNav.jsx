@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react'
 import NotificationBell from '../notifications/NotificationBell'
+import AdminShortcut from './AdminShortcut'
 import { useAuth } from '../../context/AuthContext'
 import { useDismiss } from '../../hooks/useDismiss'
 import Avatar from '../ui/Avatar'
@@ -159,6 +160,7 @@ export default function DesktopNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2.5 2xl:ml-0 2xl:min-w-0 2xl:justify-end">
+          <AdminShortcut />
           <SearchBox />
           <Link to="/search" className={`${iconBtn} lg:hidden`} aria-label="Cari gunung">
             <Search size={17} />
