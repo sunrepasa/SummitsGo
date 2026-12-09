@@ -40,7 +40,8 @@ export default function ProfileCard({ user, stats, onEdit, onShare }) {
             {user.isPro && <ProBadge />}
           </div>
           <p className="text-[11px] text-mute md:mt-0.5 md:text-[13px]">@{user.username}</p>
-          {onEdit && (
+          {/* profil akun Admin tidak bisa dipublikkan, jadi tautannya tidak ditampilkan */}
+          {onEdit && user.role !== 'admin' && (
             <Link
               to={publicPath}
               className="mt-1 flex items-center gap-1 text-[10.5px] font-semibold text-leaf-deep md:mt-2.5 md:justify-center md:text-xs"

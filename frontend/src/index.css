@@ -44,6 +44,10 @@
 
 html { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
+/* scrollbar disembunyikan di semua halaman dan panel; gulir dengan roda, trackpad, dan sentuh tetap berfungsi */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
 body {
   margin: 0;
   background: var(--color-stone);
@@ -116,27 +120,33 @@ body {
   to { transform: scale(1.9); opacity: 0; }
 }
 
-/* ---------- pindah halaman (TransitionRouter + PageView) ----------
-   Halaman lama memudar sambil bergeser sedikit, halaman baru masuk dari arah navigasi.
-   Keduanya terlihat bersamaan sesaat, jadi tidak ada layar kosong yang berkedip.
-   Navigasi (sidebar, bottom nav, header) berada di luar .page-view sehingga tetap diam. */
-.page-view { view-transition-name: page; }
+/* ---------- pindah halaman (TransitionRouter) ----------
+   Yang dianimasikan adalah potret layar (root): selalu seukuran layar, jadi panjang halaman dan posisi
+   gulir tidak memengaruhi animasi (sebelumnya kotak halaman ikut "meluncur" dari ukuran/posisi lama ke
+   yang baru, tampak seperti menggulir ke atas). Navigasi punya potret sendiri yang tidak dianimasikan
+   sama sekali, jadi tetap diam dan tidak berkedip. */
+.vt-nav-top { view-transition-name: nav-top; }
+.vt-nav-side { view-transition-name: nav-side; }
+.vt-nav-bottom { view-transition-name: nav-bottom; }
+.vt-nav-strip { view-transition-name: nav-strip; }
+.vt-progress { view-transition-name: top-progress; }
 
-/* bagian di luar isi halaman (navigasi, header) tidak dianimasikan: potret lamanya disembunyikan dan
-   yang baru tampil apa adanya. Tanpa ini browser menumpuk keduanya dengan mix-blend-mode plus-lighter
-   sehingga navigasi tampak berkedip terang. */
-::view-transition-old(root) { display: none; }
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(page),
-::view-transition-new(page) { mix-blend-mode: normal; }
-::view-transition-group(page) { animation-duration: .34s; animation-timing-function: var(--ease-out-soft); }
-::view-transition-old(page) { animation: vt-fade-out .16s ease-in both; }
-::view-transition-new(page) { animation: vt-fade-in .3s var(--ease-out-soft) both; }
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: vt-fade-out .16s ease-in both; }
+::view-transition-new(root) { animation: vt-fade-in .3s var(--ease-out-soft) both; }
+html[data-nav='forward']::view-transition-old(root) { animation: vt-out-left .2s ease-in both; }
+html[data-nav='forward']::view-transition-new(root) { animation: vt-in-right .34s var(--ease-out-soft) both; }
+html[data-nav='back']::view-transition-old(root) { animation: vt-out-right .2s ease-in both; }
+html[data-nav='back']::view-transition-new(root) { animation: vt-in-left .34s var(--ease-out-soft) both; }
 
-html[data-nav='forward']::view-transition-old(page) { animation: vt-out-left .2s ease-in both; }
-html[data-nav='forward']::view-transition-new(page) { animation: vt-in-right .34s var(--ease-out-soft) both; }
-html[data-nav='back']::view-transition-old(page) { animation: vt-out-right .2s ease-in both; }
-html[data-nav='back']::view-transition-new(page) { animation: vt-in-left .34s var(--ease-out-soft) both; }
+/* navigasi: tanpa animasi, potret lama disembunyikan, yang baru tampil langsung */
+::view-transition-group(nav-top), ::view-transition-group(nav-side), ::view-transition-group(nav-bottom),
+::view-transition-group(nav-strip), ::view-transition-group(top-progress) { animation: none; }
+::view-transition-old(nav-top), ::view-transition-old(nav-side), ::view-transition-old(nav-bottom),
+::view-transition-old(nav-strip), ::view-transition-old(top-progress) { display: none; }
+::view-transition-new(nav-top), ::view-transition-new(nav-side), ::view-transition-new(nav-bottom),
+::view-transition-new(nav-strip), ::view-transition-new(top-progress) { animation: none; mix-blend-mode: normal; }
 
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; transform: translateY(8px); } }

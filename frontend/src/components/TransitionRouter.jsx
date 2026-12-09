@@ -3,13 +3,15 @@ import { flushSync } from 'react-dom'
 import { Router, UNSAFE_createBrowserHistory as createBrowserHistory } from 'react-router-dom'
 import { transitionOf } from '../utils/pageTransition'
 
+// posisi gulir per entri riwayat, supaya tombol kembali mendarat di posisi semula
+const scrollPositions = new Map()
+
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Pengganti BrowserRouter dengan animasi pindah halaman (View Transitions API).
 // Browser memotret halaman lama, React merender halaman baru, lalu keduanya dianimasikan bersamaan:
 // halaman lama tetap terlihat sampai halaman baru siap, jadi tidak ada kedipan layar kosong.
-// Hanya elemen ber-view-transition-name "page" (isi halaman, lihat PageView) yang bergeser;
-// navigasi (sidebar, bottom nav) diam. Browser tanpa View Transitions tetap pindah halaman biasa.
+// Potret layar yang bergeser; navigasi (kelas vt-nav-*) punya potret sendiri yang diam. Browser tanpa View Transitions tetap pindah halaman biasa.
 export default function TransitionRouter({ children }) {
   const [history] = useState(() => createBrowserHistory({ v5Compat: true }))
   const [state, setState] = useState(() => ({ action: history.action, location: history.location }))
@@ -18,18 +20,26 @@ export default function TransitionRouter({ children }) {
 
   useLayoutEffect(() => {
     current.current = { action: history.action, location: history.location }
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
     return history.listen(({ action, location }) => {
       const prev = current.current.location
       const next = { action, location }
       current.current = next
+      scrollPositions.set(prev.key, window.scrollY)
 
       const direction = transitionOf(prev, location, action)
-      // posisi gulir sengaja tidak diubah di sini: menggulir di tengah transisi membuat potret
-      // halaman lama dan baru tidak sejajar (halaman tampak melompat)
-      const apply = () => flushSync(() => setState(next))
+      // Halaman baru dibuka dari atas (kembali: posisi semula). Ini terjadi SEBELUM potret halaman baru
+      // diambil, jadi lompatannya tidak terlihat; yang terlihat hanya geseran halaman.
+      const apply = () => {
+        flushSync(() => setState(next))
+        if (direction) window.scrollTo({ top: action === 'POP' ? (scrollPositions.get(location.key) ?? 0) : 0, behavior: 'instant' })
+      }
 
       if (!direction || !document.startViewTransition || reducedMotion() || document.hidden) {
-        apply()
+        // tanpa animasi tidak perlu flushSync; navigate() bisa dipanggil dari dalam effect saat React
+        // sedang merender, dan flushSync di saat itu memicu peringatan React
+        setState(next)
+        if (direction) window.scrollTo({ top: action === 'POP' ? (scrollPositions.get(location.key) ?? 0) : 0, behavior: 'instant' })
         return
       }
       const root = document.documentElement

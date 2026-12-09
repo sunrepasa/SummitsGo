@@ -131,7 +131,7 @@ export default function DesktopNav() {
   const { user, isLoggedIn } = useAuth()
 
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-line bg-stone md:block">
+    <header className="vt-nav-top sticky top-0 z-30 hidden border-b border-line bg-stone md:block">
       {/* 2xl: tiga kolom supaya menu tepat di tengah; di bawahnya menu menempel ke logo karena ruang kanan tidak cukup */}
       <div className="page-container flex items-center gap-4 py-3.5 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link to="/" className="flex w-fit items-center gap-[9px]">

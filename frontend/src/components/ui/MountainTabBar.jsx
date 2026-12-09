@@ -44,7 +44,7 @@ export default function MountainTabBar({ items, label, className = '' }) {
   return (
     <nav
       aria-label={label}
-      className={`fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 ${className}`}
+      className={`vt-nav-bottom fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 ${className}`}
     >
       <div className="relative h-[66px] overflow-hidden rounded-[24px] bg-paper shadow-[0_12px_30px_rgba(20,40,34,.18)] ring-1 ring-black/5">
         {/* cahaya lengkung di atas bar, seperti langit di balik punggungan */}

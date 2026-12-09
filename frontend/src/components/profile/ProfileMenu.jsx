@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LayoutDashboard, Menu, Settings, Sparkles } from 'lucide-react'
 import { useDismiss } from '../../hooks/useDismiss'
+import { useAuth } from '../../context/AuthContext'
 
 const items = [
   { to: '/settings', label: 'Pengaturan & Privasi', icon: Settings },
@@ -11,6 +12,9 @@ const items = [
 
 export default function ProfileMenu() {
   const [open, setOpen] = useState(false)
+  const { role } = useAuth()
+  // Paket Pro tidak berlaku untuk akun Admin
+  const shown = role === 'admin' ? items.filter((it) => it.to !== '/settings/plan') : items
   const ref = useRef(null)
   useDismiss(ref, open, () => setOpen(false))
 
@@ -32,7 +36,7 @@ export default function ProfileMenu() {
           role="menu"
           className="absolute right-0 top-[42px] z-20 w-[210px] origin-top-right animate-pop-in rounded-[14px] border border-line bg-paper p-1.5 shadow-lg"
         >
-          {items.map(({ to, label, icon: Icon }) => (
+          {shown.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}

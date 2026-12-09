@@ -13,13 +13,13 @@ import { useSignOut } from '../../hooks/useSignOut'
 // /settings/:section: mobile menampilkan satu panel penuh, desktop sidebar + panel.
 export default function Settings() {
   const { section } = useParams()
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, role } = useAuth()
   const location = useLocation()
   const signOut = useSignOut()
   const [confirmingLogout, setConfirmingLogout] = useState(false)
 
   if (!isLoggedIn) return <Navigate to="/login" state={{ from: location.pathname }} replace />
-  if (section && !SECTIONS[section]) return <Navigate to="/settings" replace />
+  if (section && (!SECTIONS[section] || (SECTIONS[section].userOnly && role === 'admin'))) return <Navigate to="/settings" replace />
 
   const current = section ?? DEFAULT_SECTION
   const { Pane, title } = SECTIONS[current]

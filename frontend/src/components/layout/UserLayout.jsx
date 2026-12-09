@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUUpLeftIcon, EyeIcon } from '@phosphor-icons/react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import AdminReturnPill from './AdminReturnPill'
 import DesktopNav from './DesktopNav'
 import BottomNav from './BottomNav'
 import PageView from '../ui/PageView'
@@ -26,21 +26,6 @@ export default function UserLayout() {
 
   return (
     <div className="min-h-screen bg-stone">
-      {role === 'admin' && (
-        <div className="flex animate-fade-in items-center justify-between gap-3 bg-pine-deep px-5 py-2 text-[12px] text-[#C9DACE] md:px-8">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <EyeIcon size={15} weight="duotone" className="shrink-0 text-leaf" />
-            <span className="truncate">Kamu melihat situs sebagai admin</span>
-          </span>
-          <Link
-            to="/admin"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-leaf px-3 py-1 font-semibold text-pine-deep hover:bg-[#93C47C]"
-          >
-            <ArrowUUpLeftIcon size={14} weight="bold" />
-            Kembali ke Admin
-          </Link>
-        </div>
-      )}
       <DesktopNav />
       <main className={`page-container md:pb-12 ${isMainPage ? 'pb-[96px]' : ''}`}>
         <PageView>
@@ -48,6 +33,7 @@ export default function UserLayout() {
         </PageView>
       </main>
       {isMainPage && <BottomNav />}
+      {role === 'admin' && <AdminReturnPill aboveNav={isMainPage} />}
     </div>
   )
 }
