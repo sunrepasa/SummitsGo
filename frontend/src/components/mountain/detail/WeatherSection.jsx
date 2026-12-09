@@ -1,59 +1,8 @@
-import { createElement, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'motion/react'
-import {
-  CloudLightning,
-  Cloud,
-  CloudFog,
-  CloudMoon,
-  CloudRain,
-  CloudRainWind,
-  CloudSun,
-  Droplets,
-  Moon,
-  Sun,
-  TriangleAlert,
-  Umbrella,
-  Wind,
-} from 'lucide-react'
+import { Droplets, TriangleAlert, Umbrella, Wind } from 'lucide-react'
 import Section from './Section'
-
-// ikon per jenis cuaca dari backend (kode BMKG sudah dipetakan di server); malam memakai bulan
-const ICONS = {
-  sun: [Sun, Moon],
-  partly: [CloudSun, CloudMoon],
-  cloud: [Cloud, Cloud],
-  fog: [CloudFog, CloudFog],
-  rain: [CloudRain, CloudRain],
-  'heavy-rain': [CloudRainWind, CloudRainWind],
-  storm: [CloudLightning, CloudLightning],
-}
-const iconFor = (icon, night = false) => (ICONS[icon] ?? ICONS.cloud)[night ? 1 : 0]
-const WeatherIcon = ({ icon, night, ...props }) => createElement(iconFor(icon, night), props)
-
-// warna ikon: cerah hangat, hujan biru, petir/lebat jingga peringatan
-const TONE = {
-  sun: 'text-[#E0A93B]',
-  partly: 'text-[#D49A2A]',
-  cloud: 'text-mute',
-  fog: 'text-mute',
-  rain: 'text-[#3C7BBF]',
-  'heavy-rain': 'text-[#2F5F99]',
-  storm: 'text-warn',
-}
-
-const WIND = { N: 'Utara', NE: 'Timur Laut', E: 'Timur', SE: 'Tenggara', S: 'Selatan', SW: 'Barat Daya', W: 'Barat', NW: 'Barat Laut' }
-
-// "2026-12-09" → "Hari ini" / "Besok" / "Jum"; tanggal dibaca sebagai siang UTC supaya tidak bergeser hari
-const todayStr = () => new Date().toLocaleDateString('en-CA')
-function dayLabel(date, short = false) {
-  const today = todayStr()
-  const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA')
-  if (date === today) return 'Hari ini'
-  if (date === tomorrow) return 'Besok'
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('id-ID', { weekday: short ? 'short' : 'long', timeZone: 'UTC' })
-}
-const updatedLabel = (iso) =>
-  iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null
+import { TONE, WIND, WeatherIcon, dayLabel, todayStr, updatedLabel } from './weatherMeta'
 
 function Stat({ icon: Icon, label, value }) {
   return (

@@ -66,7 +66,7 @@ export async function checkout(req, res) {
         // pengguna tetap bisa membayar. Begitu Core API aktif, halaman bayar SummitsGo dipakai lagi.
         if (!isAccessDenied(err)) throw err
         if (!env.isTest) console.warn('[midtrans] Core API ditolak, memakai halaman Snap:', err.message)
-        set = await snapFallback(input, method)
+        set = await snapFallback({ ...input, finishPath: `/pay/${payment._id}` }, method)
       }
     } else {
       const snap = await midtrans.createTransaction(input)

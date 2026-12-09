@@ -13,6 +13,8 @@ const headers = () => ({
   Accept: 'application/json',
   'Content-Type': 'application/json',
   Authorization: `Basic ${Buffer.from(`${env.midtrans.serverKey}:`).toString('base64')}`,
+  // hanya alamat https yang diterima Midtrans sebagai tujuan notifikasi
+  ...(/^https:\/\//.test(env.midtrans.notificationUrl) && { 'X-Override-Notification': env.midtrans.notificationUrl }),
 })
 
 async function callApi(path, body) {
@@ -73,7 +75,8 @@ export const isAccessDenied = (err) => err?.status === 401 || err?.status === 40
 export const midtrans = {
   // Membuat transaksi Snap → { token, redirectUrl }. Gagal (key kosong, jaringan, ditolak Midtrans) → throw Error.
   // enabledPayments: batasi kanal yang tampil; expiryMinutes: batas bayar (kosong = bawaan Snap 24 jam)
-  async createTransaction({ orderId, amount, item, customer, enabledPayments, expiryMinutes }) {
+  // finishPath: halaman frontend tujuan setelah pengguna selesai di Snap (bawaan halaman Paket Pro)
+  async createTransaction({ orderId, amount, item, customer, enabledPayments, expiryMinutes, finishPath = '/settings/plan' }) {
     if (!env.midtrans.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diisi')
     const response = await fetch(SNAP_URL(), {
       method: 'POST',
@@ -84,9 +87,9 @@ export const midtrans = {
         transaction_details: { order_id: orderId, gross_amount: amount },
         item_details: [{ id: item.id, price: amount, quantity: 1, name: item.name }],
         customer_details: { first_name: customer.name, email: customer.email },
-        // setelah bayar (berhasil, pending, atau batal) pengguna dikembalikan ke halaman Paket Pro.
-        // Status di URL kembalian tidak dipercaya; status Pro tetap hanya diubah oleh webhook.
-        callbacks: { finish: `${env.frontendUrl}/settings/plan` },
+        // setelah bayar (berhasil, pending, atau batal) pengguna dikembalikan ke frontend. Mengalahkan
+        // Redirection URLs di dashboard. Status di URL kembalian tidak dipercaya; status Pro hanya dari webhook/cek status.
+        callbacks: { finish: `${env.frontendUrl}${finishPath}` },
       }),
       signal: AbortSignal.timeout(15000),
     })

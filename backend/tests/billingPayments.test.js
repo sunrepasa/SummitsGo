@@ -235,7 +235,7 @@ describe('Halaman bayar SummitsGo (Core API)', () => {
     expect(res.status).toBe(201)
     expect(res.body.redirectUrl).toMatch(/snap/)
     expect(res.body.payment).toBeUndefined()
-    expect(snapCalls[0]).toMatchObject({ enabledPayments: ['bri_va'], expiryMinutes: 1440 })
+    expect(snapCalls[0]).toMatchObject({ enabledPayments: ['bri_va'], expiryMinutes: 1440, finishPath: `/pay/${res.body.paymentId}` })
     expect(payment).toMatchObject({ method: 'bri_va', status: 'pending', redirectUrl: res.body.redirectUrl })
 
     const detail = await request(app).get(`${api}/billing/payments/${res.body.paymentId}`).set(as(sayz))
