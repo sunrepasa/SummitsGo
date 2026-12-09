@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { BookOpen, ListChecks, Star } from 'lucide-react'
 import Logo from '../../components/ui/Logo'
 import LoginForm from '../../components/auth/LoginForm'
@@ -60,6 +62,31 @@ function BrandPanel() {
   )
 }
 
+const ease = [0.22, 1, 0.36, 1]
+
+// Tinggi kotak mengikuti isinya dengan animasi: saat isi bertambah (Masuk → Daftar, pesan error, meter
+// kekuatan sandi) kotak memanjang ke bawah; saat berkurang, memendek ke atas.
+function AutoHeight({ children }) {
+  const inner = useRef(null)
+  const [height, setHeight] = useState('auto')
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight))
+    observer.observe(inner.current)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    // -mx-1 px-1: ruang untuk cahaya fokus input supaya tidak terpotong overflow
+    <motion.div
+      initial={false}
+      animate={{ height }}
+      transition={{ duration: 0.38, ease }}
+      className="-mx-1 overflow-hidden px-1"
+    >
+      <div ref={inner}>{children}</div>
+    </motion.div>
+  )
+}
+
 function Tabs({ mode, onChange }) {
   const tabs = [
     ['login', 'Masuk'],
@@ -74,22 +101,31 @@ function Tabs({ mode, onChange }) {
           type="button"
           role="tab"
           aria-selected={mode === value}
-          onClick={() => onChange(value)}
-          className={`flex-1 rounded-[9px] py-[9px] text-[12.5px] font-semibold md:rounded-[10px] md:py-2.5 md:text-[13.5px] ${
-            mode === value ? 'bg-pine text-white' : 'text-mute'
+          onClick={() => mode !== value && onChange(value)}
+          className={`relative flex-1 rounded-[9px] py-[9px] text-[12.5px] font-semibold transition-colors duration-200 md:rounded-[10px] md:py-2.5 md:text-[13.5px] ${
+            mode === value ? 'text-white' : 'text-mute hover:text-ink'
           }`}
         >
-          {label}
+          {/* latar tab aktif bergeser ke tab yang dipilih */}
+          {mode === value && (
+            <motion.span
+              layoutId="auth-tab"
+              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              className="absolute inset-0 rounded-[9px] bg-pine md:rounded-[10px]"
+            />
+          )}
+          <span className="relative">{label}</span>
         </button>
       ))}
     </div>
   )
 }
 
-export default function AuthPage({ mode }) {
+export default function AuthPage() {
   const { isLoggedIn, user } = useAuth()
   const navigate = useNavigate()
-  const { state } = useLocation()
+  const { state, pathname } = useLocation()
+  const mode = pathname.startsWith('/register') ? 'register' : 'login'
 
   if (isLoggedIn) return <Navigate to={homeFor(user, state?.from)} replace />
 
@@ -109,11 +145,21 @@ export default function AuthPage({ mode }) {
 
           <Tabs mode={mode} onChange={switchMode} />
 
-          {mode === 'login' ? (
-            <LoginForm onSwitch={() => switchMode('register')} />
-          ) : (
-            <RegisterForm onSwitch={() => switchMode('login')} />
-          )}
+          <AutoHeight>
+            {/* key: isi form diganti dan muncul pelan dari atas, sementara kotak memanjang/memendek */}
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease, delay: 0.05 }}
+            >
+              {mode === 'login' ? (
+                <LoginForm onSwitch={() => switchMode('register')} />
+              ) : (
+                <RegisterForm onSwitch={() => switchMode('login')} />
+              )}
+            </motion.div>
+          </AutoHeight>
 
           <div className="mt-auto pt-3.5 text-center text-[11.5px] text-mute md:mt-[30px] md:border-t md:border-line md:pt-[22px] md:text-[13px]">
             <span className="hidden md:inline">Belum mau masuk? </span>

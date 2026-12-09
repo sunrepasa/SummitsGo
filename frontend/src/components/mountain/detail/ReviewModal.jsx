@@ -3,7 +3,6 @@ import { BadgeCheck, Star } from 'lucide-react'
 import BottomSheet from '../../ui/BottomSheet'
 import { Field, Textarea } from '../../ui/FormControls'
 import { createReview } from '../../../api/review'
-import { useAuth } from '../../../context/AuthContext'
 import { REVIEW_TAGS } from '../../../utils/reviewTags'
 
 const FORM_ID = 'review-form'
@@ -23,7 +22,6 @@ function VerifiedTag({ className = '' }) {
 
 // route/logbookId/verified hanya terisi bila ulasan ditulis dari entri logbook
 export default function ReviewModal({ mountain, route, logbookId, verified = false, onClose, onSaved }) {
-  const { user } = useAuth()
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
   const [tags, setTags] = useState([])
@@ -46,19 +44,23 @@ export default function ReviewModal({ mountain, route, logbookId, verified = fal
     setSaving(true)
     setSubmitError('')
     try {
-      await createReview(mountain.id, {
+      const saved = await createReview(mountain.id, {
         rating,
         text: trimmed,
         // urutan mengikuti daftar tag, bukan urutan klik
         tags: REVIEW_TAGS.filter((t) => tags.includes(t.id)).map((t) => t.id),
         route,
         logbookId,
-        verified,
-        author: user.name,
       })
-      onSaved()
-    } catch {
-      setSubmitError('Gagal mengirim ulasan. Coba lagi.')
+      onSaved(saved)
+    } catch (err) {
+      setSubmitError(
+        err.code === 'ALREADY_REVIEWED'
+          ? 'Kamu sudah menulis ulasan untuk gunung ini.'
+          : err.code === 'VALIDATION_ERROR'
+            ? err.message
+            : 'Gagal mengirim ulasan. Coba lagi.',
+      )
       setSaving(false)
     }
   }

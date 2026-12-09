@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Section from '../../mountain/detail/Section'
 import { Textarea } from '../../ui/FormControls'
+import BusyLabel from '../../ui/BusyLabel'
 
 const MAX_LENGTH = 1000
 
@@ -44,7 +45,7 @@ function NoteEditor({ initial, saving, onCancel, onSave }) {
             disabled={saving}
             className="rounded-xl bg-pine px-4 py-2 text-[12.5px] font-semibold text-white disabled:opacity-60"
           >
-            {saving ? 'Menyimpan...' : 'Simpan'}
+            <BusyLabel busy={saving}>Simpan</BusyLabel>
           </button>
         </div>
       </div>

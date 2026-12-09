@@ -7,6 +7,8 @@ import { getMountainRoutes, getMountains } from '../../api/mountain'
 import { createLogbook } from '../../api/logbook'
 import { useAsync } from '../../hooks/useAsync'
 import { todayIso } from '../../utils/date'
+import { errorText } from '../../utils/errors'
+import BusyLabel from '../ui/BusyLabel'
 
 const FORM_ID = 'add-logbook-form'
 const EMPTY = { mountainId: '', route: '', startDate: '', days: '', note: '', photo: null }
@@ -66,8 +68,8 @@ export default function AddLogbookModal({ onClose, onSaved }) {
         photo: form.photo,
       })
       onSaved()
-    } catch {
-      setSubmitError('Gagal menyimpan. Coba lagi.')
+    } catch (err) {
+      setSubmitError(errorText(err, 'Gagal menyimpan. Coba lagi.'))
       setSaving(false)
     }
   }
@@ -93,7 +95,7 @@ export default function AddLogbookModal({ onClose, onSaved }) {
             disabled={saving}
             className="flex-1 rounded-xl bg-pine py-3 text-[13.5px] font-semibold text-white disabled:opacity-60"
           >
-            {saving ? 'Menyimpan...' : 'Simpan ke Logbook'}
+            <BusyLabel busy={saving}>Simpan ke Logbook</BusyLabel>
           </button>
         </div>
       }

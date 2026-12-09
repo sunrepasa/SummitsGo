@@ -18,12 +18,29 @@ import SavedMaps from './pages/user/SavedMaps'
 import Dashboard from './pages/user/Dashboard'
 import JoinChecklist from './pages/user/JoinChecklist'
 import Notifications from './pages/user/Notifications'
+import PaymentPage from './pages/user/PaymentPage'
+import UpgradePro from './pages/user/UpgradePro'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminAccount from './pages/admin/AdminAccount'
+import AdminReviews from './pages/admin/AdminReviews'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminUserDetail from './pages/admin/AdminUserDetail'
+import AdminPublic from './pages/admin/AdminPublic'
+import AdminTemplates from './pages/admin/AdminTemplates'
+import AdminAnnouncements from './pages/admin/AdminAnnouncements'
+import AdminPromotions from './pages/admin/AdminPromotions'
+import AdminMountains from './pages/admin/AdminMountains'
+import AdminPayments from './pages/admin/AdminPayments'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/register" element={<AuthPage mode="register" />} />
+      {/* satu rute induk: AuthPage tetap terpasang saat pindah Masuk ↔ Daftar, jadi formnya bisa beranimasi */}
+      <Route element={<AuthPage />}>
+        <Route path="/login" element={null} />
+        <Route path="/register" element={null} />
+      </Route>
       {/* peta layar penuh tanpa navigasi, dan terbuka untuk guest */}
       <Route path="/mountain/:id/map" element={<MapPage />} />
 
@@ -40,11 +57,28 @@ export default function App() {
         <Route path="/e/:slug" element={<PublicEntry />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/pro" element={<UpgradePro />} />
+        <Route path="/pay/:id" element={<PaymentPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/public-logbook" element={<PublicLogbookSettings />} />
         <Route path="/settings/:section" element={<Settings />} />
         <Route path="/saved-maps" element={<SavedMaps />} />
         <Route path="/notifications" element={<Notifications />} />
+      </Route>
+
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="account" element={<AdminAccount />} />
+        <Route path="reviews" element={<AdminReviews key="pending" mode="pending" />} />
+        <Route path="reviews/history" element={<AdminReviews key="history" mode="history" />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="users/:id" element={<AdminUserDetail />} />
+        <Route path="public/*" element={<AdminPublic />} />
+        <Route path="templates/*" element={<AdminTemplates />} />
+        <Route path="announcements/*" element={<AdminAnnouncements />} />
+        <Route path="promotions/*" element={<AdminPromotions />} />
+        <Route path="mountains/*" element={<AdminMountains />} />
+        <Route path="payments" element={<AdminPayments />} />
       </Route>
     </Routes>
   )

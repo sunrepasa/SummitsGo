@@ -10,7 +10,7 @@ import { useToast } from '../../context/ToastContext'
 import { acceptInvitation, declineInvitation, getMyChecklists, getMyInvitations } from '../../api/checklist'
 import { useAsync } from '../../hooks/useAsync'
 
-const grid = 'grid gap-3 md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] md:gap-[18px]'
+const grid = 'stagger grid gap-3 md:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] md:gap-[18px]'
 const LOGIN_STATE = { from: '/checklist' }
 
 function PillButton({ onClick, className = '', children }) {

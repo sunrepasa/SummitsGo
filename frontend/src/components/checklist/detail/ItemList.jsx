@@ -1,5 +1,7 @@
-import { Check, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { initialsOf } from '../../../utils/initials'
+import { haptic } from '../../../utils/haptic'
+import CheckMark from '../../ui/CheckMark'
 
 function groupByCategory(items) {
   const groups = new Map()
@@ -43,12 +45,15 @@ function ItemRow({ item, viewerId, owner, canDelete, busy, onClaim, onUnclaim, o
         aria-checked={item.done}
         aria-label={`${item.name}${mine ? '' : ', hanya pemilik yang bisa mencentang'}`}
         disabled={!mine || busy}
-        onClick={() => onToggle(item, !item.done)}
+        onClick={() => {
+          if (!item.done) haptic()
+          onToggle(item, !item.done)
+        }}
         className={`flex size-[19px] shrink-0 items-center justify-center rounded-md border-[1.5px] md:size-[21px] md:rounded-[7px] ${boxState} ${
           mine ? 'cursor-pointer' : 'cursor-default'
         }`}
       >
-        {item.done && <Check size={12} strokeWidth={3} />}
+        {item.done && <CheckMark />}
       </button>
 
       <span

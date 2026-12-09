@@ -1,13 +1,15 @@
 import { LogOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { SECTION_GROUPS } from './sections'
+import { groupsFor } from './sections'
+import { useAuth } from '../../context/AuthContext'
 
 // menu samping desktop; di mobile diganti SettingsMenu
 export default function SettingsSidebar({ current, onLogout }) {
+  const { role } = useAuth()
   return (
     <nav aria-label="Pengaturan" className="hidden md:block">
       <div className="rounded-[18px] border border-line bg-paper p-2.5">
-        {SECTION_GROUPS.map((group) => (
+        {groupsFor(role).map((group) => (
           <div key={group.label}>
             <div className="px-3 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[.04em] text-mute first:pt-1.5">
               {group.label}

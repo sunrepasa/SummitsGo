@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, X } from 'lucide-react'
 
-const MAX_BYTES = 5 * 1024 * 1024
+// foto dikecilkan otomatis sebelum diunggah (utils/compressImage), jadi foto HP besar tetap diterima
+const MAX_BYTES = 20 * 1024 * 1024
 
 export default function PhotoPicker({ onChange }) {
   const inputRef = useRef(null)
@@ -20,7 +21,7 @@ export default function PhotoPicker({ onChange }) {
     e.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) return setError('File harus berupa gambar')
-    if (file.size > MAX_BYTES) return setError('Ukuran foto maksimal 5 MB')
+    if (file.size > MAX_BYTES) return setError('Ukuran foto maksimal 20 MB')
     setError('')
     setPreview(URL.createObjectURL(file))
     onChange(file)

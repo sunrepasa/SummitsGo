@@ -1,7 +1,8 @@
-import { CircleHelp, Info, KeyRound, Lock, UserRound } from 'lucide-react'
+import { CircleHelp, Info, KeyRound, Lock, Sparkles, UserRound } from 'lucide-react'
 import AboutPane from './AboutPane'
 import AccountPane from './AccountPane'
 import HelpPane from './HelpPane'
+import PlanPane from './PlanPane'
 import PrivacyPane from './PrivacyPane'
 import SecurityPane from './SecurityPane'
 
@@ -12,12 +13,13 @@ export const SECTION_GROUPS = [
     items: [
       { id: 'account', label: 'Informasi Akun', title: 'Informasi Akun', icon: UserRound, Pane: AccountPane },
       { id: 'security', label: 'Keamanan', title: 'Keamanan', icon: KeyRound, Pane: SecurityPane },
+      { id: 'plan', label: 'Paket Pro', title: 'Paket Pro', icon: Sparkles, Pane: PlanPane, userOnly: true },
     ],
   },
   {
     label: 'Privasi',
     items: [
-      { id: 'privacy', label: 'Profil & Logbook Publik', title: 'Privasi', icon: Lock, Pane: PrivacyPane },
+      { id: 'privacy', label: 'Profil & Logbook Publik', title: 'Privasi', icon: Lock, Pane: PrivacyPane, userOnly: true },
     ],
   },
   {
@@ -31,3 +33,10 @@ export const SECTION_GROUPS = [
 
 export const SECTIONS = Object.fromEntries(SECTION_GROUPS.flatMap((g) => g.items).map((s) => [s.id, s]))
 export const DEFAULT_SECTION = 'account'
+
+// Paket Pro dan Privasi tidak berlaku untuk akun Admin (backend juga menolaknya dengan 403)
+export const isAdminRole = (role) => role === 'admin'
+export const groupsFor = (role) =>
+  SECTION_GROUPS.map((g) => ({ ...g, items: g.items.filter((s) => !(s.userOnly && isAdminRole(role))) })).filter(
+    (g) => g.items.length > 0,
+  )

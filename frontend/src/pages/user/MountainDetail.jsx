@@ -143,10 +143,11 @@ function DetailContent({ mountain: m }) {
         <ReviewModal
           mountain={m}
           onClose={() => setReviewing(false)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setReviewing(false)
             reviews.reload()
-            toast.success('Ulasan terkirim')
+            // ulasan baru menunggu moderasi Admin, jadi belum muncul di daftar
+            toast.success(saved?.status === 'pending' ? 'Ulasan terkirim. Tampil setelah dicek Admin.' : 'Ulasan terkirim')
           }}
         />
       )}

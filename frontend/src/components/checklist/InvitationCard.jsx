@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { MailPlus } from 'lucide-react'
 import { formatDateRange } from '../../utils/date'
+import { errorText } from '../../utils/errors'
 
 export default function InvitationCard({ invitation: inv, onAccept, onDecline }) {
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
 
   // busy tidak di-reset saat sukses: kartu hilang sendiri setelah daftar dimuat ulang
   const run = async (action) => {
     setBusy(true)
-    setFailed(false)
+    setFailed('')
     try {
       await action(inv.id)
-    } catch {
-      setFailed(true)
+    } catch (err) {
+      // misalnya checklist sudah penuh menurut paket Ketua, atau undangan sudah dibatalkan
+      setFailed(errorText(err))
       setBusy(false)
     }
   }
@@ -34,7 +36,7 @@ export default function InvitationCard({ invitation: inv, onAccept, onDecline })
         <p className="mb-2.5 text-xs leading-normal text-[#2E4A38] md:mb-0 md:text-[13.5px]">
           <b>{inv.from}</b> mengundangmu ke checklist <b>{inv.mountain.name}</b> via {inv.route} ({plan}).
         </p>
-        {failed && <p className="mt-2 text-[11px] text-warn">Gagal memproses. Coba lagi.</p>}
+        {failed && <p className="mt-2 text-[11px] text-warn">{failed}</p>}
       </div>
 
       <div className="flex gap-2 md:shrink-0">
