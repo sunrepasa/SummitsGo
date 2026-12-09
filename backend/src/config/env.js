@@ -48,5 +48,8 @@ export const env = {
   midtrans: {
     serverKey: process.env.MIDTRANS_SERVER_KEY ?? '',
     isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
+    // alamat publik webhook (mis. https://xxxx.ngrok-free.app/api/v1/billing/webhook). Diisi = dikirim ke Midtrans
+    // di setiap transaksi (X-Override-Notification), jadi URL notifikasi di dashboard tidak perlu diubah-ubah.
+    notificationUrl: (process.env.MIDTRANS_NOTIFICATION_URL ?? '').trim(),
   },
 }

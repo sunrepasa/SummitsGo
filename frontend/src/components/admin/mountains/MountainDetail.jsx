@@ -3,6 +3,7 @@ import { Archive, Check, ChevronRight, CircleAlert, Flame, Pencil, RotateCcw, Tr
 import AdminTopBar from '../AdminTopBar'
 import { btn } from '../buttonStyles'
 import RouteCard from './RouteCard'
+import WeatherCard from './WeatherCard'
 import { Card, Cover, DiffChip, KV, PlainChip, StatusChip } from './MountainBits'
 import { BASE, FACILITIES, VOLCANO_LEVELS, missingGeneralText, missingRouteText, placeText, usageText, usageTotal } from './mountainFormat'
 import { dayLabel, formatNumber } from '../../../utils/adminStats'
@@ -115,6 +116,8 @@ export default function MountainDetail({ mountain: m, onBack, onEdit, onArchive,
     </Card>
   )
 
+  const weather = <WeatherCard weather={m.weather} onEdit={archived ? null : onEdit} />
+
   return (
     <>
       <AdminTopBar title="Detail Gunung" onBack={onBack} />
@@ -199,6 +202,7 @@ export default function MountainDetail({ mountain: m, onBack, onEdit, onArchive,
             </Card>
 
             <div className="space-y-3 lg:hidden">
+              {weather}
               {hiking}
               {emergency}
             </div>
@@ -218,6 +222,7 @@ export default function MountainDetail({ mountain: m, onBack, onEdit, onArchive,
           <aside className="hidden space-y-3 lg:sticky lg:top-6 lg:block">
             {completeness}
             {stats}
+            {weather}
             {hiking}
             {emergency}
           </aside>
