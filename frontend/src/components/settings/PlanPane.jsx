@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { formatPrice } from '../../utils/mountainDetail'
 import { methodLabel } from '../../utils/paymentMethods'
+import { getSavedMaps } from '../../utils/savedMaps'
 
 const longDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
 const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
@@ -31,8 +32,20 @@ const PAYMENT_STATUS = {
   revoked: { label: 'Dicabut Admin', variant: 'warn' },
 }
 
+// peta offline tersimpan di perangkat, jadi dihitung di sini (backend tidak tahu jumlahnya)
+const FREE_OFFLINE_MAPS = 3
+
 function StatusCard({ isPro, plan }) {
   const usage = plan?.usage
+  const maps = { used: getSavedMaps().length, limit: isPro ? null : FREE_OFFLINE_MAPS }
+  const rows = [
+    ['Checklist aktif yang kamu pimpin', usage?.activeChecklists],
+    ['Template checklist', usage?.templates],
+    ['Peta offline di perangkat ini', maps],
+  ]
+  const over = (u) => u && u.limit != null && u.used > u.limit
+  const full = (u) => u && u.limit != null && u.used >= u.limit
+  const anyOver = rows.some(([, u]) => over(u))
   const usageText = (u) => (u ? (u.limit == null ? `${u.used} · tanpa batas` : `${u.used} dari ${u.limit}`) : '–')
 
   return (
@@ -41,12 +54,25 @@ function StatusCard({ isPro, plan }) {
         title={isPro ? 'Pro' : 'Free'}
         desc={isPro ? `Aktif sampai ${formatDate(plan?.proUntil)}` : 'Paket gratis dengan batas pemakaian.'}
       />
-      <SettingRow title="Checklist aktif yang kamu pimpin">
-        <span className="text-mute">{usageText(usage?.activeChecklists)}</span>
-      </SettingRow>
-      <SettingRow title="Template checklist">
-        <span className="text-mute">{usageText(usage?.templates)}</span>
-      </SettingRow>
+      {rows.map(([title, u]) => (
+        <SettingRow key={title} title={title}>
+          <span className={full(u) ? 'font-semibold text-warn' : 'text-mute'}>{usageText(u)}</span>
+        </SettingRow>
+      ))}
+      <div
+        className={`mt-3 flex items-start gap-2 rounded-[14px] px-3.5 py-3 text-[11.5px] leading-normal md:text-[12.5px] ${
+          anyOver ? 'bg-warnbg text-warn' : 'bg-[#EFF4EB] text-[#2E4A38]'
+        }`}
+      >
+        <Info size={15} className="mt-px shrink-0" />
+        <span>
+          {isPro
+            ? 'Bila Pro berakhir, semua checklist, template, foto, dan peta yang sudah kamu buat tetap tersimpan dan bisa dipakai. Hanya penambahan baru yang mengikuti batas paket Free.'
+            : anyOver
+              ? 'Sebagian data melebihi batas paket Free karena dibuat saat Pro. Semuanya tetap tersimpan dan bisa dipakai; untuk menambah yang baru, hapus dulu sampai di bawah batas atau perpanjang Pro.'
+              : 'Data yang dibuat saat Pro tidak pernah dihapus otomatis. Bila jumlahnya melebihi batas Free, kamu hanya perlu menghapus sebagian sebelum menambah yang baru.'}
+        </span>
+      </div>
       <Link
         to="/pro"
         className="mt-3 flex items-center justify-between gap-3 rounded-[14px] bg-linear-to-r from-pine to-[#2C5442] px-3.5 py-3 text-white"

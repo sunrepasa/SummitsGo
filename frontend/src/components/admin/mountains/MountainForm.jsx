@@ -4,10 +4,11 @@ import AdminTopBar from '../AdminTopBar'
 import { btn } from '../buttonStyles'
 import RouteCard from './RouteCard'
 import WeatherPicker from './WeatherPicker'
+import CoverField from './CoverField'
 import RouteSheet from './RouteSheet'
 import PostSheet from './PostSheet'
 import GpxSheet from './GpxSheet'
-import { ChipPicker, Cover } from './MountainBits'
+import { ChipPicker } from './MountainBits'
 import ConfirmDialog from '../../ui/ConfirmDialog'
 import Toggle from '../../ui/Toggle'
 import { Field, Input, Textarea } from '../../ui/FormControls'
@@ -275,11 +276,8 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
                   <ChipPicker label="Tingkat kesulitan" options={DIFFICULTIES} value={f.difficulty} onChange={set('difficulty')} error={errors.difficulty} />
                 </div>
               </Field>
-              <Field label="Foto sampul" htmlFor="mf-cover" error={errors.cover} hint="Tempel tautan foto yang diawali https://. Kosongkan bila belum ada foto.">
-                <div className="flex gap-2.5">
-                  <Cover url={/^https:\/\//.test(f.cover.trim()) ? f.cover.trim() : null} className="size-[46px] shrink-0 rounded-[11px]" iconSize={18} />
-                  <Input inputMode="url" placeholder="https://..." {...text('cover')} />
-                </div>
+              <Field label="Foto sampul" htmlFor="mf-cover" error={errors.cover} hint="Unggah dari perangkat, atau tempel tautan gambar langsung (berakhiran .jpg/.png/.webp) yang diawali https://.">
+                <CoverField value={f.cover} onChange={set('cover')} inputProps={text('cover')} />
               </Field>
               <Field label="Deskripsi umum" htmlFor="mf-description" hint={`${f.description.length}/2000`}>
                 <Textarea maxLength={2000} className="min-h-[96px]" {...text('description')} />

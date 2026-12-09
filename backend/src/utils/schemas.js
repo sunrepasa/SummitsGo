@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ownPhotoPath } from './photos.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -283,6 +284,11 @@ const requireNoteForOther = (body, ctx) => {
 // POST /admin/users/:id/warnings
 export const accountWarningSchema = z.strictObject(accountActionFields).superRefine(requireNoteForOther)
 
+// DELETE /admin/users/:id/warnings?at=<createdAt> — peringatan dikenali dari waktu dibuatnya
+export const warningRevokeQuerySchema = z.strictObject({
+  at: z.iso.datetime({ message: 'Waktu peringatan tidak valid', offset: true }),
+})
+
 // POST /admin/users/:id/disable
 export const accountDisableSchema = z
   .strictObject({ ...accountActionFields, hideReviews: z.boolean('hideReviews harus true/false').optional().default(false) })
@@ -328,6 +334,27 @@ const httpsUrl = (label) =>
       .default(null),
   )
 
+// Foto sampul gunung: tautan https dari situs lain, atau foto yang diunggah Admin (POST /admin/mountains/cover).
+// Foto unggahan disimpan sebagai path relatif supaya tidak terikat pada alamat server.
+const coverUrl = z.preprocess(
+  (v) => {
+    if (typeof v !== 'string') return v
+    const text = v.trim()
+    if (!text) return null
+    return ownPhotoPath(text) ?? text
+  },
+  z
+    .string('Foto sampul harus berupa teks')
+    .max(500, 'Foto sampul terlalu panjang')
+    .refine(
+      (s) => ownPhotoPath(s) !== null || /^https:\/\/\S+\.\S+$/.test(s),
+      'Foto sampul harus diunggah atau berupa tautan gambar yang diawali https://',
+    )
+    .nullable()
+    .optional()
+    .default(null),
+)
+
 const linkSchema = z.strictObject({ label: optionalText(80, 'Label tautan'), url: httpsUrl('Tautan') }).nullable().optional().default(null)
 
 const latitude = z.number('Latitude harus angka').min(-90, 'Latitude antara -90 dan 90').max(90, 'Latitude antara -90 dan 90')
@@ -350,7 +377,7 @@ export const mountainBodySchema = z.strictObject({
   status: z.enum(MOUNTAIN_STATUSES, 'Status hanya boleh open, quota_full, atau closed').optional().default('open'),
   description: z.string('Deskripsi harus berupa teks').trim().max(2000, 'Deskripsi maksimal 2000 karakter').optional().default(''),
   estimate: optionalText(60, 'Estimasi'),
-  cover: httpsUrl('Foto sampul'),
+  cover: coverUrl,
   volcano: z
     .strictObject({
       level: z.number('Pilih level aktivitas').int().min(1, 'Level antara 1 dan 4').max(4, 'Level antara 1 dan 4'),

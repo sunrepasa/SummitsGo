@@ -7,7 +7,8 @@ import Notification from '../src/models/Notification.js'
 import Review from '../src/models/Review.js'
 import Route from '../src/models/Route.js'
 import User from '../src/models/User.js'
-import { createAdmin, createChecklist, createLogbook, createMountain, createRoute, createUser } from './helpers/factory.js'
+import { FAKE_IMAGE, PNG_1PX, createAdmin, createChecklist, createLogbook, createMountain, createRoute, createUser } from './helpers/factory.js'
+import { photoCount, photoExists } from './helpers/photos.js'
 import { clearDb, startDb, stopDb } from './helpers/testDb.js'
 
 beforeAll(startDb)
@@ -100,7 +101,7 @@ describe('POST dan PUT /mountains', () => {
     const { location, ...noLocation } = rinjani
     expect((await post(noLocation)).body.message).toBe('Lokasi/kabupaten wajib diisi')
     const http = await post({ ...rinjani, cover: 'http://contoh.com/a.jpg' })
-    expect(http.body.message).toBe('Foto sampul harus diawali https://')
+    expect(http.body.message).toBe('Foto sampul harus diunggah atau berupa tautan gambar yang diawali https://')
     expect((await post({ ...rinjani, managed_by: 'x' })).status).toBe(400)
   })
 
@@ -295,5 +296,48 @@ describe('POST /admin/routes/gpx-preview', () => {
     const wrongField = await request(app).post(`${api}/admin/routes/gpx-preview`).set(as(admin)).attach('photo', Buffer.from(gpx), 'a.gpx')
     expect(wrongField.body.message).toBe('Berkas GPX harus dikirim pada field "file"')
     expect((await request(app).post(`${api}/admin/routes/gpx-preview`).set(as(sayz)).attach('file', Buffer.from(gpx), 'a.gpx')).status).toBe(403)
+  })
+})
+
+describe('POST /admin/mountains/cover (unggah foto sampul)', () => {
+  test('foto tersimpan, dipakai sebagai cover, dan dihapus saat diganti', async () => {
+    const { admin, as } = await setup()
+    const upload = () => request(app).post(`${api}/admin/mountains/cover`).set(as(admin)).attach('photo', PNG_1PX, 'puncak.png')
+
+    const first = await upload()
+    expect(first.status).toBe(201)
+    expect(first.body.url).toMatch(/^https?:\/\/.+\/api\/v1\/photos\/[0-9a-f]{24}\.png$/)
+
+    // URL lengkap dari unggahan dikirim balik oleh form; disimpan relatif, dikirim lengkap
+    const created = await request(app).post(`${api}/mountains`).set(as(admin)).send({ ...rinjani, cover: first.body.url })
+    expect(created.status).toBe(201)
+    expect(created.body.cover).toBe(first.body.url)
+    expect((await Mountain.findOne({ slug: 'rinjani' }).lean()).cover).toMatch(/^\/api\/v1\/photos\//)
+    expect((await request(app).get(`${api}/mountains/rinjani`)).body.cover).toBe(first.body.url)
+
+    const second = await upload()
+    const updated = await request(app).put(`${api}/mountains/rinjani`).set(as(admin)).send({ ...rinjani, cover: second.body.url })
+    expect(updated.body.cover).toBe(second.body.url)
+    expect(await photoExists(first.body.url)).toBe(false)
+    expect(await photoExists(second.body.url)).toBe(true)
+
+    // tautan dari situs lain tetap boleh; foto unggahan lama ikut dihapus
+    const external = await request(app).put(`${api}/mountains/rinjani`).set(as(admin)).send({ ...rinjani, cover: 'https://contoh.id/rinjani.jpg' })
+    expect(external.body.cover).toBe('https://contoh.id/rinjani.jpg')
+    expect(await photoCount()).toBe(0)
+  })
+
+  test('bukan gambar → 400; tanpa berkas → 400; bukan Admin → 403; tautan http ditolak', async () => {
+    const { sayz, admin, as } = await setup()
+    const send = (who, file) => {
+      const req = request(app).post(`${api}/admin/mountains/cover`).set(as(who))
+      return file ? req.attach('photo', file, 'x.png') : req
+    }
+    expect((await send(admin, FAKE_IMAGE)).status).toBe(400)
+    expect((await send(admin)).status).toBe(400)
+    expect((await send(sayz, PNG_1PX)).status).toBe(403)
+    const http = await request(app).post(`${api}/mountains`).set(as(admin)).send({ ...rinjani, cover: 'http://contoh.id/a.jpg' })
+    expect(http.status).toBe(400)
+    expect(await photoCount()).toBe(0)
   })
 })

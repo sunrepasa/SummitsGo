@@ -18,4 +18,9 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // fungsi Vercel (Node), bukan kode browser
+    files: ['api/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

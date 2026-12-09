@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Ban, ChevronLeft, CircleAlert, ExternalLink, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react'
+import { Ban, ChevronLeft, CircleAlert, ExternalLink, RotateCcw, Sparkles, TriangleAlert, Undo2 } from 'lucide-react'
 import AdminTopBar from '../../components/admin/AdminTopBar'
 import StateCard, { RetryButton } from '../../components/admin/StateCard'
 import UserActionSheets from '../../components/admin/users/UserActionSheets'
 import ProSheet from '../../components/admin/users/ProSheet'
 import { StatusChip, UserAvatar, WarningChip } from '../../components/admin/users/userBits'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Stars from '../../components/ui/Stars'
+import { useToast } from '../../context/ToastContext'
 import { useAsync } from '../../hooks/useAsync'
-import { getAdminUser } from '../../api/admin'
+import { getAdminUser, revokeWarning } from '../../api/admin'
 import { ACCOUNT_REASON_LABELS } from '../../utils/accountReasons'
 import { dayLabel } from '../../utils/adminStats'
 import { errorText } from '../../utils/errors'
@@ -72,6 +74,10 @@ export default function AdminUserDetail() {
   const [user, setUser] = useState(null)
   const [action, setAction] = useState(null)
   const [proMode, setProMode] = useState(null) // 'grant' | 'revoke'
+  const toast = useToast()
+  // peringatan yang akan ditarik: { warning, number }
+  const [revoking, setRevoking] = useState(null)
+  const [revokeBusy, setRevokeBusy] = useState(false)
   // data terbaru setelah tindakan menggantikan hasil muat awal
   const u = user?.id === id ? user : data
 
@@ -234,13 +240,22 @@ export default function AdminUserDetail() {
                     u.warnings.map((w, i) => (
                       <div key={i} className="flex gap-2.5 border-t border-line py-2.5 first:border-t-0 first:pt-0">
                         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amberbg text-[11px] font-bold text-amber">{i + 1}</span>
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <b className="block text-[12.5px] font-semibold">{reasonLabel(w.reason)}</b>
                           <small className="mt-px block text-[11.5px] leading-snug text-mute">
                             {dayLabel(w.createdAt)}
                             {w.note && ` · ${w.note}`}
                           </small>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setRevoking({ warning: w, number: i + 1 })}
+                          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-[11.5px] font-semibold text-mute hover:bg-stone hover:text-warn"
+                          aria-label={`Tarik peringatan ke-${i + 1}`}
+                        >
+                          <Undo2 size={13} />
+                          Tarik
+                        </button>
                       </div>
                     ))
                   ) : (
@@ -259,6 +274,37 @@ export default function AdminUserDetail() {
           </>
         )}
       </div>
+
+      {revoking && u && (
+        <ConfirmDialog
+          icon={Undo2}
+          danger
+          busy={revokeBusy}
+          title={`Tarik peringatan ke-${revoking.number}?`}
+          confirmLabel="Ya, Tarik"
+          onCancel={() => !revokeBusy && setRevoking(null)}
+          onConfirm={async () => {
+            setRevokeBusy(true)
+            try {
+              setUser(await revokeWarning(u.id, revoking.warning.createdAt))
+              setRevoking(null)
+              toast.success('Peringatan ditarik dan pengguna sudah diberi tahu')
+            } catch (err) {
+              toast.error(errorText(err, 'Gagal menarik peringatan. Coba lagi.'))
+              if (err.status === 404) {
+                setRevoking(null)
+                setUser(await getAdminUser(u.id).catch(() => u))
+              }
+            } finally {
+              setRevokeBusy(false)
+            }
+          }}
+        >
+          Peringatan <b>{reasonLabel(revoking.warning.reason)}</b> ({dayLabel(revoking.warning.createdAt)}) akan dihapus dari
+          riwayat <b>@{u.username}</b> dan jumlah peringatannya berkurang. Pengguna menerima notifikasi bahwa peringatan itu
+          ditarik. Pakai ini bila peringatan diberikan karena keliru.
+        </ConfirmDialog>
+      )}
 
       {proMode && u && (
         <ProSheet

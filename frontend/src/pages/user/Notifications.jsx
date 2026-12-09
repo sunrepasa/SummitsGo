@@ -49,6 +49,7 @@ const kinds = {
   review_rejected: { icon: MessageSquareX, tone: 'bg-warnbg text-warn' },
   account_warning: { icon: ShieldAlert, tone: 'bg-warnbg text-warn' },
   account_restored: { icon: UserCheck, tone: 'bg-[#E6F1E4] text-ok' },
+  account_warning_revoked: { icon: ShieldCheck, tone: 'bg-[#E6F1E4] text-ok' },
   entry_hidden: { icon: EyeOff, tone: 'bg-warnbg text-warn' },
   profile_hidden: { icon: EyeOff, tone: 'bg-warnbg text-warn' },
   mountain_status: { icon: Mountain, tone: 'bg-[#E3EEE6] text-leaf-deep' },

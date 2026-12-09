@@ -1,4 +1,5 @@
 import client from './client'
+import { compressImage } from '../utils/compressImage'
 
 // Semua endpoint /admin/* butuh token akun admin; tanpa itu backend menjawab 401/403.
 
@@ -322,5 +323,19 @@ export async function getRegions(parent = '') {
 // memastikan BMKG punya prakiraan untuk desa ini → bentuk sama dengan GET /mountains/:id/weather
 export async function previewWeather(adm4) {
   const { data } = await client.get('/admin/weather/preview', { params: { adm4 } })
+  return data
+}
+
+// POST /admin/mountains/cover — foto sampul gunung (field "photo") → { url }. Dipakai sebagai isian cover di form.
+export async function uploadMountainCover(file) {
+  const body = new FormData()
+  body.append('photo', await compressImage(file))
+  const { data } = await client.post('/admin/mountains/cover', body)
+  return data
+}
+
+// DELETE /admin/users/:id/warnings?at= — tarik peringatan yang keliru; at = createdAt peringatan itu
+export async function revokeWarning(id, at) {
+  const { data } = await client.delete(`/admin/users/${id}/warnings`, { params: { at } })
   return data
 }

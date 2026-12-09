@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Download, Info, LocateFixed, MapPinned, Trash2, TriangleAlert } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import LeafletMap from '../../components/map/LeafletMap'
 import MapLegend from '../../components/map/MapLegend'
 import MapPanel from '../../components/map/MapPanel'
 import StateScreen from '../../components/public/StateScreen'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { getRouteMap } from '../../api/routeMap'
 import { useAsync } from '../../hooks/useAsync'
@@ -15,6 +16,11 @@ import { useMapDownload } from '../../hooks/useMapDownload'
 import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { computeNavigation, formatBytes } from '../../utils/geo'
 import { supportsOfflineMaps } from '../../utils/offlineMaps'
+import { getSavedMaps } from '../../utils/savedMaps'
+
+// Batas peta offline paket Free (sama dengan LIMITS.free.offlineMaps di backend). Peta disimpan di perangkat,
+// jadi diperiksa di sini. Saat Pro berakhir peta yang sudah ada tetap bisa dipakai; hanya unduhan baru yang ditahan.
+const FREE_OFFLINE_MAPS = 3
 
 const roundBtn =
   'flex items-center justify-center rounded-full bg-paper shadow-[0_6px_16px_rgba(0,0,0,.15)]'
@@ -29,6 +35,8 @@ function MapSkeleton() {
 
 function MapReady({ routeMap, goBack }) {
   const toast = useToast()
+  const { isPro } = useAuth()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const mapRef = useRef(null)
   const online = useOnlineStatus()
@@ -38,9 +46,11 @@ function MapReady({ routeMap, goBack }) {
   const [legendOpen, setLegendOpen] = useState(false)
   // panel bisa diciutkan agar peta terlihat penuh
   const [collapsed, setCollapsed] = useState(false)
-  const [confirm, setConfirm] = useState(() =>
-    searchParams.get('download') === '1' && !download.saved ? 'download' : null,
-  )
+  const atMapLimit = () => !isPro && getSavedMaps().length >= FREE_OFFLINE_MAPS
+  const [confirm, setConfirm] = useState(() => {
+    if (searchParams.get('download') !== '1' || download.saved) return null
+    return atMapLimit() ? 'limit' : 'download'
+  })
   // posisi palsu untuk demo (hanya saat pengembangan, npm run dev): { index, at }
   const [sim, setSim] = useState(null)
 
@@ -65,6 +75,10 @@ function MapReady({ routeMap, goBack }) {
   const requestDownload = () => {
     if (!online) {
       toast.error('Kamu sedang offline. Sambungkan internet untuk mengunduh peta.')
+      return
+    }
+    if (atMapLimit()) {
+      setConfirm('limit')
       return
     }
     setConfirm('download')
@@ -164,6 +178,23 @@ function MapReady({ routeMap, goBack }) {
           Peta <b>{routeMap.mountain.name} via {routeMap.route}</b> akan disimpan di perangkat ini supaya bisa dipakai
           tanpa internet. Ukurannya sekitar <b>{formatBytes(download.plan.estimatedBytes)}</b> (
           {download.plan.count} potongan peta). Sebaiknya unduh saat terhubung Wi-Fi.
+        </ConfirmDialog>
+      )}
+
+      {confirm === 'limit' && (
+        <ConfirmDialog
+          icon={Download}
+          title="Batas peta offline tercapai"
+          confirmLabel="Buka Peta Tersimpan"
+          onConfirm={() => navigate('/saved-maps')}
+          onCancel={() => setConfirm(null)}
+        >
+          Paket Free bisa menyimpan <b>{FREE_OFFLINE_MAPS} peta offline</b>. Peta yang sudah ada tetap aman dan bisa
+          dipakai. Hapus salah satu di Peta Tersimpan untuk mengunduh yang baru, atau{' '}
+          <Link to="/pro" className="font-semibold text-leaf-deep">
+            upgrade ke Pro
+          </Link>{' '}
+          untuk tanpa batas.
         </ConfirmDialog>
       )}
 

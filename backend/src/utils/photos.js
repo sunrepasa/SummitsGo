@@ -45,6 +45,14 @@ export async function savePhoto(file) {
   return `${PHOTO_PREFIX}${name}`
 }
 
+// URL foto milik SummitsGo (path relatif, atau lengkap dengan PUBLIC_URL seperti yang dikirim ke frontend)
+// → path relatif untuk disimpan di database. URL dari situs lain → null.
+export function ownPhotoPath(url) {
+  if (typeof url !== 'string') return null
+  const rel = url.startsWith(`${env.publicUrl}${PHOTO_PREFIX}`) ? url.slice(env.publicUrl.length) : url
+  return rel.startsWith(PHOTO_PREFIX) && parsePhotoFile(rel.slice(PHOTO_PREFIX.length)) ? rel : null
+}
+
 // buka foto untuk dikirim ke browser → { stream, length } atau null bila tidak ada
 export async function openPhoto(name) {
   const parsed = parsePhotoFile(name)

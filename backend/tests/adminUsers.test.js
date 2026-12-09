@@ -262,3 +262,41 @@ describe('nonaktifkan dan aktifkan kembali', () => {
     expect(self.status).toBe(404)
   })
 })
+
+describe('DELETE /admin/users/:id/warnings?at= (tarik peringatan keliru)', () => {
+  test('peringatan yang dipilih hilang dari riwayat, yang lain tetap, pengguna diberi tahu', async () => {
+    const { budi, admin, as } = await setup()
+    await request(app).post(`${api}/admin/users/${budi.user._id}/warnings`).set(as(admin)).send(warningBody)
+    const second = await request(app)
+      .post(`${api}/admin/users/${budi.user._id}/warnings`)
+      .set(as(admin))
+      .send({ reason: 'other', note: 'Salah orang' })
+    expect(second.body.warnings).toHaveLength(2)
+    const at = second.body.warnings[1].createdAt
+
+    const res = await request(app).delete(`${api}/admin/users/${budi.user._id}/warnings`).query({ at }).set(as(admin))
+    expect(res.status).toBe(200)
+    expect(res.body.warnings).toHaveLength(1)
+    expect(res.body.warnings[0].reason).toBe('spam')
+
+    const note = await Notification.findOne({ user_id: budi.user._id, type: 'account_warning_revoked' }).lean()
+    expect(note.text).toContain('menarik peringatan')
+
+    // ditarik dua kali → 404, tidak ada yang ikut terhapus
+    const again = await request(app).delete(`${api}/admin/users/${budi.user._id}/warnings`).query({ at }).set(as(admin))
+    expect(again.status).toBe(404)
+    expect(again.body.code).toBe('WARNING_NOT_FOUND')
+    expect((await User.findById(budi.user._id).lean()).warnings).toHaveLength(1)
+  })
+
+  test('waktu tidak valid → 400; bukan Admin → 403', async () => {
+    const { budi, sayz, admin, as } = await setup()
+    const bad = await request(app).delete(`${api}/admin/users/${budi.user._id}/warnings`).query({ at: 'kemarin' }).set(as(admin))
+    expect(bad.status).toBe(400)
+    const user = await request(app)
+      .delete(`${api}/admin/users/${budi.user._id}/warnings`)
+      .query({ at: new Date().toISOString() })
+      .set(as(sayz))
+    expect(user.status).toBe(403)
+  })
+})

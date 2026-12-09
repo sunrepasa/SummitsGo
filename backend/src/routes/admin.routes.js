@@ -16,7 +16,7 @@ import {
   showPublicEntry,
   showPublicProfile,
 } from '../controllers/adminPublic.controller.js'
-import { listAdminMountains, previewGpx } from '../controllers/adminMountain.controller.js'
+import { listAdminMountains, previewGpx, uploadMountainCover } from '../controllers/adminMountain.controller.js'
 import { getRegions, previewWeather } from '../controllers/adminWeather.controller.js'
 import {
   createAdminTemplate,
@@ -37,14 +37,15 @@ import {
 import { listAdminPayments, setUserPro, syncAdminPayment } from '../controllers/adminPayment.controller.js'
 import { getMountainReport, getStats } from '../controllers/adminStats.controller.js'
 import { listAdminReviews, moderateReview } from '../controllers/adminReview.controller.js'
-import { disableUser, enableUser, getAdminUser, listAdminUsers, warnUser } from '../controllers/adminUser.controller.js'
+import { disableUser, enableUser, getAdminUser, listAdminUsers, revokeWarning, warnUser } from '../controllers/adminUser.controller.js'
 import { auth } from '../middleware/auth.js'
 import { requireAdmin } from '../middleware/requireAdmin.js'
-import { uploadGpx, uploadPromotionImages } from '../middleware/upload.js'
+import { uploadGpx, uploadPhoto, uploadPromotionImages } from '../middleware/upload.js'
 import { validate } from '../middleware/validate.js'
 import {
   accountDisableSchema,
   accountWarningSchema,
+  warningRevokeQuerySchema,
   adminAnnouncementListQuerySchema,
   adminMountainListQuerySchema,
   adminPaymentListQuerySchema,
@@ -75,6 +76,7 @@ router.use(auth, requireAdmin)
 
 // H1. Gunung dan Jalur (endpoint tulisnya ada di mountain.routes.js dan route.routes.js)
 router.get('/mountains', validate(adminMountainListQuerySchema, 'query'), listAdminMountains)
+router.post('/mountains/cover', uploadPhoto, uploadMountainCover)
 router.post('/routes/gpx-preview', uploadGpx, previewGpx)
 // lokasi cuaca BMKG untuk Kelola Gunung
 router.get('/regions', validate(regionQuerySchema, 'query'), getRegions)
@@ -88,6 +90,7 @@ router.patch('/reviews/:id', validate(reviewModerationSchema), moderateReview)
 router.get('/users', validate(adminUserListQuerySchema, 'query'), listAdminUsers)
 router.get('/users/:id', getAdminUser)
 router.post('/users/:id/warnings', validate(accountWarningSchema), warnUser)
+router.delete('/users/:id/warnings', validate(warningRevokeQuerySchema, 'query'), revokeWarning)
 router.post('/users/:id/disable', validate(accountDisableSchema), disableUser)
 router.post('/users/:id/enable', enableUser)
 

@@ -7,7 +7,7 @@ import { AppError } from '../utils/AppError.js'
 import { ACCOUNT_REASON_LABELS } from '../utils/moderation.js'
 import { recalcRatingsForAuthor } from '../utils/mountainRating.js'
 import { isPro } from '../utils/plan.js'
-import { notifyAccountRestored, notifyAccountWarning } from '../utils/notify.js'
+import { notifyAccountRestored, notifyAccountWarning, notifyAccountWarningRevoked } from '../utils/notify.js'
 import { escapeRegex } from '../utils/pagination.js'
 
 const RECENT_REVIEWS = 3
@@ -174,6 +174,24 @@ export async function warnUser(req, res) {
   await notifyAccountWarning(user._id, user.warnings.length, ACCOUNT_REASON_LABELS[reason], note)
 
   res.status(201).json(await toAdminUserDetail(user))
+}
+
+// ---- DELETE /admin/users/:id/warnings?at= ----
+
+// Untuk peringatan yang keliru: dihapus dari riwayat (jumlah peringatan ikut berkurang) dan pengguna diberi tahu.
+// Dihapus lewat $pull dengan syarat waktu yang sama, jadi dua Admin yang menarik bersamaan tidak salah hapus.
+export async function revokeWarning(req, res) {
+  const user = await findManagedUser(req.params.id)
+  const at = new Date(req.valid.query.at)
+  const warning = user.warnings.find((w) => w.createdAt?.getTime() === at.getTime())
+  const notFound = () => new AppError('Peringatan tidak ditemukan atau sudah ditarik', 'WARNING_NOT_FOUND', 404)
+  if (!warning) throw notFound()
+
+  const result = await User.updateOne({ _id: user._id }, { $pull: { warnings: { createdAt: at } } })
+  if (result.modifiedCount === 0) throw notFound()
+  await notifyAccountWarningRevoked(user._id, ACCOUNT_REASON_LABELS[warning.reason] ?? warning.reason)
+
+  res.json(await toAdminUserDetail(await findManagedUser(req.params.id)))
 }
 
 // ---- POST /admin/users/:id/disable ----

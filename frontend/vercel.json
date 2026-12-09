@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/e/:key", "destination": "/api/share?type=entry&key=:key" },
+    { "source": "/u/:key", "destination": "/api/share?type=user&key=:key" },
+    { "source": "/mountain/:key", "destination": "/api/share?type=mountain&key=:key" },
+    { "source": "/join/:key", "destination": "/api/share?type=invite&key=:key" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

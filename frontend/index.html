@@ -5,15 +5,14 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- meta:start -->
     <title>SummitsGo · Teman Pendakian Gunung</title>
     <meta
       name="description"
       content="Info jalur dan basecamp, prakiraan cuaca BMKG, checklist kelompok, dan logbook pendakian dalam satu aplikasi."
     />
-    <meta name="theme-color" content="#1F3A2E" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-
-    <!-- Pratinjau tautan (WhatsApp, Telegram, Instagram, X). Alamat gambar harus lengkap (https://...). -->
+    <!-- Pratinjau tautan (WhatsApp, Telegram, Instagram, X). Alamat gambar harus lengkap (https://...).
+         Blok meta:start..meta:end diganti oleh api/share.js untuk tautan logbook, profil, gunung, dan undangan. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SummitsGo" />
     <meta property="og:locale" content="id_ID" />
@@ -35,6 +34,9 @@
       content="Info jalur dan basecamp, prakiraan cuaca BMKG, checklist kelompok, dan logbook pendakian dalam satu aplikasi."
     />
     <meta name="twitter:image" content="https://summitsgo.vercel.app/og-image.jpg" />
+    <!-- meta:end -->
+    <meta name="theme-color" content="#1F3A2E" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <div id="root"></div>

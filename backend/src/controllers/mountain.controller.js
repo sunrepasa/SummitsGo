@@ -5,6 +5,7 @@ import { env } from '../config/env.js'
 import { getForecast } from '../utils/bmkg.js'
 import { toDateOnly } from '../utils/date.js'
 import { nearestIndex } from '../utils/geo.js'
+import { publicPhotoUrl } from '../utils/photos.js'
 import { serialize } from '../utils/serializer.js'
 
 export const LIST_FIELDS = 'slug name location province elevation difficulty status rating reviewCount popularity cover createdAt'
@@ -17,6 +18,7 @@ const notFound = () => new AppError('Gunung tidak ditemukan', 'NOT_FOUND', 404)
 export function toMountain(doc) {
   const { id, slug, managedBy, ...rest } = serialize(doc)
   const result = { id: slug, ...rest }
+  if (result.cover) result.cover = publicPhotoUrl(result.cover) // foto unggahan Admin → URL lengkap
   if (doc.updatedAt) result.updatedAt = toDateOnly(doc.updatedAt) // mock mengirim YYYY-MM-DD
   return result
 }

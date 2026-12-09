@@ -8,6 +8,7 @@ import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { parseGpx } from '../utils/gpx.js'
 import { notifyMountainStatus } from '../utils/notify.js'
+import { deletePhotoFiles, ownPhotoPath, publicPhotoUrl, savePhoto } from '../utils/photos.js'
 import { escapeRegex } from '../utils/pagination.js'
 import { VOLCANO_LABELS } from '../utils/schemas.js'
 
@@ -124,7 +125,7 @@ function toAdminMountain(mountain, routes, usage) {
     status: mountain.status,
     description: mountain.description ?? '',
     estimate: mountain.estimate ?? null,
-    cover: mountain.cover ?? null,
+    cover: mountain.cover ? publicPhotoUrl(mountain.cover) : null,
     volcano: mountain.volcano ?? null,
     hikingInfo: mountain.hikingInfo ?? null,
     weather: mountain.weather?.adm4 ? { adm4: mountain.weather.adm4, place: mountain.weather.place ?? null } : null,
@@ -210,6 +211,14 @@ const mountainFields = (body) => ({
   weather: body.weather ? { adm4: body.weather.adm4, place: body.weather.place ?? null } : null,
 })
 
+// POST /admin/mountains/cover — unggah foto sampul (field "photo"). Hanya menyimpan fotonya dan
+// mengembalikan URL-nya; gunung baru memakainya setelah form disimpan.
+export async function uploadMountainCover(req, res) {
+  if (!req.file) throw new AppError('Pilih foto yang akan diunggah', 'VALIDATION_ERROR', 400)
+  const url = await savePhoto(req.file)
+  res.status(201).json({ url: publicPhotoUrl(url) })
+}
+
 const nameTaken = () => new AppError('Gunung dengan nama ini sudah ada', 'MOUNTAIN_NAME_TAKEN', 409)
 
 // POST /mountains — slug dibuat dari nama; nama yang menghasilkan slug sama dianggap gunung yang sama
@@ -233,8 +242,11 @@ export async function createMountain(req, res) {
 export async function updateMountain(req, res) {
   const mountain = await findAnyMountain(req.params.id)
   const before = mountain.status
+  const oldCover = mountain.cover
   mountain.set(mountainFields(req.valid.body))
   await mountain.save()
+  // foto sampul unggahan yang diganti/dihapus tidak dipakai lagi di mana pun
+  if (oldCover !== mountain.cover && ownPhotoPath(oldCover)) await deletePhotoFiles([oldCover])
   if (mountain.status !== before && !mountain.archivedAt) await notifyMountainStatus(mountain)
   res.json(await adminMountainOf(mountain))
 }
@@ -285,6 +297,7 @@ export async function deleteMountain(req, res) {
     User.updateMany({ savedMountains: mountain._id }, { $pull: { savedMountains: mountain._id } }),
   ])
   await mountain.deleteOne()
+  if (ownPhotoPath(mountain.cover)) await deletePhotoFiles([mountain.cover])
   res.json({ message: 'Gunung dihapus permanen' })
 }
 

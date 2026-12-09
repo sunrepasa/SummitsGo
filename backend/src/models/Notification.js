@@ -14,6 +14,7 @@ export const NOTIFICATION_TYPES = [
   'review_rejected',
   'account_warning',
   'account_restored',
+  'account_warning_revoked',
   'entry_hidden',
   'profile_hidden',
   'mountain_status',

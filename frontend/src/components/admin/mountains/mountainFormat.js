@@ -1,3 +1,6 @@
+// URL yang bisa dipratinjau: https dari situs lain, atau foto unggahan di server SummitsGo sendiri
+export const previewableCover = (url) => /^https:\/\/\S+\.\S+$/.test(url) || /\/api\/v1\/photos\/[0-9a-f]{24}\.(jpg|png|webp)$/.test(url)
+
 // Label, aturan, dan konversi data Kelola Gunung (mockup v2 mobile & v9 desktop).
 // Bentuk data mengikuti GET /admin/mountains; body simpan mengikuti skema backend (strict),
 // jadi body selalu disusun ulang dari isian form, tidak meneruskan objek dari server apa adanya.
@@ -206,7 +209,8 @@ export function validateMountain(f) {
   if (!/^\d+$/.test(f.elevation.trim()) || ele < 1) e.elevation = 'Isi ketinggian dengan angka'
   else if (ele > 9000) e.elevation = 'Ketinggian tidak masuk akal'
   if (!f.difficulty) e.difficulty = 'Pilih tingkat kesulitan'
-  for (const k of ['cover', 'linkUrl']) if (f[k].trim() && !HTTPS.test(f[k].trim())) e[k] = 'Tautan harus diawali https://'
+  if (f.cover.trim() && !previewableCover(f.cover.trim())) e.cover = 'Unggah foto, atau tempel tautan gambar yang diawali https://'
+  if (f.linkUrl.trim() && !HTTPS.test(f.linkUrl.trim())) e.linkUrl = 'Tautan harus diawali https://'
   if (f.isVolcano) {
     if (!f.volcanoLevel) e.volcanoLevel = 'Pilih level aktivitas'
     if (f.sourceUrl.trim() && !HTTPS.test(f.sourceUrl.trim())) e.sourceUrl = 'Tautan harus diawali https://'

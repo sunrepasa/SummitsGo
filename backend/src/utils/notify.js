@@ -99,6 +99,17 @@ export const notifyAccountWarning = (userId, number, reasonLabel, note) =>
     await deliver(userId, 'account_warning', text.slice(0, 300), '/profile')
   })
 
+// Admin menarik peringatan yang keliru → pengguna itu
+export const notifyAccountWarningRevoked = (userId, reasonLabel) =>
+  safely(() =>
+    deliver(
+      userId,
+      'account_warning_revoked',
+      `Admin menarik peringatan "${reasonLabel}" yang sebelumnya dikirim ke akunmu. Peringatan itu tidak lagi tercatat.`,
+      '/profile',
+    ),
+  )
+
 // Admin mengaktifkan kembali akun → pengguna itu. Dipanggil setelah disabled dikosongkan,
 // karena deliver tidak mengirim apa pun ke akun yang masih nonaktif.
 export const notifyAccountRestored = (userId) =>
@@ -226,7 +237,7 @@ async function createProReminder(userId, now = new Date()) {
     .lean()
   if (!user) return
   const days = Math.max(1, Math.ceil((user.proUntil - now) / (24 * 60 * 60 * 1000)))
-  const text = `Pro kamu berakhir ${days === 1 ? 'besok' : `${days} hari lagi`} (${formatLongDate(user.proUntil)}). Perpanjang supaya batas paket Free tidak berlaku.`
+  const text = `Pro kamu berakhir ${days === 1 ? 'besok' : `${days} hari lagi`} (${formatLongDate(user.proUntil)}). Data yang sudah kamu buat tetap tersimpan; perpanjang supaya bisa terus menambah tanpa batas paket Free.`
   await deliver(userId, 'pro_expiring', text, PLAN_PAGE)
 }
 

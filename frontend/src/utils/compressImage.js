@@ -1,13 +1,14 @@
-// Mengecilkan foto di browser sebelum diunggah: sisi terpanjang maks. 1600 px, format WebP (JPEG bila
+// Mengecilkan foto di browser sebelum diunggah: sisi terpanjang maks. 2048 px, format WebP (JPEG bila
 // browser tidak bisa membuat WebP). Foto disimpan di MongoDB dan server Vercel membatasi ukuran unggahan,
 // jadi foto HP 5-12 MB menjadi sekitar 150-400 KB. Bila gagal (format tidak dikenal), berkas asli dikirim.
 
-const MAX_SIDE = 1600
+// 2048 px: tetap tajam saat dibuka layar penuh/diperbesar di HP dan laptop, ukuran berkas masih ~300-700 KB
+const MAX_SIDE = 2048
 const SKIP_BELOW = 350 * 1024 // foto kecil yang ukurannya sudah wajar tidak diproses ulang
 
 const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 
-export async function compressImage(file, { maxSide = MAX_SIDE, quality = 0.82 } = {}) {
+export async function compressImage(file, { maxSide = MAX_SIDE, quality = 0.86 } = {}) {
   if (!(file instanceof Blob) || !file.type?.startsWith('image/')) return file
   try {
     // imageOrientation: foto HP yang diputar lewat data EXIF tetap tegak
