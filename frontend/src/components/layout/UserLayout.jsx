@@ -42,7 +42,7 @@ export default function UserLayout() {
         </div>
       )}
       <DesktopNav />
-      <main className={`page-container md:pb-12 ${isMainPage ? 'pb-[74px]' : ''}`}>
+      <main className={`page-container md:pb-12 ${isMainPage ? 'pb-[96px]' : ''}`}>
         <PageView>
           <Outlet />
         </PageView>

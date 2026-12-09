@@ -62,7 +62,7 @@ export default function AdminLayout() {
         onPassword={context.openPassword}
         onSignOut={context.openSignOut}
       />
-      <main className={`min-w-0 flex-1 lg:pb-10 ${isMain ? 'pb-[92px]' : 'pb-6'}`}>
+      <main className={`min-w-0 flex-1 lg:pb-10 ${isMain ? 'pb-[96px]' : 'pb-6'}`}>
         <PageView>
           <Outlet context={context} />
         </PageView>
