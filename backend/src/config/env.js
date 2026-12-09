@@ -40,8 +40,12 @@ export const env = {
   // alamat frontend, dipakai menyusun tautan undangan checklist (/join/:code); bawaan = origin CORS pertama
   frontendUrl: (process.env.FRONTEND_URL || (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',')[0].trim()).replace(/\/+$/, ''),
   // alamat backend yang dibuka browser; dipakai menyusun URL lengkap foto karena frontend ada di origin lain
-  publicUrl: (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
-  // folder foto unggahan (pengembangan); produksi bisa diganti layanan eksternal tanpa mengubah skema
+  // Di Vercel bawaannya domain produksi proyek (variabel sistem VERCEL_PROJECT_PRODUCTION_URL)
+  publicUrl: (
+    process.env.PUBLIC_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `http://localhost:${port}`)
+  ).replace(/\/+$/, ''),
+  // folder foto lama (sebelum foto pindah ke MongoDB/GridFS); hanya untuk melayani berkas lama saat pengembangan
   uploadDir: path.resolve(BACKEND_ROOT, process.env.UPLOAD_DIR || 'uploads'),
   // Midtrans (Fase 9). Server Key hanya di .env, tidak pernah dikirim ke frontend atau di-commit.
   // Kosong = checkout ditolak 502 PAYMENT_FAILED; isProduction false = mode sandbox.
