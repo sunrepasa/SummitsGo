@@ -310,3 +310,17 @@ export async function syncAdminPayment(id) {
   const { data } = await client.post(`/admin/payments/${id}/sync`)
   return data
 }
+
+// ---- lokasi cuaca BMKG (Kelola Gunung) ----
+
+// parent kosong → provinsi; '52' → kab/kota; '52.03' → kecamatan; '52.03.10' → desa. → [{ code, name }]
+export async function getRegions(parent = '') {
+  const { data } = await client.get('/admin/regions', { params: parent ? { parent } : {} })
+  return data
+}
+
+// memastikan BMKG punya prakiraan untuk desa ini → bentuk sama dengan GET /mountains/:id/weather
+export async function previewWeather(adm4) {
+  const { data } = await client.get('/admin/weather/preview', { params: { adm4 } })
+  return data
+}

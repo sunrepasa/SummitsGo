@@ -1,6 +1,7 @@
 import client from './client'
 
-// [{ label, icon: 'sun' | 'partly' | 'cloud' | 'rain', temp }]. Backend masih mengirim data contoh.
+// Prakiraan BMKG untuk desa basecamp: { available, source, place, location, updatedAt, days: [{ date, min, max,
+// icon, desc, rainMm, hours: [...] }], alerts }. available false = Admin belum mengatur lokasi cuaca.
 export async function getMountainWeather(mountainId) {
   const { data } = await client.get(`/mountains/${mountainId}/weather`)
   return data

@@ -1,6 +1,8 @@
 import Mountain from '../models/Mountain.js'
 import Route from '../models/Route.js'
 import { AppError } from '../utils/AppError.js'
+import { env } from '../config/env.js'
+import { getForecast } from '../utils/bmkg.js'
 import { toDateOnly } from '../utils/date.js'
 import { nearestIndex } from '../utils/geo.js'
 import { serialize } from '../utils/serializer.js'
@@ -104,26 +106,22 @@ export async function getMountainRoutes(req, res) {
   res.json(routes.map((route) => route.name))
 }
 
-const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
-// SEMENTARA: data contoh sama untuk semua gunung, bukan cuaca sungguhan. Sumber asli menunggu keputusan Yoga.
-const WEATHER_SAMPLE = [
-  { icon: 'partly', temp: 18 },
-  { icon: 'rain', temp: 15 },
-  { icon: 'sun', temp: 20 },
-  { icon: 'partly', temp: 17 },
-  { icon: 'cloud', temp: 19 },
-]
-
+// GET /mountains/:id/weather — prakiraan BMKG untuk desa basecamp yang dipilih Admin.
+// Belum diatur → { available: false } (bukan error), supaya halaman detail tetap tampil wajar.
 export async function getMountainWeather(req, res) {
-  await findMountain(req.params.id)
-  const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Jakarta' })
-  const days = WEATHER_SAMPLE.map((entry, i) => {
-    const date = new Date(Date.now() + i * 86_400_000)
-    const index = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(dayName.format(date))
-    const label = i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : DAY_LABELS[index]
-    return { label, ...entry }
-  })
-  res.json(days)
+  const mountain = await findMountain(req.params.id)
+  const adm4 = mountain.weather?.adm4
+  if (!adm4) return res.json({ available: false, source: 'BMKG', place: null, days: [], alerts: [] })
+
+  let forecast
+  try {
+    forecast = await getForecast(adm4)
+  } catch (err) {
+    if (!env.isTest) console.error('[bmkg] gagal mengambil prakiraan:', err.message)
+    throw new AppError('Prakiraan cuaca BMKG sedang tidak bisa diambil', 'WEATHER_UNAVAILABLE', 502)
+  }
+  if (!forecast) return res.json({ available: false, source: 'BMKG', place: mountain.weather.place ?? null, days: [], alerts: [] })
+  res.json({ available: true, source: 'BMKG', place: mountain.weather.place ?? null, ...forecast })
 }
 
 export async function getRouteMap(req, res) {

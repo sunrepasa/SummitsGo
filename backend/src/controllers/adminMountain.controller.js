@@ -94,6 +94,7 @@ function missingOf(mountain, routes) {
   if (!mountain.hikingInfo?.registration) general.push('registration')
   if (!mountain.hikingInfo?.officialLink?.url) general.push('officialLink')
   if (!(mountain.emergency ?? []).some((e) => e.phone)) general.push('emergency')
+  if (!mountain.weather?.adm4) general.push('weather')
   if (!routes.length) general.push('routes')
 
   const perRoute = routes
@@ -126,6 +127,7 @@ function toAdminMountain(mountain, routes, usage) {
     cover: mountain.cover ?? null,
     volcano: mountain.volcano ?? null,
     hikingInfo: mountain.hikingInfo ?? null,
+    weather: mountain.weather?.adm4 ? { adm4: mountain.weather.adm4, place: mountain.weather.place ?? null } : null,
     emergency: (mountain.emergency ?? []).map((e) => ({ type: e.type, name: e.name ?? null, phone: e.phone ?? null })),
     rating: mountain.rating,
     reviewCount: mountain.reviewCount,
@@ -205,6 +207,7 @@ const mountainFields = (body) => ({
   volcano: volcanoOf(body.volcano),
   hikingInfo: body.hikingInfo,
   emergency: emergencyOf(body.emergency),
+  weather: body.weather ? { adm4: body.weather.adm4, place: body.weather.place ?? null } : null,
 })
 
 const nameTaken = () => new AppError('Gunung dengan nama ini sudah ada', 'MOUNTAIN_NAME_TAKEN', 409)

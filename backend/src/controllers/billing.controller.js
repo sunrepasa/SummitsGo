@@ -5,7 +5,7 @@ import { LIMITS, PERKS, PLANS } from '../config/plans.js'
 import Payment from '../models/Payment.js'
 import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
-import { isValidSignature, midtrans } from '../utils/midtrans.js'
+import { EXPIRY_MINUTES, SNAP_CHANNELS, isAccessDenied, isValidSignature, midtrans } from '../utils/midtrans.js'
 import { applyGatewayStatus, syncPayment } from '../utils/paymentSync.js'
 import { isPro, usageOf } from '../utils/plan.js'
 
@@ -58,8 +58,16 @@ export async function checkout(req, res) {
   let set
   try {
     if (method) {
-      const { instructions, expiresAt } = await midtrans.charge({ ...input, method })
-      set = { instructions, expiresAt }
+      try {
+        const { instructions, expiresAt } = await midtrans.charge({ ...input, method })
+        set = { instructions, expiresAt }
+      } catch (err) {
+        // akun Midtrans belum diberi akses Core API: pakai halaman Snap dengan kanal yang sama supaya
+        // pengguna tetap bisa membayar. Begitu Core API aktif, halaman bayar SummitsGo dipakai lagi.
+        if (!isAccessDenied(err)) throw err
+        if (!env.isTest) console.warn('[midtrans] Core API ditolak, memakai halaman Snap:', err.message)
+        set = await snapFallback(input, method)
+      }
     } else {
       const snap = await midtrans.createTransaction(input)
       set = { redirectUrl: snap.redirectUrl }
@@ -75,8 +83,20 @@ export async function checkout(req, res) {
     paymentId: String(payment._id),
     orderId: payment.orderId,
     redirectUrl: saved.redirectUrl,
-    ...(method && { payment: toPaymentDetail(saved) }),
+    ...(method && !saved.redirectUrl && { payment: toPaymentDetail(saved) }),
   })
+}
+
+const snapFallback = async (input, method) => {
+  const minutes = EXPIRY_MINUTES[method] ?? EXPIRY_MINUTES.default
+  let snap
+  try {
+    snap = await midtrans.createTransaction({ ...input, enabledPayments: SNAP_CHANNELS[method], expiryMinutes: minutes })
+  } catch {
+    // kanal itu belum diaktifkan di akun Midtrans: tampilkan semua kanal yang aktif
+    snap = await midtrans.createTransaction({ ...input, expiryMinutes: minutes })
+  }
+  return { redirectUrl: snap.redirectUrl, expiresAt: new Date(Date.now() + minutes * 60 * 1000) }
 }
 
 // POST /billing/webhook — notifikasi status dari Midtrans (tanpa login; keasliannya dari signature).
@@ -113,7 +133,8 @@ export const toPayment = (p) => ({
 export const toPaymentDetail = (p) => ({
   ...toPayment(p),
   reason: p.reason ?? null,
-  instructions: p.status !== 'pending' ? null : p.method ? (p.instructions ?? null) : p.redirectUrl ? { type: 'snap', redirectUrl: p.redirectUrl } : null,
+  // instruksi Core API, atau tautan halaman Snap (checkout tanpa metode, atau cadangan saat Core API ditolak)
+  instructions: p.status !== 'pending' ? null : (p.instructions ?? (p.redirectUrl ? { type: 'snap', redirectUrl: p.redirectUrl } : null)),
 })
 
 // GET /billing/payments — riwayat pembayaran milik sendiri, terbaru di atas

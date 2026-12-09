@@ -30,6 +30,7 @@ export async function getMyPayments() {
 }
 
 // POST /billing/checkout dengan metode Core API (qris, bca_va, ...) → { paymentId, orderId, redirectUrl: null, payment }.
+// Bila akun Midtrans belum punya akses Core API, backend memakai Snap: redirectUrl terisi, tanpa payment.
 // Instruksi bayar ditampilkan di halaman bayar SummitsGo (/pay/:id), bukan halaman Midtrans.
 export async function startPayment(plan, method) {
   const { data } = await client.post('/billing/checkout', { plan, method })

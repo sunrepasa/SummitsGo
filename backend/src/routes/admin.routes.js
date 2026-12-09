@@ -17,6 +17,7 @@ import {
   showPublicProfile,
 } from '../controllers/adminPublic.controller.js'
 import { listAdminMountains, previewGpx } from '../controllers/adminMountain.controller.js'
+import { getRegions, previewWeather } from '../controllers/adminWeather.controller.js'
 import {
   createAdminTemplate,
   deleteAdminTemplate,
@@ -62,6 +63,8 @@ import {
   promotionPublishSchema,
   reviewModerationSchema,
   templateVisibilitySchema,
+  regionQuerySchema,
+  weatherPreviewQuerySchema,
 } from '../utils/schemas.js'
 
 const router = Router()
@@ -73,6 +76,9 @@ router.use(auth, requireAdmin)
 // H1. Gunung dan Jalur (endpoint tulisnya ada di mountain.routes.js dan route.routes.js)
 router.get('/mountains', validate(adminMountainListQuerySchema, 'query'), listAdminMountains)
 router.post('/routes/gpx-preview', uploadGpx, previewGpx)
+// lokasi cuaca BMKG untuk Kelola Gunung
+router.get('/regions', validate(regionQuerySchema, 'query'), getRegions)
+router.get('/weather/preview', validate(weatherPreviewQuerySchema, 'query'), previewWeather)
 
 // H2. Moderasi Review
 router.get('/reviews', validate(adminReviewListQuerySchema, 'query'), listAdminReviews)
