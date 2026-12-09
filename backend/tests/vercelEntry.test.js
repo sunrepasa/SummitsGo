@@ -19,3 +19,8 @@ describe('api/index.js (Vercel)', () => {
     expect(missing.status).toBe(404)
   })
 })
+
+test('GET /health melaporkan database tersambung lewat ping', async () => {
+  const res = await request(handler).get('/api/v1/health')
+  expect(res.body).toMatchObject({ status: 'ok', database: 'connected' })
+})

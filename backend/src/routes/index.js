@@ -34,8 +34,19 @@ router.use('/affiliate-links', affiliateRoutes)
 router.use('/photos', photoRoutes)
 router.use('/admin', adminRoutes)
 
-router.get('/health', (req, res) => {
-  const connected = mongoose.connection.readyState === 1
+// status database dicek dengan ping sungguhan (bukan sekadar status soket, yang di serverless bisa
+// sesaat "disconnected" padahal driver langsung menyambung ulang)
+router.get('/health', async (req, res) => {
+  let connected = false
+  try {
+    await Promise.race([
+      mongoose.connection.db?.admin().ping() ?? Promise.reject(new Error('belum tersambung')),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+    ])
+    connected = true
+  } catch {
+    connected = false
+  }
   res.json({ status: 'ok', database: connected ? 'connected' : 'disconnected', time: new Date().toISOString() })
 })
 
