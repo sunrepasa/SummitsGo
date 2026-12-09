@@ -64,13 +64,8 @@ export function PrefixInput({ prefix, invalid = false, disabled = false, classNa
   )
 }
 
-export function Select({ className = '', children, ...props }) {
-  return (
-    <select className={`${base} ${className}`} {...props}>
-      {children}
-    </select>
-  )
-}
+// dropdown kustom (API sama dengan <select>); lihat Select.jsx
+export { default as Select } from './Select'
 
 export function Textarea({ className = '', ...props }) {
   return <textarea className={`${base} min-h-[70px] resize-none ${className}`} {...props} />

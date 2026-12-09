@@ -7,6 +7,7 @@ import { getMountains, getProvinces } from '../../api/mountain'
 import { useAsync } from '../../hooks/useAsync'
 import { useDebounce } from '../../hooks/useDebounce'
 import { parseFilters, toApiFilters, useSearchFilters } from '../../hooks/useSearchFilters'
+import Select from '../../components/ui/Select'
 import { getSavedMapIds } from '../../utils/savedMaps'
 
 const sortOptions = [
@@ -96,18 +97,20 @@ export default function SearchPage() {
               <h1 className="hidden font-heading text-[22px] font-bold md:block">Cari Gunung</h1>
               <p className="text-[11.5px] text-mute md:mt-[3px] md:text-[12.5px]">{countLabel}</p>
             </div>
-            <select
+            <Select
+              plain
+              align="end"
               aria-label="Urutkan"
               value={filters.sort}
               onChange={(e) => setValue('sort', e.target.value)}
-              className="bg-transparent text-[11.5px] font-semibold md:rounded-full md:border md:border-line md:bg-paper md:px-4 md:py-[9px] md:text-[12.5px]"
+              className="rounded-full py-1 text-[11.5px] font-semibold transition-colors hover:text-pine md:border md:border-line md:bg-paper md:px-4 md:py-[9px] md:text-[12.5px] md:hover:border-[#BFD3B5]"
             >
               {sortOptions.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="px-5 md:px-0">{body}</div>
