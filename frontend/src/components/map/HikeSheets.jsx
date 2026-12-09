@@ -171,8 +171,19 @@ export function SosSheet({ routeMap, position, contact, live, onStartLive, onClo
       </div>
 
       <div className="space-y-2 pb-3">
-        <CallRow href="tel:112" icon={Phone} tone="danger" title="Telepon 112" text="Nomor darurat, bisa tanpa pulsa" />
-        <CallRow href="tel:115" icon={Phone} title="Basarnas 115" text="Badan SAR Nasional" />
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-mute">Nomor darurat resmi</p>
+        {/* sengaja hanya peringatan, tanpa dialog konfirmasi: saat darurat sungguhan tiap ketukan berharga,
+            dan HP sendiri masih meminta tombol panggil ditekan sebelum tersambung */}
+        <p className="flex items-start gap-2 rounded-xl bg-warnbg px-3 py-2.5 text-[11.5px] leading-snug text-warn">
+          <TriangleAlert size={14} className="mt-px shrink-0" />
+          <span>
+            Hanya untuk keadaan yang mengancam nyawa: cedera berat, tersesat, atau cuaca berbahaya. Panggilan yang tidak
+            darurat menyita petugas yang sedang menolong orang lain. Bila masih aman, hubungi basecamp dulu.
+          </span>
+        </p>
+        <CallRow href="tel:112" icon={Phone} tone="danger" title="Telepon 112" text="Darurat nasional (polisi, ambulans, damkar)" />
+        <CallRow href="tel:115" icon={Phone} tone="danger" title="Basarnas 115" text="Badan SAR Nasional, pencarian dan pertolongan" />
+        {(contact?.phone || position) && <p className="pt-2 text-[11px] font-semibold uppercase tracking-wide text-mute">Basecamp dan kerabat</p>}
         {contact?.phone && <CallRow href={`tel:${contact.phone}`} icon={Phone} title={`Telepon ${contact.name ?? 'basecamp'}`} text={contact.phone} />}
         {position && (
           <CallRow
