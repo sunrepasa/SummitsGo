@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import AdminReturnPill from './AdminReturnPill'
 import DesktopNav from './DesktopNav'
 import BottomNav from './BottomNav'
 import PageView from '../ui/PageView'
@@ -11,7 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 const MAIN_PATHS = new Set(['/', '/checklist', '/search', '/logbook', '/profile'])
 
 export default function UserLayout() {
-  const { logout, role } = useAuth()
+  const { logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const isMainPage = MAIN_PATHS.has(location.pathname.replace(/(.)\/$/, '$1'))
@@ -33,7 +32,6 @@ export default function UserLayout() {
         </PageView>
       </main>
       {isMainPage && <BottomNav />}
-      {role === 'admin' && <AdminReturnPill aboveNav={isMainPage} />}
     </div>
   )
 }
