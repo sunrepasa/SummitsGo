@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react'
-import { Check, CircleAlert, FileUp, LoaderCircle, MapPin, Route, TriangleAlert } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Check, CircleAlert, FileUp, LoaderCircle, MapPin, Plus, Route, TriangleAlert } from 'lucide-react'
 import BottomSheet from '../../ui/BottomSheet'
 import Toggle from '../../ui/Toggle'
 import { btn } from '../buttonStyles'
 import { previewGpx } from '../../../api/admin'
 import { errorText } from '../../../utils/errors'
 import { formatNumber } from '../../../utils/adminStats'
-import { applyWaypoints, matchWaypoints, routeBody } from './mountainFormat'
+import { MAX_POSTS, WAYPOINT_ON_TRACK_M, applyWaypoints, matchWaypoints, newPostCandidates, routeBody, withTrackEnds } from './mountainFormat'
 import BusyLabel from '../../ui/BusyLabel'
 
 const TARGET_LABEL = { basecamp: 'basecamp', post: 'pos', summit: 'puncak' }
@@ -14,13 +14,35 @@ const DENSE_M = 50 // jarak rata-rata antar titik yang cukup rapat untuk Live Lo
 
 // Unggah data peta (GPX): berkas dibaca server tanpa disimpan, admin memilih satu jejak,
 // lalu garis jalur (dan koordinat dari waypoint yang namanya cocok) disimpan ke jalur.
-// onSave(body, filled) menyimpan jalur dan melempar error bila gagal.
+// Waypoint yang tidak cocok tetapi berada di garis bisa dijadikan pos baru; jaraknya dari basecamp
+// dihitung sepanjang garis dan posnya disisipkan sesuai urutan di jalur.
+// onSave(body, summary) menyimpan jalur dan melempar error bila gagal.
 export default function GpxSheet({ route, onSave, onClose }) {
   const inputRef = useRef(null)
   const [state, setState] = useState({ status: 'idle' }) // idle | loading | error | ready
   const [track, setTrack] = useState(0)
   const [useWpt, setUseWpt] = useState(true)
   const [saving, setSaving] = useState(false)
+  // waypoint yang TIDAK dijadikan pos baru (bawaan: semua usulan dipakai)
+  const [skippedPosts, setSkippedPosts] = useState(() => new Set())
+
+  const points = state.status === 'ready' ? state.data.tracks[track]?.points : null
+  // kecocokan nama + titik di awal/ujung garis jejak yang dipilih (berubah bila jejak diganti)
+  const matches = useMemo(
+    () => (state.status === 'ready' ? withTrackEnds(route, state.matches, points) : []),
+    [state, route, points],
+  )
+  const candidates = useMemo(() => newPostCandidates(route, matches, points), [route, matches, points])
+  const chosenPosts = candidates.filter((c) => !skippedPosts.has(c.key))
+  const room = Math.max(0, MAX_POSTS - route.posts.length)
+  const candidateOf = new Map(candidates.map((c) => [c.key, c]))
+  const togglePost = (key) =>
+    setSkippedPosts((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
 
   const pick = async (file) => {
     if (!file) return
@@ -32,6 +54,7 @@ export default function GpxSheet({ route, onSave, onClose }) {
         return
       }
       setTrack(0)
+      setSkippedPosts(new Set())
       setState({ status: 'ready', fileName: data.fileName, data, matches: matchWaypoints(route, data.waypoints) })
     } catch (err) {
       setState({ status: 'error', fileName: file.name, message: errorText(err, 'Berkas tidak bisa dibaca. Coba lagi.') })
@@ -40,17 +63,19 @@ export default function GpxSheet({ route, onSave, onClose }) {
 
   const submit = async () => {
     const chosen = state.data.tracks[track]
-    const { body, filled } = useWpt ? applyWaypoints(route, state.matches) : { body: routeBody(route), filled: 0 }
+    const { body, filled, added } = useWpt
+      ? applyWaypoints(route, matches, { newPosts: chosenPosts, points: chosen.points })
+      : { body: routeBody(route), filled: 0, added: 0 }
     setSaving(true)
     try {
-      await onSave({ ...body, path: chosen.points }, filled)
+      await onSave({ ...body, path: chosen.points }, { filled, added })
     } catch {
       setSaving(false)
     }
   }
 
   const ready = state.status === 'ready'
-  const matched = ready ? state.matches.filter((w) => w.target).length : 0
+  const matched = matches.filter((w) => w.target).length
 
   return (
     <BottomSheet
@@ -160,29 +185,61 @@ export default function GpxSheet({ route, onSave, onClose }) {
           {state.matches.length ? (
             <>
               <div className="mb-2 flex items-start gap-3">
-                <span className="flex-1 text-[12px] leading-normal">Isi koordinat basecamp, pos, dan puncak otomatis dari waypoint yang namanya cocok</span>
+                <span className="flex-1 text-[12px] leading-normal">
+                  Isi koordinat basecamp, pos, dan puncak otomatis dari waypoint yang namanya cocok, dan buat pos baru dari waypoint lain di
+                  jalur
+                </span>
                 <Toggle checked={useWpt} onChange={setUseWpt} label="Isi koordinat otomatis dari waypoint" />
               </div>
               <div className={`mb-2 ${useWpt ? '' : 'opacity-50'}`}>
-                {state.matches.map((w, i) => (
-                  <div key={i} className="flex items-center gap-2 border-t border-line py-2 text-[12px] first:border-t-0">
-                    <MapPin size={13} className="shrink-0 text-mute" />
-                    <b className="min-w-0 flex-1 truncate">{w.name || '(tanpa nama)'}</b>
-                    {w.target ? (
-                      <small className="font-semibold text-pine">cocok: {TARGET_LABEL[w.target.type]}</small>
-                    ) : (
-                      <small className="text-mute">tidak dipakai</small>
-                    )}
-                  </div>
-                ))}
+                {matches.map((w, i) => {
+                  const candidate = candidateOf.get(i)
+                  const adding = candidate && !skippedPosts.has(i)
+                  return (
+                    <div key={i} className="flex items-center gap-2 border-t border-line py-2 text-[12px] first:border-t-0">
+                      {candidate ? <Plus size={13} className="shrink-0 text-pine" /> : <MapPin size={13} className="shrink-0 text-mute" />}
+                      <b className="min-w-0 flex-1 truncate">{w.name || '(tanpa nama)'}</b>
+                      {w.target ? (
+                        <small className="font-semibold text-pine">
+                          {w.target.byPosition ? `${TARGET_LABEL[w.target.type]} (ujung garis)` : `cocok: ${TARGET_LABEL[w.target.type]}`}
+                        </small>
+                      ) : candidate ? (
+                        <label className="flex shrink-0 items-center gap-1.5">
+                          <small className={adding ? 'font-semibold text-pine' : 'text-mute'}>pos baru · {candidate.distance}</small>
+                          <input
+                            type="checkbox"
+                            checked={adding}
+                            disabled={!useWpt}
+                            onChange={() => togglePost(i)}
+                            aria-label={`Jadikan ${w.name} pos baru`}
+                            className="size-4 accent-pine"
+                          />
+                        </label>
+                      ) : (
+                        <small className="text-mute">tidak dipakai</small>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
-              {useWpt && !matched && <p className="mb-2 text-[11px] text-mute">Tidak ada nama waypoint yang cocok dengan basecamp, pos, atau puncak jalur ini.</p>}
+              {useWpt && !matched && !candidates.length && (
+                <p className="mb-2 text-[11px] text-mute">Tidak ada nama waypoint yang cocok dengan basecamp, pos, atau puncak jalur ini.</p>
+              )}
+              {useWpt && candidates.length > 0 && (
+                <p className="mb-2 text-[11px] leading-normal text-mute">
+                  Pos baru disisipkan sesuai urutannya di jalur. Jarak dihitung dari awal garis GPX; lengkapi waktu tempuh dan fasilitas
+                  lewat Edit Pos.
+                  {chosenPosts.length > room && ` Hanya ${room} pos pertama yang ditambahkan (maksimal ${MAX_POSTS} pos per jalur).`}
+                </p>
+              )}
             </>
           ) : (
             <p className="mb-2 text-[11.5px] text-mute">Berkas ini tidak punya titik bernama.</p>
           )}
-          {!route.posts.length && (
-            <p className="mb-2 text-[11px] leading-normal text-mute">Jalur ini belum punya pos. Tambahkan pos dulu supaya waypoint pos ikut dicocokkan.</p>
+          {matches.some((w, i) => !w.target && !candidateOf.has(i)) && (
+            <p className="mb-2 text-[11px] leading-normal text-mute">
+              Waypoint "tidak dipakai" letaknya lebih dari {WAYPOINT_ON_TRACK_M} m dari garis, di ujung garis, atau namanya sudah dipakai.
+            </p>
           )}
         </>
       )}

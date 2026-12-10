@@ -173,11 +173,12 @@ export default function MountainForm({ mountain, created, desktop, dirtyRef, go,
       toast.success(sheet.postIndex == null ? 'Pos ditambahkan' : 'Pos diperbarui')
     }, 'Gagal menyimpan pos')
 
-  const saveGpx = (body, filled) =>
+  const saveGpx = (body, { filled, added }) =>
     run(async () => {
       replaceRoute(await updateRoute(sheet.routeId, body))
       setSheet(null)
-      toast.success(filled ? `Data peta disimpan, ${filled} koordinat terisi dari waypoint` : 'Data peta jalur disimpan')
+      const parts = [filled && `${filled} koordinat terisi`, added && `${added} pos baru ditambahkan`].filter(Boolean)
+      toast.success(parts.length ? `Data peta disimpan, ${parts.join(', ')}` : 'Data peta jalur disimpan')
     }, 'Gagal menyimpan data peta')
 
   const confirmDelete = async () => {

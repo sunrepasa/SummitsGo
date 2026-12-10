@@ -1,3 +1,5 @@
+import { distanceMeters, nearestOnPath } from '../../../utils/geo'
+
 // URL yang bisa dipratinjau: https dari situs lain, atau foto unggahan di server SummitsGo sendiri
 export const previewableCover = (url) => /^https:\/\/\S+\.\S+$/.test(url) || /\/api\/v1\/photos\/[0-9a-f]{24}\.(jpg|png|webp)$/.test(url)
 
@@ -424,9 +426,71 @@ export function matchWaypoints(route, waypoints) {
 const EMPTY_BASECAMP = { name: null, price: null, address: null, mapsUrl: null, whatsapp: null, phone: null }
 const round = (v) => Math.round(v * 1e6) / 1e6
 
-// isi koordinat jalur dari waypoint yang cocok → { body, filled }
-export function applyWaypoints(route, matches) {
+// ---- GPX: waypoint yang tidak cocok tetapi berada di garis jalur → usulan pos baru ----
+
+// waypoint lebih jauh dari ini dari garis dianggap bukan titik di jalur (mis. warung di desa)
+export const WAYPOINT_ON_TRACK_M = 300
+// waypoint sedekat ini dengan ujung garis dianggap basecamp/puncak, bukan pos
+const TRACK_END_M = 100
+
+// jarak sepanjang garis dari titik pertama sampai titik terdekat dengan (lat, lng)
+function along(points, cumulative, lat, lng) {
+  const { index, distance } = nearestOnPath(points, lat, lng)
+  return { index, alongM: cumulative[index], offM: distance }
+}
+
+function cumulativeOf(points) {
+  const out = [0]
+  for (let i = 1; i < points.length; i++) {
+    out.push(out[i - 1] + distanceMeters(points[i - 1][0], points[i - 1][1], points[i][0], points[i][1]))
+  }
+  return out
+}
+
+const kmText = (m) => `${(Math.round(m / 100) / 10).toLocaleString('id-ID', { minimumFractionDigits: 1 })} km`
+
+// Waypoint yang namanya tidak cocok tetapi tepat di awal/ujung garis dipakai untuk basecamp/puncak,
+// selama basecamp/puncak itu belum punya koordinat dan belum dicocokkan waypoint lain.
+export function withTrackEnds(route, matches, points) {
+  if (!points?.length) return matches
+  const ends = [
+    { type: 'basecamp', at: points[0], free: !hasCoord(route.basecamp) },
+    { type: 'summit', at: points[points.length - 1], free: !hasCoord(route.summit) },
+  ]
+  const out = matches.map((w) => ({ ...w }))
+  for (const end of ends) {
+    if (!end.free || out.some((w) => w.target?.type === end.type)) continue
+    const near = out
+      .map((w, i) => ({ i, d: w.target ? Infinity : distanceMeters(w.lat, w.lng, end.at[0], end.at[1]) }))
+      .filter((x) => x.d <= TRACK_END_M)
+      .sort((a, b) => a.d - b.d)[0]
+    if (near) out[near.i].target = { type: end.type, byPosition: true }
+  }
+  return out
+}
+
+// Usulan pos baru dari waypoint bernama yang belum cocok dengan basecamp/pos/puncak dan letaknya di garis.
+// → [{ key, name, lat, lng, index, distance: "1,5 km" }] urut dari basecamp ke puncak
+export function newPostCandidates(route, matches, points) {
+  if (!points?.length) return []
+  const cumulative = cumulativeOf(points)
+  const total = cumulative[cumulative.length - 1]
+  const taken = new Set(route.posts.map((p) => norm(p.name)))
+  return matches
+    .map((w, key) => ({ w, key }))
+    .filter(({ w }) => !w.target && norm(w.name) && !taken.has(norm(w.name)))
+    .map(({ w, key }) => ({ key, name: w.name.trim().slice(0, 60), lat: w.lat, lng: w.lng, ...along(points, cumulative, w.lat, w.lng) }))
+    .filter((c) => c.offM <= WAYPOINT_ON_TRACK_M && c.alongM > TRACK_END_M && total - c.alongM > TRACK_END_M)
+    .filter((c, i, all) => all.findIndex((o) => norm(o.name) === norm(c.name)) === i)
+    .sort((a, b) => a.alongM - b.alongM)
+    .map(({ key, name, lat, lng, index, alongM }) => ({ key, name, lat, lng, index, distance: kmText(alongM) }))
+}
+
+// isi koordinat jalur dari waypoint yang cocok, lalu sisipkan pos baru sesuai urutannya di garis
+// → { body, filled, added }
+export function applyWaypoints(route, matches, { newPosts = [], points = null } = {}) {
   const body = routeBody(route)
+  const cumulative = points?.length ? cumulativeOf(points) : null
   let filled = 0
   for (const w of matches) {
     if (!w.target) continue
@@ -434,7 +498,33 @@ export function applyWaypoints(route, matches) {
     filled += 1
     if (w.target.type === 'basecamp') body.basecamp = { ...(body.basecamp ?? EMPTY_BASECAMP), ...c }
     else if (w.target.type === 'summit') body.summit = { ...body.summit, ...c }
-    else body.posts[w.target.index] = { ...body.posts[w.target.index], ...c }
+    else {
+      const post = body.posts[w.target.index]
+      // jarak yang sudah diisi Admin tidak ditimpa; yang kosong dihitung dari garis
+      const distance = post.distance ?? (cumulative ? kmText(along(points, cumulative, w.lat, w.lng).alongM) : null)
+      body.posts[w.target.index] = { ...post, ...c, distance }
+    }
   }
-  return { body, filled }
+
+  const room = Math.max(0, MAX_POSTS - body.posts.length)
+  const adding = newPosts.slice(0, room)
+  if (adding.length && points?.length) {
+    // pos lama tanpa koordinat tetap di belakang pos lama sebelumnya (urutannya tidak diketahui)
+    let last = -1
+    const existing = body.posts.map((p) => {
+      if (hasCoord(p)) last = nearestOnPath(points, p.lat, p.lng).index
+      return { post: p, index: last }
+    })
+    const fresh = adding.map((c) => ({
+      post: postOut({ name: c.name, distance: c.distance, lat: round(c.lat), lng: round(c.lng) }),
+      index: c.index,
+      isNew: true,
+    }))
+    // urut stabil berdasarkan posisi di garis; seri: pos lama lebih dulu
+    body.posts = [...existing, ...fresh]
+      .map((x, order) => ({ ...x, order }))
+      .sort((a, b) => a.index - b.index || (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0) || a.order - b.order)
+      .map((x) => x.post)
+  }
+  return { body, filled, added: adding.length, skipped: newPosts.length - adding.length }
 }
