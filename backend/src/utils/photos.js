@@ -29,16 +29,19 @@ export function parsePhotoFile(name) {
   return m ? { id: new mongoose.Types.ObjectId(m[1]), ext: m[2] } : null
 }
 
-// simpan foto ke GridFS dengan id baru; mengembalikan path relatif untuk disimpan di database
-export async function savePhoto(file) {
-  const kind = SIGNATURES.find((s) => file.buffer.length >= 12 && s.test(file.buffer))
-  if (!kind) throw new AppError('Foto harus berupa gambar JPG, PNG, atau WEBP', 'VALIDATION_ERROR', 400)
+// simpan foto ke GridFS dengan id baru; mengembalikan path relatif untuk disimpan di database.
+// kind (opsional) menandai asal foto, dipakai untuk membersihkan unggahan yang tidak jadi dipakai.
+export async function savePhoto(file, { kind } = {}) {
+  const type = SIGNATURES.find((s) => file.buffer.length >= 12 && s.test(file.buffer))
+  if (!type) throw new AppError('Foto harus berupa gambar JPG, PNG, atau WEBP', 'VALIDATION_ERROR', 400)
 
   // nama dari id acak: nama asli dari pengguna tidak dipakai (bisa berisi ../ atau karakter aneh)
   const id = new mongoose.Types.ObjectId()
-  const name = `${id}.${kind.ext}`
+  const name = `${id}.${type.ext}`
   await new Promise((resolve, reject) => {
-    const upload = bucket().openUploadStreamWithId(id, name, { metadata: { contentType: PHOTO_TYPES[kind.ext] } })
+    const upload = bucket().openUploadStreamWithId(id, name, {
+      metadata: { contentType: PHOTO_TYPES[type.ext], ...(kind ? { kind } : {}) },
+    })
     upload.once('finish', resolve).once('error', reject)
     upload.end(file.buffer)
   })
@@ -60,6 +63,14 @@ export async function openPhoto(name) {
   const [doc] = await bucket().find({ _id: parsed.id }).limit(1).toArray()
   if (!doc) return null
   return { stream: bucket().openDownloadStream(parsed.id), length: doc.length, type: PHOTO_TYPES[parsed.ext] }
+}
+
+// path relatif foto berlabel kind yang diunggah sebelum waktu `before`
+export async function photosOfKind(kind, before) {
+  const files = await bucket()
+    .find({ 'metadata.kind': kind, uploadDate: { $lt: before } }, { projection: { filename: 1 } })
+    .toArray()
+  return files.map((f) => `${PHOTO_PREFIX}${f.filename}`)
 }
 
 // hapus foto; kegagalan diabaikan karena data di database sudah terhapus

@@ -1,5 +1,6 @@
 import request from 'supertest'
 import app from '../src/app.js'
+import { ORPHAN_COVER_AGE_MS, sweepUnusedCovers } from '../src/controllers/adminMountain.controller.js'
 import Checklist from '../src/models/Checklist.js'
 import Logbook from '../src/models/Logbook.js'
 import Mountain from '../src/models/Mountain.js'
@@ -326,6 +327,27 @@ describe('POST /admin/mountains/cover (unggah foto sampul)', () => {
     // tautan dari situs lain tetap boleh; foto unggahan lama ikut dihapus
     const external = await request(app).put(`${api}/mountains/rinjani`).set(as(admin)).send({ ...rinjani, cover: 'https://contoh.id/rinjani.jpg' })
     expect(external.body.cover).toBe('https://contoh.id/rinjani.jpg')
+    expect(await photoCount()).toBe(0)
+  })
+
+  test('unggahan yang tidak jadi dipakai dibersihkan; sampul yang dipakai tetap ada', async () => {
+    const { admin, as } = await setup()
+    const upload = () => request(app).post(`${api}/admin/mountains/cover`).set(as(admin)).attach('photo', PNG_1PX, 'puncak.png')
+
+    const used = await upload()
+    await request(app).post(`${api}/mountains`).set(as(admin)).send({ ...rinjani, cover: used.body.url })
+    const abandoned = await upload() // dipilih di form, lalu diganti/dibatalkan sebelum disimpan
+
+    // unggahan yang masih baru tidak disentuh: bisa jadi form-nya sedang diisi
+    expect(await sweepUnusedCovers()).toBe(0)
+    expect(await photoExists(abandoned.body.url)).toBe(true)
+
+    expect(await sweepUnusedCovers(Date.now() + ORPHAN_COVER_AGE_MS + 1000)).toBe(1)
+    expect(await photoExists(abandoned.body.url)).toBe(false)
+    expect(await photoExists(used.body.url)).toBe(true)
+
+    // lepas sampulnya supaya uji berikutnya mulai tanpa foto
+    await request(app).put(`${api}/mountains/rinjani`).set(as(admin)).send({ ...rinjani, cover: null })
     expect(await photoCount()).toBe(0)
   })
 

@@ -8,7 +8,7 @@ import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { parseGpx } from '../utils/gpx.js'
 import { notifyMountainStatus } from '../utils/notify.js'
-import { deletePhotoFiles, ownPhotoPath, publicPhotoUrl, savePhoto } from '../utils/photos.js'
+import { deletePhotoFiles, ownPhotoPath, photosOfKind, publicPhotoUrl, savePhoto } from '../utils/photos.js'
 import { escapeRegex } from '../utils/pagination.js'
 import { VOLCANO_LABELS } from '../utils/schemas.js'
 
@@ -211,11 +211,27 @@ const mountainFields = (body) => ({
   weather: body.weather ? { adm4: body.weather.adm4, place: body.weather.place ?? null } : null,
 })
 
+const COVER_KIND = 'mountain-cover'
+// unggahan yang belum dipakai dalam rentang ini dianggap batal (form ditutup, atau foto diganti sebelum disimpan)
+export const ORPHAN_COVER_AGE_MS = 6 * 60 * 60 * 1000
+
+// Foto sampul diunggah sebelum form disimpan, jadi foto yang diganti atau dibatalkan di form tertinggal
+// di database. Setiap unggahan baru membersihkan sampul lama yang tidak dipakai gunung mana pun.
+export async function sweepUnusedCovers(now = Date.now()) {
+  const candidates = await photosOfKind(COVER_KIND, new Date(now - ORPHAN_COVER_AGE_MS))
+  if (!candidates.length) return 0
+  const used = new Set((await Mountain.find({ cover: { $in: candidates } }, 'cover').lean()).map((m) => m.cover))
+  const unused = candidates.filter((url) => !used.has(url))
+  await deletePhotoFiles(unused)
+  return unused.length
+}
+
 // POST /admin/mountains/cover — unggah foto sampul (field "photo"). Hanya menyimpan fotonya dan
 // mengembalikan URL-nya; gunung baru memakainya setelah form disimpan.
 export async function uploadMountainCover(req, res) {
   if (!req.file) throw new AppError('Pilih foto yang akan diunggah', 'VALIDATION_ERROR', 400)
-  const url = await savePhoto(req.file)
+  const url = await savePhoto(req.file, { kind: COVER_KIND })
+  await sweepUnusedCovers()
   res.status(201).json({ url: publicPhotoUrl(url) })
 }
 

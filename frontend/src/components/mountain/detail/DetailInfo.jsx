@@ -104,18 +104,24 @@ export function VolcanoStatus({ volcano }) {
           {volcano.label} (Level {ROMAN[volcano.level] ?? volcano.level})
         </p>
         <p className="text-[11.5px] leading-relaxed text-[#6B4A36] md:text-[13px]">
-          Terakhir diverifikasi {volcano.verifiedAt}. Cek kondisi terbaru sebelum berangkat.
-          <br />
-          Sumber:{' '}
-          <a
-            href={volcano.source.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-0.5 font-semibold text-warn"
-          >
-            {volcano.source.label}
-            <ExternalLink size={11} />
-          </a>
+          {volcano.verifiedAt ? `Terakhir diverifikasi ${volcano.verifiedAt}. ` : ''}Cek kondisi terbaru sebelum
+          berangkat.
+          {/* sumber boleh kosong (admin belum mengisi); tanpa pengecekan ini halaman detail ikut rusak */}
+          {volcano.source?.url && (
+            <>
+              <br />
+              Sumber:{' '}
+              <a
+                href={volcano.source.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-0.5 font-semibold text-warn"
+              >
+                {volcano.source.label || 'Lihat sumber'}
+                <ExternalLink size={11} />
+              </a>
+            </>
+          )}
         </p>
       </div>
     </Section>
@@ -146,14 +152,14 @@ export function HikingInfo({ info, hasBasecamp }) {
     { label: 'Cara daftar', value: info.registration },
     {
       label: 'Link resmi',
-      value: info.officialLink && (
+      value: info.officialLink?.url && (
         <a
           href={info.officialLink.url}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-medium text-leaf-deep"
         >
-          {info.officialLink.label}
+          {info.officialLink.label || 'Buka situs resmi'}
           <ExternalLink size={12} />
         </a>
       ),
