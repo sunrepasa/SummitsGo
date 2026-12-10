@@ -52,5 +52,5 @@ frontend/
 - Mode hemat baterai di peta (`sg:batterySaver`): `useLiveLocation({ saver: true })` mengambil posisi dengan `getCurrentPosition` tiap 45 detik alih-alih `watchPosition`, layar boleh mati, dan tampilan 3D dimatikan. Ditawarkan lewat pemberitahuan saat baterai ≤ 20%.
 - Lencana dihitung dari `src/data/badgeCatalog.js` (termasuk lencana Pro); tidak ada halaman Admin untuk lencana.
   Gambar lencana cukup ditaruh di `public/badges` dengan nama kunci lencana (mis. `wanderer-2.webp`) lalu
-  `npm run badges` (otomatis juga sebelum `dev`/`build`). Panduan: `docs/prompts/03-lencana.md`.
+  `npm run badges` (otomatis juga sebelum `dev`/`build`).
 - Bagian `<!-- meta:start -->` sampai `<!-- meta:end -->` di `index.html` diganti oleh `api/share.js`; jangan dihapus.

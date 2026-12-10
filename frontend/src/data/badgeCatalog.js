@@ -11,7 +11,6 @@ const fmt = (n) => n.toLocaleString('id-ID')
 // (tidak muncul di profil maupun galeri pilihan) walau syaratnya sudah terpenuhi.
 // Untuk memasang gambar: taruh file di public/badges dengan nama kunci lencana (rookie.webp, wanderer-2.webp, ...)
 // lalu jalankan `npm run badges`. Daftar gambar (badgeImages.js) dibuat otomatis, tidak perlu diketik.
-// Panduan lengkap: docs/prompts/03-lencana.md
 
 // satu kategori ketinggian: tingkat I = 1 gunung, II = total 5, III = total 10 gunung berbeda (di kategori itu)
 const categoryTiers = (slug) =>

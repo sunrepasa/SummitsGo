@@ -46,7 +46,7 @@ Cek server hidup: buka `http://localhost:3000/api/v1/health`, harus muncul `"dat
 | `MIDTRANS_NOTIFICATION_URL` | tidak | `https://summitsgo-api.vercel.app/api/v1/billing/webhook` | Alamat webhook yang dikirim ke Midtrans di tiap transaksi |
 
 `.env` tidak boleh masuk Git (sudah ada di `.gitignore`). Di Vercel, `MONGODB_URI`, `JWT_SECRET`, dan
-`MIDTRANS_SERVER_KEY` ditandai **Sensitive**. Langkah deploy: `../docs/deploy-vercel.md`.
+`MIDTRANS_SERVER_KEY` ditandai **Sensitive**.
 
 ## Perintah
 

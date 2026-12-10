@@ -37,7 +37,6 @@ npm run dev          # http://localhost:5173 (isi frontend/.env: VITE_API_URL=ht
 | --- | --- |
 | [backend/README.md](backend/README.md) | Env, perintah, struktur folder, semua endpoint, kode error |
 | [frontend/README.md](frontend/README.md) | Struktur frontend, peta halaman, env |
-| [docs/deploy-vercel.md](docs/deploy-vercel.md) | Langkah deploy ke Vercel + MongoDB Atlas + Midtrans |
 | `backend/postman/` | Koleksi Postman (request #1 sampai #160) |
 
 Dokumen SRS/SDS, Revisi SRS, dan Panduan Belajar Backend disimpan sebagai dokumen tim di luar repo.
