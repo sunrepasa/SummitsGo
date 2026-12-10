@@ -1,4 +1,5 @@
 import { VETERAN_MIN, WANDERER_MIN } from '../utils/elevationCategory'
+import { BADGE_IMAGES as IMAGES } from './badgeImages'
 
 const fmt = (n) => n.toLocaleString('id-ID')
 
@@ -6,9 +7,11 @@ const fmt = (n) => n.toLocaleString('id-ID')
 // tiers harus urut dari terendah ke tertinggi, karena tingkat berikutnya dibaca dari urutan ini.
 // metric(stats, ctx) membaca statistik dari getLogbookStats (hanya pendakian terverifikasi yang dihitung);
 // ctx berisi status akun ({ isPro }) untuk lencana yang tidak berasal dari pendakian.
-// image: file gambar tingkat itu di public/badges. Lencana yang tingkatnya belum punya gambar belum ditampilkan
+// image: gambar tingkat itu. Lencana yang tingkatnya belum punya gambar belum ditampilkan
 // (tidak muncul di profil maupun galeri pilihan) walau syaratnya sudah terpenuhi.
-// Untuk memasang gambar baru: taruh file di public/badges lalu isi IMAGES di bawah.
+// Untuk memasang gambar: taruh file di public/badges dengan nama kunci lencana (rookie.webp, wanderer-2.webp, ...)
+// lalu jalankan `npm run badges`. Daftar gambar (badgeImages.js) dibuat otomatis, tidak perlu diketik.
+// Panduan lengkap: docs/prompts/03-lencana.md
 
 // satu kategori ketinggian: tingkat I = 1 gunung, II = total 5, III = total 10 gunung berbeda (di kategori itu)
 const categoryTiers = (slug) =>
@@ -18,20 +21,6 @@ const categoryTiers = (slug) =>
     { min: 10, tierName: 'III' },
   ].map((t, i) => ({ ...t, image: IMAGES[`${slug}-${i + 1}`] }))
 
-// gambar yang sudah tersedia
-const IMAGES = {
-  pro: '/badges/pro.webp',
-  rookie: '/badges/rookie.webp',
-  'beginner-1': '/badges/beginner-1.webp',
-  'beginner-2': '/badges/beginner-2.webp',
-  'beginner-3': '/badges/beginner-3.webp',
-  'wanderer-1': '/badges/wanderer-1.webp',
-  'wanderer-2': '/badges/wanderer-2.webp',
-  'wanderer-3': '/badges/wanderer-3.webp',
-  'veteran-1': '/badges/veteran-1.webp',
-  'veteran-2': '/badges/veteran-2.webp',
-  'veteran-3': '/badges/veteran-3.webp',
-}
 
 const describeCategory = (range) => (min) =>
   min === 1

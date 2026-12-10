@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "badges": "node scripts/badges.mjs",
+    "predev": "node scripts/badges.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/badges.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
