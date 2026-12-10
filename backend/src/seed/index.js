@@ -11,7 +11,7 @@ import Promotion from '../models/Promotion.js'
 import Review from '../models/Review.js'
 import Route from '../models/Route.js'
 import User from '../models/User.js'
-import { newBadgesFrom } from '../utils/badges.js'
+import { badgeNotificationText, newBadgesFrom } from '../utils/badges.js'
 import { addDays, parseDay } from '../utils/date.js'
 import { recalcMountainRating } from '../utils/mountainRating.js'
 import { demoLogbooks } from './data/logbooks.js'
@@ -138,7 +138,7 @@ async function seedNotifications() {
   const mountain = await Mountain.findById(verified.mountain_id).select('name').lean()
   const items = (await newBadgesFrom(owner._id, verified._id)).map((badge) => ({
     type: 'badge_earned',
-    text: badge.id === 'rookie' ? 'Kamu mendapat lencana Rookie. Selamat atas pendakian pertamamu!' : `Kamu mendapat lencana ${badge.label}. Selamat!`,
+    text: badgeNotificationText(badge),
     to: '/profile',
   }))
   items.push({ type: 'trip_verified', text: `Pendakian ${mountain.name} terverifikasi dan masuk ke logbook-mu.`, to: `/logbook/${verified._id}` })

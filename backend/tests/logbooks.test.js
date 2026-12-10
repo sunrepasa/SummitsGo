@@ -1,6 +1,7 @@
 import request from 'supertest'
 import app from '../src/app.js'
 import Logbook from '../src/models/Logbook.js'
+import Notification from '../src/models/Notification.js'
 import Review from '../src/models/Review.js'
 import User from '../src/models/User.js'
 import { FAKE_IMAGE, PNG_1PX, createLogbook, createMountain, createRoute, createUser } from './helpers/factory.js'
@@ -79,6 +80,14 @@ describe('draf pendakian', () => {
 
     const stored = await Logbook.findById(draft._id).lean()
     expect([stored.isDraft, stored.verified]).toEqual([false, true])
+
+    // pendakian terverifikasi pertama di Batur (1.717 mdpl) → lencana Rookie dan Wanderer I
+    const notes = await Notification.find({ user_id: sayz.user._id }).sort({ _id: 1 }).lean()
+    expect(notes.map((n) => [n.type, n.text])).toEqual([
+      ['badge_earned', 'Kamu mendapat lencana Rookie. Selamat atas pendakian pertamamu!'],
+      ['badge_earned', 'Kamu mendapat lencana Wanderer I. Selamat!'],
+      ['trip_verified', expect.stringContaining('Batur')],
+    ])
   })
 
   test('buang draf; draf orang lain atau entri biasa → 404', async () => {

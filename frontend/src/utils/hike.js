@@ -111,8 +111,11 @@ export function navigate(routeMap, cumulative, position, { descending = false } 
   const next = descending
     ? [...points].reverse().find((c) => c.pathIndex < index) ?? null
     : points.find((c) => c.pathIndex > index) ?? null
-  const summit = points.find((c) => c.type === 'summit') ?? points[points.length - 1]
-  const basecamp = points.find((c) => c.type === 'basecamp') ?? points[0]
+  // jalur boleh punya garis tanpa koordinat basecamp/puncak (checkpoints kosong): pakai ujung-ujung garisnya
+  const [startLat, startLng] = routeMap.path[0]
+  const [endLat, endLng] = routeMap.path[routeMap.path.length - 1]
+  const summit = points.find((c) => c.type === 'summit') ?? { lat: endLat, lng: endLng }
+  const basecamp = points.find((c) => c.type === 'basecamp') ?? { lat: startLat, lng: startLng }
   return {
     index,
     offRoute,

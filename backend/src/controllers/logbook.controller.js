@@ -8,7 +8,7 @@ import { AppError } from '../utils/AppError.js'
 import { addDays, latestTodayInIndonesia, parseDay } from '../utils/date.js'
 import { setLike } from '../utils/likes.js'
 import { likeState, mountainMap, ownerEntries, ownerEntry, toDraft } from '../utils/logbookView.js'
-import { notifyTripVerified } from '../utils/notify.js'
+import { notifyBadgesEarned, notifyTripVerified } from '../utils/notify.js'
 import { deletePhotoFiles, savePhoto, toPhoto } from '../utils/photos.js'
 import { limitsOf, planLimit } from '../utils/plan.js'
 import { findMountain } from './mountain.controller.js'
@@ -82,6 +82,8 @@ export async function confirmDraft(req, res) {
     { returnDocument: 'after' },
   ).lean()
   if (!updated) throw draftNotFound()
+  // lencana dulu, supaya notifikasi "terverifikasi" berada paling atas di daftar (sama seperti seed)
+  await notifyBadgesEarned(updated)
   await notifyTripVerified(updated)
   res.json(await ownerEntry(updated, req.user.id))
 }

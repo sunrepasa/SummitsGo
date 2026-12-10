@@ -57,3 +57,7 @@ export async function newBadgesFrom(userId, logbookId) {
     .filter((t) => !before.has(t.key))
     .map(({ badge, tier }) => ({ id: badge.id, label: tier.tierName ? `${badge.name} ${tier.tierName}` : badge.name }))
 }
+
+// teks notifikasi badge_earned; dipakai saat draf dikonfirmasi dan oleh seed
+export const badgeNotificationText = (badge) =>
+  badge.id === 'rookie' ? 'Kamu mendapat lencana Rookie. Selamat atas pendakian pertamamu!' : `Kamu mendapat lencana ${badge.label}. Selamat!`

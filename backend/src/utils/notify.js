@@ -3,6 +3,7 @@ import Checklist from '../models/Checklist.js'
 import Mountain from '../models/Mountain.js'
 import Notification from '../models/Notification.js'
 import User from '../models/User.js'
+import { badgeNotificationText, newBadgesFrom } from './badges.js'
 import { addDays, parseDay, toDateOnly } from './date.js'
 
 const { ObjectId } = mongoose.Types
@@ -55,6 +56,14 @@ export const notifyTripVerified = (entry) =>
   safely(async () => {
     const text = `Pendakian ${await mountainName(entry.mountain_id)} terverifikasi dan masuk ke logbook-mu.`
     await deliver(entry.user_id, 'trip_verified', text, `/logbook/${entry._id}`)
+  })
+
+// Lencana yang baru didapat karena entri itu terverifikasi → pemiliknya (satu notifikasi per tingkat)
+export const notifyBadgesEarned = (entry) =>
+  safely(async () => {
+    for (const badge of await newBadgesFrom(entry.user_id, entry._id)) {
+      await deliver(entry.user_id, 'badge_earned', badgeNotificationText(badge), '/profile')
+    }
   })
 
 // Orang lain menyukai entri → pemiliknya. Selama notifikasi suka untuk entri yang sama belum dibaca,
