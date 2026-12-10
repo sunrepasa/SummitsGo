@@ -24,7 +24,12 @@ npm run dev                 # server di http://localhost:3000/api/v1, restart ot
 
 Cek server hidup: buka `http://localhost:3000/api/v1/health`, harus muncul `"database": "connected"`.
 
-> Database Atlas yang dipakai aplikasi online sudah berisi data. Jangan menjalankan `npm run seed` ke database itu.
+> Database Atlas yang dipakai aplikasi online sudah berisi data asli dan sudah dibersihkan dari data uji
+> (10 Des 2026). Jangan menjalankan `npm run seed` ke database itu: seed membuat ulang akun `admin` lama
+> dan menimpa akun `sayz` yang sekarang akun pribadi, lalu mengisinya dengan data demo.
+>
+> Backend lokal yang `.env`-nya memakai `MONGODB_URI` Atlas ini menulis ke database online yang sama.
+> Untuk menjalankan koleksi Postman atau uji coba yang membuat data, pakai database lain (ubah `DB_NAME`).
 
 ## Variabel lingkungan (`.env`)
 
@@ -40,7 +45,7 @@ Cek server hidup: buka `http://localhost:3000/api/v1/health`, harus muncul `"dat
 | `FRONTEND_URL` | tidak | `http://localhost:5173` | Alamat frontend untuk tautan undangan dan halaman bayar. Kosong = origin pertama di `CORS_ORIGIN` |
 | `PUBLIC_URL` | tidak | `http://localhost:3000` | Alamat backend untuk menyusun URL foto. Di Vercel boleh kosong (otomatis `VERCEL_PROJECT_PRODUCTION_URL`) |
 | `UPLOAD_DIR` | tidak | `uploads` | Folder foto lama di disk; foto baru disimpan di MongoDB (GridFS) |
-| `ADMIN_PASSWORD` | tidak | (minimal 12 karakter) | Sandi akun admin saat seed; kosong = akun admin tidak dibuat |
+| `ADMIN_PASSWORD` | tidak | (minimal 12 karakter) | Hanya untuk seed database baru. Kosong = akun admin tidak dibuat. Jangan diisi untuk database online. |
 | `MIDTRANS_SERVER_KEY` | untuk Pro | (dari dasbor Midtrans Sandbox) | Izin kunci: Snap Checkout, API Inti, Batalkan transaksi (Tulis) |
 | `MIDTRANS_IS_PRODUCTION` | tidak | `false` | `false` = Sandbox, tanpa uang sungguhan |
 | `MIDTRANS_NOTIFICATION_URL` | tidak | `https://summitsgo-api.vercel.app/api/v1/billing/webhook` | Alamat webhook yang dikirim ke Midtrans di tiap transaksi |
@@ -56,9 +61,21 @@ Cek server hidup: buka `http://localhost:3000/api/v1/health`, harus muncul `"dat
 | `npm start` | Server tanpa restart otomatis |
 | `npm run seed` | Isi data awal: gunung Bali, jalur, akun `sayz` dan admin, template checklist bawaan, data demo `sayz` |
 | `npm run clean:admin-payments` | Hapus pembayaran uji milik akun Admin |
+| `npm run make-admin -- <username>` | Jadikan akun yang sudah daftar sebagai Admin. Tanpa `--apply` hanya uji coba. Tambah `--username <baru>` untuk sekaligus ganti username, termasuk ke nama yang dikunci (`admin`, `summitsgo`, `admin_summitsgo`). |
 | `npm test` | Uji otomatis (Jest + Supertest). Pakai `npm test`, bukan `npx jest` (proyek memakai ESM) |
 
-### Akun hasil seed
+### Akun Admin di aplikasi online
+
+Admin aplikasi online dibuat dengan mendaftar biasa lalu `npm run make-admin` (username-nya tidak ditulis di repo).
+Password tidak pernah ditulis di dokumen atau kode. Untuk menambah Admin baru:
+
+1. Daftar akun di aplikasi (username sementara bebas).
+2. `npm run make-admin -- <username>` untuk mengecek, lalu ulangi dengan `--apply`.
+3. Logout lalu login lagi supaya menu Admin muncul.
+
+### Akun hasil seed (hanya database baru/lokal)
+
+Akun di bawah tidak ada di database online. Username `sayz` di sana milik akun pribadi, bukan akun demo.
 
 | Peran | Username | Email | Sandi |
 | --- | --- | --- | --- |
@@ -77,6 +94,7 @@ npm test
 - Pembuat data uji ada di `tests/helpers/factory.js`.
 
 Uji manual: koleksi Postman `postman/SummitsGo API.postman_collection.json` (request #1 sampai #160, folder A sampai K).
+Koleksi ini memakai akun seed (`sayz` dan `admin`), jadi jalankan ke database hasil seed, bukan database online.
 
 ## Struktur folder
 
@@ -229,7 +247,7 @@ bagian Revisi.
 ## Aturan penting
 
 - Endpoint tamu (gunung, peta, ulasan, profil publik) tidak pernah membalas 401, walau token yang dikirim rusak.
-- `role` tidak bisa dikirim dari klien. Akun admin hanya dibuat lewat `npm run seed`.
+- `role` tidak bisa dikirim dari klien. Akun admin dibuat lewat `npm run make-admin` (atau `npm run seed` untuk database baru).
 - Ulasan baru berstatus `pending` dan baru tampil setelah disetujui admin. Rating gunung dihitung dari ulasan yang disetujui.
 - Data yang belum terverifikasi (harga, kontak, koordinat jalur) sengaja dibiarkan `null`, bukan ditebak.
 - Backend tidak menyimpan posisi pengguna. Live Location dan peta offline ada di browser.
