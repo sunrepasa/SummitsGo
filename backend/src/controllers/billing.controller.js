@@ -133,6 +133,8 @@ export const toPayment = (p) => ({
 export const toPaymentDetail = (p) => ({
   ...toPayment(p),
   reason: p.reason ?? null,
+  // true = Midtrans mode sandbox: tagihan hanya bisa dibayar lewat simulator Midtrans, bukan aplikasi bank
+  sandbox: !env.midtrans.isProduction,
   // instruksi Core API, atau tautan halaman Snap (checkout tanpa metode, atau cadangan saat Core API ditolak)
   instructions: p.status !== 'pending' ? null : (p.instructions ?? (p.redirectUrl ? { type: 'snap', redirectUrl: p.redirectUrl } : null)),
 })

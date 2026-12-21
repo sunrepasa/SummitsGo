@@ -226,6 +226,21 @@ describe('Halaman bayar SummitsGo (Core API)', () => {
     expect(payment).toMatchObject({ method: 'qris', instructions: { type: 'qris' } })
   })
 
+  test('detail pembayaran memberi tahu mode sandbox supaya halaman bayar menampilkan petunjuk simulator', async () => {
+    const sayz = await createUser()
+    const { res } = await checkout(sayz, { plan: 'pro_30', method: 'qris' })
+    const url = `${api}/billing/payments/${res.body.paymentId}`
+    expect(res.body.payment.sandbox).toBe(true)
+    expect((await request(app).get(url).set(as(sayz))).body.sandbox).toBe(true)
+
+    env.midtrans.isProduction = true
+    try {
+      expect((await request(app).get(url).set(as(sayz))).body.sandbox).toBe(false)
+    } finally {
+      env.midtrans.isProduction = false
+    }
+  })
+
   test('Core API ditolak akun Midtrans (403) → cadangan halaman Snap dengan kanal yang sama', async () => {
     const sayz = await createUser()
     midtrans.charge = async () => {

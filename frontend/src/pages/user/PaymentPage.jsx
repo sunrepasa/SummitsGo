@@ -9,6 +9,7 @@ import ErrorNote from '../../components/ui/ErrorNote'
 import { cancelMyPayment, getMyPayment } from '../../api/billing'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { copyText } from '../../utils/clipboard'
 import { describeError } from '../../utils/errors'
 import { formatPrice } from '../../utils/mountainDetail'
 import PaymentLogo from '../../components/ui/PaymentLogo'
@@ -62,7 +63,7 @@ function CopyButton({ value, label }) {
 
 const BankMark = ({ method }) => <PaymentLogo method={method} className="h-9 w-[70px]" />
 
-function QrBlock({ instructions, orderId }) {
+function QrBlock({ instructions, orderId, sandbox }) {
   const canvasRef = useRef(null)
   const download = () => {
     const url = canvasRef.current?.toDataURL('image/png')
@@ -88,7 +89,9 @@ function QrBlock({ instructions, orderId }) {
           <span className="pointer-events-none absolute inset-x-0 top-0 h-10 animate-scan bg-linear-to-b from-transparent via-leaf/25 to-transparent" />
         </div>
       </div>
-      <span className="mt-3 rounded-full bg-[#EFF4EB] px-3 py-1 text-[11.5px] font-semibold text-pine">QRIS · semua e-wallet & m-banking</span>
+      <span className="mt-3 rounded-full bg-[#EFF4EB] px-3 py-1 text-[11.5px] font-semibold text-pine">
+        {sandbox ? 'QRIS · mode uji (sandbox)' : 'QRIS · semua e-wallet & m-banking'}
+      </span>
       {instructions.qrString && (
         <button type="button" onClick={download} className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-leaf-deep hover:text-pine">
           <Download size={15} /> Simpan gambar QR
@@ -143,6 +146,74 @@ function Steps({ instructions }) {
   )
 }
 
+const SIMULATOR_URL = 'https://simulator.sandbox.midtrans.com/'
+
+// Midtrans mode sandbox: tagihan uji tidak bisa dibayar dengan aplikasi bank atau e-wallet sungguhan,
+// hanya lewat simulator Midtrans. Ditampilkan selama backend memakai sandbox (payment.sandbox).
+function SandboxHelp({ instructions }) {
+  const toast = useToast()
+  const qrUrl = instructions.type === 'qris' ? instructions.qrUrl : null
+  // browser bisa menolak akses clipboard: URL lalu ditampilkan supaya bisa disalin manual
+  const [showUrl, setShowUrl] = useState(false)
+  const copyQrUrl = async () => {
+    if (await copyText(qrUrl)) {
+      toast.success('URL QR disalin. Tempel di simulator Midtrans menu QRIS.')
+      return
+    }
+    setShowUrl(true)
+    toast.error('Browser menolak menyalin otomatis. Salin URL yang ditampilkan.')
+  }
+  const steps =
+    instructions.type === 'qris'
+      ? ['Salin URL QR dengan tombol di bawah.', 'Buka simulator Midtrans, pilih menu QRIS.', 'Tempel URL QR, lalu klik Scan QR dan Pay.']
+      : instructions.type === 'bill'
+        ? ['Buka simulator Midtrans, pilih Mandiri Bill.', 'Masukkan kode perusahaan dan kode bayar di atas, lalu bayar.']
+        : ['Buka simulator Midtrans, pilih Virtual Account bank yang sama.', 'Masukkan nomor VA di atas, lalu bayar.']
+
+  return (
+    <div className="mt-3 rounded-2xl border border-[#D5DEEA] bg-[#EEF2F7] p-3.5 text-[#3D4B63]">
+      <b className="block text-[12.5px]">Mode uji (sandbox)</b>
+      <p className="mt-0.5 text-[11.5px] leading-relaxed">
+        Tagihan ini tidak bisa dibayar dengan aplikasi bank atau e-wallet sungguhan. Bayar lewat simulator Midtrans:
+      </p>
+      <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-[11.5px] leading-relaxed">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {qrUrl && (
+          <button
+            type="button"
+            onClick={copyQrUrl}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3D4B63] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#2E3A4E]"
+          >
+            <Copy size={14} /> Salin URL QR untuk simulator
+          </button>
+        )}
+        <a
+          href={SIMULATOR_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#C3CEDD] bg-white px-3 py-2 text-[12px] font-semibold hover:border-[#3D4B63]"
+        >
+          Buka simulator Midtrans <ExternalLink size={14} />
+        </a>
+      </div>
+      {qrUrl && showUrl && (
+        <input
+          readOnly
+          value={qrUrl}
+          aria-label="URL QR untuk simulator"
+          onFocus={(e) => e.target.select()}
+          autoFocus
+          className="mt-2.5 w-full rounded-xl border border-[#C3CEDD] bg-white px-3 py-2 font-mono text-[11px] text-ink outline-none focus:border-[#3D4B63]"
+        />
+      )}
+    </div>
+  )
+}
+
 function PendingView({ payment, onCheck, checking, onCancel }) {
   const countdown = useCountdown(payment.expiresAt)
   const ins = payment.instructions
@@ -168,7 +239,7 @@ function PendingView({ payment, onCheck, checking, onCancel }) {
       </div>
 
       <div className="mt-5">
-        {ins?.type === 'qris' && <QrBlock instructions={ins} orderId={payment.orderId} />}
+        {ins?.type === 'qris' && <QrBlock instructions={ins} orderId={payment.orderId} sandbox={payment.sandbox} />}
         {ins?.type === 'va' && (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -211,15 +282,7 @@ function PendingView({ payment, onCheck, checking, onCancel }) {
         </div>
       )}
 
-      {import.meta.env.DEV && ins && ins.type !== 'snap' && (
-        <p className="mt-3 rounded-xl bg-[#EEF2F7] px-3 py-2 text-[11.5px] text-[#3D4B63]">
-          Mode sandbox: bayar lewat{' '}
-          <a href="https://simulator.sandbox.midtrans.com/" target="_blank" rel="noreferrer" className="font-semibold underline">
-            simulator Midtrans
-          </a>
-          , bukan aplikasi bank sungguhan.
-        </p>
-      )}
+      {payment.sandbox && ins && ins.type !== 'snap' && <SandboxHelp instructions={ins} />}
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <button
