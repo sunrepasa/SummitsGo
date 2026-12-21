@@ -6,6 +6,7 @@ import HeroCarousel, { HeroSkeleton } from '../../components/home/HeroCarousel'
 import MountainSection from '../../components/mountain/MountainSection'
 import NotificationBell from '../../components/notifications/NotificationBell'
 import Logo from '../../components/ui/Logo'
+import { LegalLinks } from '../../components/legal/LegalPage'
 import { getHeroSlides, getMountains, getRecommendedMountains } from '../../api/mountain'
 import { useAsync } from '../../hooks/useAsync'
 
@@ -63,6 +64,11 @@ export default function Home() {
         <div className="reveal">
           <MountainSection title="Baru Ditambahkan" state={newest} markNew />
         </div>
+
+        <footer className="mt-8 flex flex-col items-center gap-1.5 border-t border-line pb-2 pt-5 text-center">
+          <LegalLinks className="justify-center" />
+          <p className="text-[11px] text-mute">© {new Date().getFullYear()} SummitsGo</p>
+        </footer>
       </div>
     </>
   )

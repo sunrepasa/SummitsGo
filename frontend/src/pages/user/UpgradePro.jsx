@@ -317,6 +317,17 @@ function UpgradeProPage() {
                   'Masuk dulu untuk melanjutkan pembayaran.'
                 )}
               </p>
+              <p className="mt-2 text-center text-[11px] leading-relaxed text-mute">
+                Dengan membayar, kamu menyetujui{' '}
+                <Link to="/terms" className="font-semibold text-leaf-deep">
+                  Syarat &amp; Ketentuan
+                </Link>{' '}
+                dan{' '}
+                <Link to="/refund-policy" className="font-semibold text-leaf-deep">
+                  Kebijakan Refund
+                </Link>
+                .
+              </p>
             </div>
           </aside>
         </div>

@@ -1,3 +1,4 @@
+import { LegalLinks } from '../legal/LegalPage'
 import { SettingsCard } from './SettingsParts'
 
 export const APP_VERSION = '1.0.0'
@@ -13,6 +14,7 @@ export default function AboutPane() {
       <p className="mt-3 text-[12px] leading-relaxed text-mute">
         Dikembangkan sebagai tugas mata kuliah Pemrograman Web Lanjutan, Universitas Primakara.
       </p>
+      <LegalLinks className="mt-4 border-t border-line pt-3" />
     </SettingsCard>
   )
 }

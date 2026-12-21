@@ -20,6 +20,9 @@ import JoinChecklist from './pages/user/JoinChecklist'
 import Notifications from './pages/user/Notifications'
 import PaymentPage from './pages/user/PaymentPage'
 import UpgradePro from './pages/user/UpgradePro'
+import Contact from './pages/user/Contact'
+import Terms from './pages/user/Terms'
+import RefundPolicy from './pages/user/RefundPolicy'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminAccount from './pages/admin/AdminAccount'
@@ -64,6 +67,10 @@ export default function App() {
         <Route path="/settings/:section" element={<Settings />} />
         <Route path="/saved-maps" element={<SavedMaps />} />
         <Route path="/notifications" element={<Notifications />} />
+        {/* informasi usaha untuk verifikasi payment gateway; terbuka untuk guest */}
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/refund-policy" element={<RefundPolicy />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
