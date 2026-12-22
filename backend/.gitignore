@@ -9,3 +9,6 @@ uploads/*
 coverage/
 .DS_Store
 Thumbs.db
+
+# laporan npm run perf: bahan belajar kelompok, tidak disimpan di repo
+perf/
