@@ -22,7 +22,11 @@ export const mailer = {
       }),
       signal: AbortSignal.timeout(10_000),
     })
-    if (!res.ok) throw new Error(`Brevo menolak email (${res.status})`)
+    if (!res.ok) {
+      // alasan dari Brevo, misalnya {"code":"invalid_parameter","message":"..."}; tidak berisi API key
+      const detail = await res.text().catch(() => '')
+      throw new Error(`Brevo menolak email (${res.status}) ${detail.slice(0, 300)}`.trim())
+    }
   },
 }
 

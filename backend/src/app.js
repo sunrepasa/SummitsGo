@@ -6,6 +6,10 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 
 const app = express()
 
+// Di Vercel, permintaan melewati satu proxy yang menaruh IP asli pengunjung di X-Forwarded-For.
+// Tanpa ini req.ip adalah IP proxy, sehingga pembatas login (rateLimit) menganggap semua orang satu IP.
+app.set('trust proxy', 1)
+
 const corsOptions = { origin: env.corsOrigins, allowedHeaders: ['Authorization', 'Content-Type'] }
 
 // Foto logbook dilayani sebagai berkas statis. CORS ikut dipasang karena fitur poster di frontend
