@@ -35,6 +35,7 @@ import AdminAnnouncements from './pages/admin/AdminAnnouncements'
 import AdminPromotions from './pages/admin/AdminPromotions'
 import AdminMountains from './pages/admin/AdminMountains'
 import AdminPayments from './pages/admin/AdminPayments'
+import NotFound from './pages/user/NotFound'
 
 export default function App() {
   return (
@@ -71,6 +72,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
@@ -86,6 +88,7 @@ export default function App() {
         <Route path="promotions/*" element={<AdminPromotions />} />
         <Route path="mountains/*" element={<AdminMountains />} />
         <Route path="payments" element={<AdminPayments />} />
+        <Route path="*" element={<NotFound home="/admin" homeLabel="Ke Dashboard Admin" />} />
       </Route>
     </Routes>
   )
