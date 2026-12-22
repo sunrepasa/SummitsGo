@@ -52,7 +52,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 // Tambah masa Pro sebanyak `days` hari. Bila Pro masih aktif, dihitung dari proUntil (bukan dari hari ini).
 // Dihitung di dalam satu perintah MongoDB supaya dua pembayaran yang datang bersamaan tidak saling menimpa.
-// proReminderAt dikosongkan supaya pengingat pro_expiring berlaku lagi untuk masa yang baru.
+// proReminderAt dan proEmailAt dikosongkan supaya pengingat pro_expiring (aplikasi dan email) berlaku lagi
+// untuk masa yang baru.
 export async function extendPro(userId, days, now = new Date()) {
   const updated = await User.findOneAndUpdate(
     { _id: userId },
@@ -61,6 +62,7 @@ export async function extendPro(userId, days, now = new Date()) {
         $set: {
           proUntil: { $add: [{ $max: [{ $ifNull: ['$proUntil', now] }, now] }, days * DAY_MS] },
           proReminderAt: null,
+          proEmailAt: null,
         },
       },
     ],

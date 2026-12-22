@@ -61,6 +61,10 @@ const userSchema = new Schema(
     proUntil: { type: Date, default: null },
     // penanda pengingat pro_expiring sudah dibuat untuk masa Pro yang sekarang
     proReminderAt: { type: Date, default: null },
+    // ---- pengingat lewat email. Bawaan aktif; pengguna bisa mematikannya di Pengaturan ----
+    emailReminders: { type: Boolean, default: true },
+    // penanda email "Pro segera berakhir" sudah dikirim untuk masa Pro yang sekarang
+    proEmailAt: { type: Date, default: null },
   },
   { timestamps: true, collection: 'users' },
 )

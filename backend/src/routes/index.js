@@ -14,6 +14,7 @@ import routeRoutes from './route.routes.js'
 import billingRoutes from './billing.routes.js'
 import affiliateRoutes from './affiliate.routes.js'
 import photoRoutes from './photo.routes.js'
+import cronRoutes from './cron.routes.js'
 
 const router = Router()
 
@@ -33,6 +34,7 @@ router.use('/billing', billingRoutes)
 router.use('/affiliate-links', affiliateRoutes)
 router.use('/photos', photoRoutes)
 router.use('/admin', adminRoutes)
+router.use('/cron', cronRoutes)
 
 // status database dicek dengan ping sungguhan (bukan sekadar status soket, yang di serverless bisa
 // sesaat "disconnected" padahal driver langsung menyambung ulang)

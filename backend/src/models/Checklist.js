@@ -12,6 +12,8 @@ const memberSchema = new Schema(
     // kapan pengingat rencana (plan_reminder) sudah dikirim ke anggota ini; null = belum.
     // Disimpan per anggota supaya pengingat yang sudah dihapus pengguna tidak dibuat ulang.
     remindedAt: { type: Date, default: null },
+    // kapan email pengingat rencana sudah dikirim ke anggota ini (tugas harian, utils/reminderEmails.js)
+    emailedAt: { type: Date, default: null },
   },
   { _id: false },
 )

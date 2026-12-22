@@ -56,4 +56,13 @@ export const env = {
     // di setiap transaksi (X-Override-Notification), jadi URL notifikasi di dashboard tidak perlu diubah-ubah.
     notificationUrl: (process.env.MIDTRANS_NOTIFICATION_URL ?? '').trim(),
   },
+  // Email pengingat lewat API transaksional Brevo. Kosong = email tidak dikirim; pengingat di aplikasi tetap jalan.
+  // EMAIL_FROM harus alamat pengirim yang sudah diverifikasi di dashboard Brevo (Senders).
+  email: {
+    brevoApiKey: (process.env.BREVO_API_KEY ?? '').trim(),
+    from: (process.env.EMAIL_FROM ?? '').trim(),
+    fromName: (process.env.EMAIL_FROM_NAME || 'SummitsGo').trim(),
+  },
+  // Vercel Cron mengirim header "Authorization: Bearer <CRON_SECRET>". Kosong = endpoint cron menolak semua panggilan.
+  cronSecret: (process.env.CRON_SECRET ?? '').trim(),
 }

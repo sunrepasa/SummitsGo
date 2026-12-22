@@ -103,6 +103,7 @@ export const profileUpdateSchema = z
       .optional(),
     display: displaySchema.optional(),
     isProfilePublic: z.boolean('isProfilePublic harus true/false').optional(),
+    emailReminders: z.boolean('emailReminders harus true/false').optional(),
   })
   .refine((body) => Object.keys(body).length > 0, { message: 'Tidak ada data yang diubah' })
 

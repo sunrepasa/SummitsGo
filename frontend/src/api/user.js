@@ -22,3 +22,8 @@ export async function setProfilePublic(isPublic) {
 export async function deleteAccount() {
   await client.delete('/users/me')
 }
+
+export async function setEmailReminders(enabled) {
+  const { data } = await client.patch('/users/me', { emailReminders: enabled })
+  return data
+}

@@ -35,6 +35,7 @@ export async function updateMe(req, res) {
   if (body.name !== undefined) set.name = body.name
   if (body.bio !== undefined) set.bio = body.bio
   if (body.isProfilePublic !== undefined) set.isProfilePublic = body.isProfilePublic
+  if (body.emailReminders !== undefined) set.emailReminders = body.emailReminders
   // "socials.tiktok" (titik) mengubah satu isian saja tanpa menimpa isian lain di objek yang sama
   for (const [key, value] of Object.entries(body.socials ?? {})) set[`socials.${key}`] = value
   for (const [key, value] of Object.entries(body.display ?? {})) set[`display.${key}`] = value

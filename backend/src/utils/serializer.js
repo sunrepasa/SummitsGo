@@ -37,6 +37,7 @@ export const toSessionUser = (user) => {
       shownBadges: Array.isArray(display.shownBadges) ? [...display.shownBadges] : null,
     },
     isProfilePublic: user.isProfilePublic ?? true,
+    emailReminders: user.emailReminders ?? true,
     isPro: isPro(user),
     proUntil: user.proUntil ? new Date(user.proUntil).toISOString() : null,
   }

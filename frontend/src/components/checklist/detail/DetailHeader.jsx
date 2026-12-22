@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import AvatarStack from '../../ui/AvatarStack'
 import Badge from '../../ui/Badge'
 import ProgressBar from '../../ui/ProgressBar'
+import AddToCalendar from './AddToCalendar'
 import { formatDateRange } from '../../../utils/date'
 
 function RoleBadge({ role }) {
@@ -72,6 +73,9 @@ export default function DetailHeader({ checklist: c, progress, onShowMembers, on
               Undang
             </button>
           )}
+          <div className="ml-auto">
+            <AddToCalendar checklist={c} compact />
+          </div>
         </div>
 
         <p className="mt-2 flex items-center gap-1 text-[10.5px] text-mute">
@@ -101,7 +105,10 @@ export default function DetailHeader({ checklist: c, progress, onShowMembers, on
                 Via {c.route} · {plan}
               </p>
             </div>
-            <RoleBadge role={c.role} />
+            <div className="flex shrink-0 items-center gap-2.5">
+              <AddToCalendar checklist={c} />
+              <RoleBadge role={c.role} />
+            </div>
           </div>
           <div className="mb-[9px] mt-[22px] flex justify-between text-[13px] text-mute">
             <span>Progress barang</span>
