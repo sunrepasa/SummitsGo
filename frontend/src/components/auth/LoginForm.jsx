@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Field, Input, PasswordInput } from '../ui/FormControls'
 import { FormError, SubmitButton, SwitchPrompt } from './AuthParts'
 import { useAuth } from '../../context/AuthContext'
@@ -14,6 +15,7 @@ export default function LoginForm({ onSwitch }) {
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [showReset, setShowReset] = useState(false)
   // pesan saat sesi berakhir sendiri (token kedaluwarsa / akun dinonaktifkan), sampai pengguna mencoba masuk lagi
   const notice =
     sessionNotice?.code === 'ACCOUNT_DISABLED'
@@ -78,11 +80,30 @@ export default function LoginForm({ onSwitch }) {
         />
       </Field>
 
-      {/* belum berfungsi: alur reset kata sandi belum masuk daftar fitur */}
+      {/* atur ulang lewat email belum tersedia (butuh layanan pengirim email); sementara diarahkan ke halaman Kontak */}
       <div className="-mt-1 mb-4 text-right md:mb-5">
-        <button type="button" className="text-[11px] font-semibold text-pine-deep md:text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => setShowReset((v) => !v)}
+          aria-expanded={showReset}
+          aria-controls="login-reset-help"
+          className="text-[11px] font-semibold text-pine-deep md:text-[12.5px]"
+        >
           Lupa kata sandi?
         </button>
+        {showReset && (
+          <p
+            id="login-reset-help"
+            role="status"
+            className="mt-2 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-left text-xs leading-relaxed text-ink"
+          >
+            Atur ulang kata sandi lewat email belum tersedia. Hubungi kami lewat{' '}
+            <Link to="/contact" className="font-semibold text-pine-deep underline">
+              halaman Kontak
+            </Link>{' '}
+            memakai email yang terdaftar di akunmu, lalu kami bantu atur ulang setelah memastikan akun itu milikmu.
+          </p>
+        )}
       </div>
 
       <FormError message={submitError || notice} />
